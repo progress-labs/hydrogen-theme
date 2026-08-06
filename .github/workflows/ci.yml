@@ -28,8 +28,8 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
-      - name: Test
-        run: npx vitest run
+      - name: Test (with coverage thresholds)
+        run: npm run test:coverage
 
       - name: Lint
         run: npm run lint
