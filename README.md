@@ -58,6 +58,27 @@ Usage:
 <my-component client:visible>This is an island.</my-component>
 ```
 
+## 🎛️ DialKit
+
+[DialKit](https://github.com/joshpuckett/dialkit) (plain JavaScript build, `dialkit/vanilla`) gives a live panel for tuning design values on the page. Turn it on in **Theme settings → Developer tools → DialKit**:
+
+- **Enable DialKit**: off by default. When off, no DialKit code is downloaded.
+- **Only show in the theme editor**: on by default, so shoppers never see it. Turn it off to show the panel on theme previews and the live store too.
+- **Panel position**: which corner the panel opens in.
+
+The panel starts with a **Theme tokens** panel for colors and the type scale. Edits apply as inline CSS variables and are saved in the browser; copy the values you like into theme settings or `frontend/styles`.
+
+Islands can add their own panels without importing DialKit, so it stays out of their chunks:
+
+```ts
+import { whenDialKit } from '@/lib/dialkit'
+
+whenDialKit(({ createDialKit }) => {
+  const dial = createDialKit('Product form', { gap: [16, 0, 48] })
+  dial.subscribe((v) => this.style.setProperty('gap', `${v.gap}px`))
+})
+```
+
 ## 🗺️ Audit Roadmap
 
 A full theme audit (2026-08) was implemented across PRs #17–#21. Completed work is collapsed below; open tasks follow. Finding-level detail lives in the PR bodies and commit messages.

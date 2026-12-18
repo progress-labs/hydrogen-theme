@@ -7,6 +7,14 @@
   layouts or sections. Typed in frontend/types/globals.d.ts; keep the two in
   sync.
 {% enddoc %}
+{%- liquid
+  assign dialkit_enabled = false
+  if settings.dialkit_enabled
+    if request.design_mode or settings.dialkit_editor_only == false
+      assign dialkit_enabled = true
+    endif
+  endif
+-%}
 <script>
   window.routes = {
     cart_url: '{{ routes.cart_url }}',
@@ -32,6 +40,10 @@
   window.__theme = {
     klaviyo: {
       listId: {{ settings.klaviyo_list_id | json }}
+    },
+    dialkit: {
+      enabled: {{ dialkit_enabled | json }},
+      position: {{ settings.dialkit_position | default: 'bottom-right' | json }}
     }
   }
 </script>
