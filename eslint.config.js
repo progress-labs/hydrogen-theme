@@ -18,7 +18,7 @@ export default tseslint.config(
     }
   },
   {
-    ignores: ['assets/']
+    ignores: ['assets/', 'coverage/']
   },
   // Must stay last: disables stylistic rules that would fight Prettier.
   prettier
