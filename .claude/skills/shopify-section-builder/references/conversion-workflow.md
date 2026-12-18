@@ -64,9 +64,9 @@ Common conversions:
 ## Step 4: Rebuild the Section
 
 1. **Schema first.** Settings grouped under `header` settings, blocks, a preset with good defaults.
-2. **Markup.** Start from the section anatomy in `SKILL.md`, including the header comment table and `section.index0` loading logic.
+2. **Markup.** Start from the section anatomy in `docs/conventions.md#sections`, including the header comment table and `section.index0` loading logic. New sections use translation strings (`docs/conventions.md#translations`), even when the source was English-only.
 3. **Style with Tailwind** and the theme's tokens. Don't reference the source CSS.
-4. **Islands only for real state.** Reuse existing islands first; otherwise write a new TypeScript island (see `references/islands.md`).
+4. **Islands only for real state.** Reuse existing islands first; otherwise write a new TypeScript island to `docs/conventions.md#islands`, with typed events (`#events`) for anything other islands need to hear.
 
 ## Step 5: Handle Common Source Patterns
 
@@ -106,19 +106,11 @@ Horizon is built almost entirely from theme blocks, so its sections are thin wra
 
 ## Checklist Before Delivering
 
-- [ ] Every merchant-configurable setting from the source is covered or deliberately dropped (and the user told why)
-- [ ] Settings are grouped with `header` settings, with `info`/`paragraph` help where useful
-- [ ] Schema has `presets` so the section appears in the theme editor
-- [ ] Header comment lists the section's settings
-- [ ] Images use `image_url`/`image_tag` with `widths`, `sizes`, `width`/`height`, and `section.index0`-based loading
-- [ ] Images have alt text from `image.alt` (no separate alt text settings), and a placeholder when empty
-- [ ] Video uses the `video-player` island, is muted and `playsinline` if autoplaying, has a pause control, and uses the image as its poster
-- [ ] Blocks include `{{ block.shopify_attributes }}`, or the section uses `content_for` theme blocks
-- [ ] No class names built from Liquid output; colors come from tokens or `color` settings via CSS custom properties
-- [ ] No source theme CSS classes, snippets, stylesheets, or scripts remain
-- [ ] No inline `<script>` and no `<style>` blocks
-- [ ] Any island is TypeScript, cleans up in `disconnectedCallback`, and uses typed events
-- [ ] The section looks right with default settings and with no content filled in
-- [ ] Semantic HTML, correct heading level, visible focus styles, sufficient contrast
-- [ ] Meets the Performance Rules in `SKILL.md` (eager media only in the first section, reserved space for all media, no avoidable JS)
-- [ ] Every step of Verify Before Delivering in `SKILL.md` has been run, and the user told the results
+Conversion-specific checks; everything else is in `docs/conventions.md`.
+
+- [ ] Every merchant-configurable setting from the source is covered or deliberately dropped, and the user has been told which were dropped and why
+- [ ] No source theme CSS classes, snippets, stylesheets, `{% stylesheet %}`/`{% javascript %}` blocks, or scripts remain
+- [ ] Color schemes, spacing snippets and custom-CSS settings have been converted as in Step 3
+- [ ] Source strings are translation keys (storefront `t`, schema `t:`), not hard-coded English
+- [ ] The rebuilt section matches the source's behaviour at phone and desktop widths
+- [ ] It meets `docs/conventions.md` and every step of Verify Before Delivering in `SKILL.md` has been run, with the results reported to the user

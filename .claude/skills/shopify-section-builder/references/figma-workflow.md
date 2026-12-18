@@ -61,14 +61,14 @@ Close is better than pixel-perfect: rounding 30px to the nearest step keeps the 
 
 ## Step 6: Build the Section
 
-Follow the anatomy in `SKILL.md`:
+Follow the anatomy in `docs/conventions.md#sections`:
 
 1. Header comment with the settings table, and the `section.index0` loading logic if there is media
 2. Layout with Tailwind grid or flex, mobile first, with `sm:`/`md:`/`lg:` overrides
 3. Editable content wired to section or block settings
 4. Schema with settings grouped under `header` settings, sensible defaults, and a preset
 5. An island only if Step 3 found state that needs JS (reuse an existing one if possible)
-6. Check it against the Performance Rules, then run every step of Verify Before Delivering in `SKILL.md`, comparing the result with the Figma screenshot at both widths
+6. Check it against `docs/conventions.md#performance`, then run every step of Verify Before Delivering in `SKILL.md`, comparing the result with the Figma screenshot at both widths
 
 ## General Principles
 

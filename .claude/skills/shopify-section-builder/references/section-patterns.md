@@ -1,139 +1,60 @@
-# Section Patterns Reference
+# Section Patterns: Worked Examples
 
-Section schema, settings, blocks, media, and common section patterns for this theme.
+Examples to copy from. The rules they follow are in `docs/conventions.md`; when an example here and the conventions disagree, the conventions win, and this file should be fixed.
 
 ## Table of Contents
 
-1. [Schema Structure](#schema-structure)
-2. [Settings](#settings)
-3. [Blocks](#blocks)
-4. [Media](#media)
-5. [Colors](#colors)
-6. [Common Section Patterns](#common-section-patterns)
-7. [Accessibility](#accessibility)
-
----
-
-## Schema Structure
-
-The `{% schema %}` tag holds JSON that defines the section's theme editor interface:
-
-```json
-{
-  "name": "Human-readable name",
-  "tag": "section",
-  "settings": [],
-  "blocks": [],
-  "max_blocks": 16,
-  "presets": [
-    {
-      "name": "Preset name",
-      "category": "Banners",
-      "settings": {},
-      "blocks": []
-    }
-  ],
-  "enabled_on": { "templates": ["index"] }
-}
-```
-
-Key rules:
-
-- `name` is required: it is what merchants see in the theme editor.
-- `tag` defaults to `div`; use `section` for semantic HTML.
-- Leave out `class` and `limit` unless the section really needs them.
-- `presets` put the section in the "Add section" picker; without one it can only be added through a JSON template. A `category` groups it in the picker.
-- `enabled_on` and `disabled_on` are mutually exclusive: use one or neither.
+1. [Settings](#settings)
+2. [Blocks](#blocks)
+3. [Media](#media)
+4. [Colors](#colors)
+5. [Common Section Patterns](#common-section-patterns)
+6. [Accessibility](#accessibility)
 
 ---
 
 ## Settings
 
-### Always check the current docs
-
-Shopify adds and changes setting types over time, so don't rely on a fixed list. When a design calls for something the common types below don't cover, look it up in Shopify's docs before reaching for a workaround:
+Shopify adds setting types over time, so check the docs before working around a type you think is missing:
 
 - Input settings: https://shopify.dev/docs/storefronts/themes/architecture/settings/input-settings
 - Section schema: https://shopify.dev/docs/storefronts/themes/architecture/sections/section-schema
 
 If the Shopify Dev MCP is connected, its docs search is the quickest way to check.
 
-### Common types in this theme
+| Type                                                            | Use for                                          | Liquid                                                       |
+| --------------------------------------------------------------- | ------------------------------------------------ | ------------------------------------------------------------ |
+| `text` / `textarea`                                             | Plain text                                       | `{{ section.settings.id \| escape }}`                        |
+| `richtext` / `inline_richtext`                                  | Formatted text (with / without a wrapping `<p>`) | `{{ section.settings.id }}` (already HTML)                   |
+| `select`                                                        | A choice from fixed options                      | `case`/`when` mapping to complete class names                |
+| `checkbox`                                                      | On/off                                           | `{% if section.settings.id %}`                               |
+| `range`                                                         | Number on a slider, with `unit`                  | `{{ section.settings.id }}`, often via a CSS custom property |
+| `color`                                                         | A color for this section                         | see [Colors](#colors)                                        |
+| `image_picker`                                                  | Image                                            | see [Media](#media)                                          |
+| `video` / `video_url`                                           | Shopify-hosted / YouTube or Vimeo video          | see [Media](#media)                                          |
+| `url`                                                           | Link                                             | `href="{{ section.settings.id }}"`                           |
+| `product`, `collection`, `collection_list`, `link_list`, `page` | Resource pickers                                 | the resource object                                          |
 
-| Type                                                            | Use for                                          | Liquid                                     |
-| --------------------------------------------------------------- | ------------------------------------------------ | ------------------------------------------ |
-| `text`                                                          | Short single-line text                           | `{{ section.settings.id \| escape }}`      |
-| `textarea`                                                      | Multi-line plain text                            | `{{ section.settings.id \| escape }}`      |
-| `richtext` / `inline_richtext`                                  | Formatted text (with / without a wrapping `<p>`) | `{{ section.settings.id }}` (already HTML) |
-| `select`                                                        | A choice from fixed options                      | `case`/`when` on the value                 |
-| `checkbox`                                                      | On/off                                           | `{% if section.settings.id %}`             |
-| `range`                                                         | Number on a slider, with `unit`                  | `{{ section.settings.id }}`                |
-| `color`                                                         | A color for this section                         | see [Colors](#colors)                      |
-| `image_picker`                                                  | Image                                            | see [Media](#media)                        |
-| `video`                                                         | Shopify-hosted video                             | see [Media](#media)                        |
-| `url`                                                           | Link (internal or external)                      | `href="{{ section.settings.id }}"`         |
-| `product`, `collection`, `collection_list`, `link_list`, `page` | Resource pickers                                 | the resource object                        |
-
-### Group and explain settings
-
-Organize every schema with `header` settings, so the editor sidebar reads as labelled groups rather than one long list. Use the groups the design suggests, typically **Content**, **Media**, **Layout**, **Colors**, **Button**:
+A grouped schema, with `t:` keys as `docs/conventions.md#translations` requires for new sections:
 
 ```json
-{ "type": "header", "content": "Media" },
-{ "type": "image_picker", "id": "image", "label": "Image" },
-{ "type": "video", "id": "video", "label": "Video", "info": "Plays instead of the image when set. The image becomes the poster." },
-{ "type": "header", "content": "Colors" },
-{ "type": "paragraph", "content": "Leave blank to use the theme's colors." },
-{ "type": "color", "id": "background_color", "label": "Background" }
+{ "type": "header", "content": "t:sections.my_section.settings.media" },
+{ "type": "image_picker", "id": "image", "label": "t:sections.my_section.settings.image.label" },
+{
+  "type": "video",
+  "id": "video",
+  "label": "t:sections.my_section.settings.video.label",
+  "info": "t:sections.my_section.settings.video.info"
+}
 ```
-
-- `header` starts a group; `paragraph` explains a group or gives instructions.
-- `info` on a setting explains that setting in plain language.
-- `id` is unique within the section (or within a block type).
-- Always set a sensible `default`.
-
-Also list the settings in the section's header comment table (see `SKILL.md`), as existing sections do.
 
 ---
 
 ## Blocks
 
-### Theme blocks (preferred for composable content)
+Theme blocks (`@theme`, `content_for 'blocks'`): `sections/fifty-fifty-content.liquid`, `sections/section.liquid`. Static blocks (`content_for 'block', type:, id:`): `sections/featured-collection.liquid`. Shopify docs: https://shopify.dev/docs/storefronts/themes/architecture/blocks/theme-blocks
 
-Theme blocks live in `blocks/` and can be reused across sections. The theme has `heading`, `text`, `subtitle`, `button`, `image`, `details`, `price`, and more. A section that accepts them declares:
-
-```json
-"blocks": [{ "type": "@theme" }, { "type": "@app" }]
-```
-
-and renders them, in merchant order, with:
-
-```liquid
-{%- content_for 'blocks' -%}
-```
-
-See `sections/fifty-fifty-content.liquid` and `sections/section.liquid`.
-
-To place a specific block at a fixed spot in the markup (a "static block" the merchant can edit but not move or remove), render it by type and id:
-
-```liquid
-{%- content_for 'block', type: 'heading', id: 'heading' -%}
-```
-
-`sections/featured-collection.liquid` does this for its heading and product cards. Write a new file in `blocks/` when a block will be useful in more than one section; prefix it with `_` (e.g. `_footer-menu.liquid`) if only a specific parent should use it. Docs: https://shopify.dev/docs/storefronts/themes/architecture/blocks/theme-blocks
-
-### Section blocks (for content specific to one section)
-
-```json
-"blocks": [
-  {
-    "type": "testimonial_card",
-    "name": "Testimonial card",
-    "limit": 6,
-    "settings": [ … ]
-  }
-]
-```
+Section-specific blocks:
 
 ```liquid
 {%- for block in section.blocks -%}
@@ -145,12 +66,6 @@ To place a specific block at a fixed spot in the markup (a "static block" the me
   {%- endcase -%}
 {%- endfor -%}
 ```
-
-Key rules:
-
-- Always put `{{ block.shopify_attributes }}` on the block's outermost element.
-- Check for blank values before rendering: `{%- if block.settings.heading != blank -%}`.
-- A section uses either `@theme` blocks or its own block types, not both.
 
 ---
 
@@ -185,7 +100,7 @@ Key rules:
 {%- endif -%}
 ```
 
-- `loading`, `preload`, and `fetchpriority` come from the `section.index0` block in the section anatomy, so only the first section loads eagerly.
+- `loading`, `preload`, and `fetchpriority` come from the `section.index0` block in the section anatomy (`docs/conventions.md#sections`), so only the first section loads eagerly.
 - Pass `width` and `height` to avoid layout shift.
 - Set `sizes` to the rendered width at each breakpoint, e.g. `'(min-width: 1024px) 50vw, 100vw'` for a half-width image.
 - Alt text comes from `image.alt`. Never add a separate alt text setting.
@@ -234,11 +149,11 @@ Use a `video` setting for Shopify-hosted video and the existing `video-player` i
 
 ## Colors
 
-This theme doesn't use Shopify color schemes. Global colors are theme settings (`colors_primary`, `colors_contrast`, `colors_accent`) exposed as Tailwind tokens; sections that need their own colors use `color` settings and apply them through inline styles or CSS custom properties:
+The rule is in `docs/conventions.md#styling` (no color schemes; `color` settings through CSS custom properties). Worked example, with the theme tokens as the fallback when a setting is blank:
 
 ```liquid
 <div
-  class='bg-(--section-bg) text-(--section-text)'
+  class='bg-[var(--section-bg,var(--color-contrast))] text-[var(--section-text,var(--color-primary))]'
   style='
     {%- if section.settings.background_color != blank -%}--section-bg: {{ section.settings.background_color }};{%- endif -%}
     {%- if section.settings.text_color != blank -%}--section-text: {{ section.settings.text_color }};{%- endif -%}
@@ -246,7 +161,14 @@ This theme doesn't use Shopify color schemes. Global colors are theme settings (
 >
 ```
 
-Leave color settings without a default when the theme's colors should apply, so a blank value falls back to the tokens. Never generate a class name from a setting value (`class="color-{{ … }}"`): Tailwind can't see it, so the class won't exist.
+```json
+{ "type": "header", "content": "t:sections.my_section.settings.colors" },
+{ "type": "paragraph", "content": "t:sections.my_section.settings.colors_info" },
+{ "type": "color", "id": "background_color", "label": "t:sections.my_section.settings.background_color.label" },
+{ "type": "color", "id": "text_color", "label": "t:sections.my_section.settings.text_color.label" }
+```
+
+Leave the color settings without a `default`, so a blank value falls back to the tokens.
 
 ---
 
@@ -270,11 +192,11 @@ Look in `sections/` before building one of these: several already exist.
 
 ## Accessibility
 
-- Use semantic HTML: `<section>`, `<article>`, `<nav>`, `<figure>`, `<figcaption>`.
-- Headings follow the page hierarchy. Sections start at `<h2>`, except a hero that is the page's main heading (`hero-banner` uses `<h1>`); make the level a setting if it varies.
+- Semantic HTML: `<section>`, `<article>`, `<nav>`, `<figure>`, `<figcaption>`.
+- Headings follow the page: sections start at `<h2>`, except a hero that is the page's main heading (`hero-banner` uses `<h1>`). Make the level a setting if it varies.
 - Images get alt text from `image.alt`.
-- Interactive elements need visible focus styles (`focus-visible:`).
-- Text contrast meets WCAG AA (4.5:1 body, 3:1 large), including text over images: add an overlay setting if needed (see `image-banner`).
-- Use `aria-label` or `aria-labelledby` on a section when its purpose isn't clear from visible text.
-- Buttons are `<button type="button">` and links are `<a href>`, never clickable `div`s.
-- Respect `prefers-reduced-motion` for animation (`motion-safe:` / `motion-reduce:`).
+- Visible focus styles (`focus-visible:`) on everything interactive.
+- Text contrast meets WCAG AA (4.5:1 body, 3:1 large), including text over images; add an overlay setting if needed (see `image-banner`).
+- `aria-label` or `aria-labelledby` on a section whose purpose isn't clear from visible text.
+- `<button type="button">` for actions and `<a href>` for links, never clickable `div`s.
+- Autoplaying motion or video has a pause control, and animation respects `prefers-reduced-motion` (`motion-safe:`).
