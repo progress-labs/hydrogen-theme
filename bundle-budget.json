@@ -17,6 +17,11 @@
       "why": "Deferred error tracking, loaded only when a DSN is set"
     },
     {
+      "pattern": "sentry-replay.*.min.js",
+      "maxKb": 50,
+      "why": "Session Replay, loaded only after the visitor consents to analytics"
+    },
+    {
       "pattern": "dialkit-panel.*",
       "maxKb": 95,
       "why": "Design-tuning panel, loaded only when enabled in theme settings"
