@@ -44,11 +44,38 @@ export function expandScripts(command, scripts, depth = 0) {
   })
 }
 
+// A live-theme flag as its own word, quoted or not, or a short-flag cluster
+// that includes -l or -a (e.g. `-la`).
+const LIVE_FLAG =
+  /(?:^|[\s"'=])(?:--live|--allow-live|--publish|-[A-Za-z]*[la][A-Za-z]*)(?=$|[\s"'])/
+
+const PUSH = /\bshopify\s+theme\s+push\b/
+
+/** Names of package.json scripts that end up running `shopify theme push`. */
+export function pushScripts(scripts) {
+  const names = new Set()
+  for (const name of Object.keys(scripts)) {
+    if (PUSH.test(expandScripts(`npm run ${name}`, scripts))) names.add(name)
+  }
+  return names
+}
+
 /** Returns why a command is blocked, or null when it may run. */
 export function blockedReason(command, scripts = {}) {
   const expanded = expandScripts(command, scripts)
   for (const [pattern, reason] of RULES) {
     if (pattern.test(expanded)) return reason
+  }
+
+  // Fail closed for anything that reaches a theme push: parsing every way
+  // npm, pnpm and yarn accept flags and quotes is a losing game, so if the
+  // command mentions a push (directly or through a script name, however it
+  // is spelled) and carries a live-theme flag anywhere, block it.
+  const words = command.match(/[\w:.-]+/g) ?? []
+  const reachesPush =
+    PUSH.test(expanded) || words.some((word) => pushScripts(scripts).has(word))
+  if (reachesPush && LIVE_FLAG.test(command)) {
+    return 'This would change the live theme. Push to the development theme with `npm run deploy` instead.'
   }
   return null
 }

@@ -45,17 +45,26 @@ describe('npm scripts', () => {
     'npm run deploy -- --publish',
     'npm run ship -- --live',
     'cd x && npm run-script deploy -- --live',
-    'yarn deploy --live'
+    'yarn deploy --live',
+    'npm run --silent deploy -- --live',
+    'npm run -s deploy -- --live',
+    'npm run "deploy" -- --live',
+    "npm run 'deploy' -- '--live'",
+    'npm --prefix . run deploy -- --allow-live',
+    'npm run deploy -- -la'
   ])('blocks %s', (command) => {
     expect(blockedReason(command, scripts)).not.toBeNull()
   })
 
-  it.each(['npm run deploy', 'npm run lint -- --fix', 'npm run build'])(
-    'allows %s',
-    (command) => {
-      expect(blockedReason(command, scripts)).toBeNull()
-    }
-  )
+  it.each([
+    'npm run deploy',
+    'npm run -s deploy',
+    'npm run lint -- --fix',
+    'npm run build',
+    'npm run lint -- -l'
+  ])('allows %s', (command) => {
+    expect(blockedReason(command, scripts)).toBeNull()
+  })
 
   it('expands nested scripts with extra args', () => {
     expect(expandScripts('npm run ship -- --live', scripts)).toContain(
