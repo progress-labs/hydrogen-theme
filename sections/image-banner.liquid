@@ -16,16 +16,15 @@
   | image               | image_picker | No       |
   | video               | video        | No       |
   | eyebrow             | text         | No       |
-  | heading             | text         | No       |
+  | heading             | inline_richtext | No    |
   | description         | textarea     | No       |
-  | text_color          | color        | No       |
+  | text_tone           | select       | No       |
   | vertical_position   | select       | No       |
   | horizontal_position | select       | No       |
   | button_style        | select       | No       |
   | button_label        | text         | No       |
   | button_link         | url          | No       |
-  | button_color        | color        | No       |
-  | button_text_color   | color        | No       |
+  | button_tone         | select       | No       |
   | overlay_enable      | checkbox     | No       |
   | overlay_opacity     | range        | No       |
 {%- endcomment -%}
@@ -57,32 +56,18 @@
       assign text_align = 'text-right'
       assign controls_position = 'left-4 md:left-16'
   endcase
--%}
 
-<style>
-  #MediaBillboard-{{ section.id }} {
-    {%- if section.settings.text_color != blank %}
-      color: {{ section.settings.text_color }};
-    {%- endif %}
-  }
-  #MediaBillboard-{{ section.id }} .ib-btn {
-    {%- if section.settings.button_color != blank %}
-      background-color: {{ section.settings.button_color }};
-    {%- endif %}
-    {%- if section.settings.button_text_color != blank %}
-      color: {{ section.settings.button_text_color }};
-    {%- endif %}
-  }
-  {%- if section.settings.overlay_enable %}
-    #MediaBillboard-{{ section.id }} .ib-overlay {
-      background: rgba(0, 0, 0, {{ section.settings.overlay_opacity | divided_by: 100.0 }});
-    }
-  {%- endif %}
-</style>
+  # Text sits on top of the media, so it uses the Light or Dark theme color
+  # rather than a free color picker. The overlay setting keeps it readable.
+  assign text_class = 'text-primary'
+  if section.settings.text_tone == 'dark'
+    assign text_class = 'text-contrast'
+  endif
+-%}
 
 <div
   id="MediaBillboard-{{ section.id }}"
-  class="relative flex min-h-svh overflow-hidden px-4 py-20 md:px-16 md:py-24 {{ items_y }} {{ items_x }}"
+  class="relative flex min-h-svh overflow-hidden px-4 py-20 md:px-16 md:py-24 {{ items_y }} {{ items_x }} {{ text_class }}"
 >
   {% # Background media %}
   {%- if section.settings.video != blank -%}
@@ -137,7 +122,10 @@
 
   {% # Overlay %}
   {%- if section.settings.overlay_enable -%}
-    <div class="ib-overlay pointer-events-none absolute inset-0 z-5"></div>
+    <div
+      class="pointer-events-none absolute inset-0 z-5 bg-black opacity-(--overlay-opacity)"
+      style="--overlay-opacity: {{ section.settings.overlay_opacity | divided_by: 100.0 }};"
+    ></div>
   {%- endif -%}
 
   {% # Content %}
@@ -150,7 +138,7 @@
 
     {%- if section.settings.heading != blank -%}
       <h2 class="mb-2 font-heading text-5xl leading-none md:mb-2 md:text-7xl">
-        {{- section.settings.heading | escape -}}
+        {{- section.settings.heading -}}
       </h2>
     {%- endif -%}
 
@@ -167,7 +155,7 @@
             {% if section.settings.button_link != blank %}
               href="{{ section.settings.button_link }}"
             {% endif %}
-            class="ib-btn inline-flex cursor-pointer items-center justify-center rounded-full px-6 py-3 text-base transition hover:opacity-90"
+            class="{% render 'color-tone', tone: section.settings.button_tone %} inline-flex cursor-pointer items-center justify-center rounded-full px-6 py-3 text-base transition hover:opacity-90"
           >
             {{- section.settings.button_label | escape -}}
           </a>
@@ -220,7 +208,7 @@
       "info": "Optional small text above the heading."
     },
     {
-      "type": "text",
+      "type": "inline_richtext",
       "id": "heading",
       "label": "Heading",
       "default": "We turn everyday meals into moments of connection and joy."
@@ -232,9 +220,15 @@
       "default": "Our flavors transform everyday cooking into a shared, meaningful experience, delivering quality and innovation in everything we do."
     },
     {
-      "type": "color",
-      "id": "text_color",
-      "label": "Text color"
+      "type": "select",
+      "id": "text_tone",
+      "label": "Text color",
+      "options": [
+        { "value": "light", "label": "Light" },
+        { "value": "dark", "label": "Dark" }
+      ],
+      "default": "light",
+      "info": "Uses the Light or Dark color from Theme settings > Colors. Turn on the overlay if the text is hard to read over your image."
     },
     {
       "type": "select",
@@ -276,22 +270,26 @@
       "type": "text",
       "id": "button_label",
       "label": "Button label",
-      "default": "Learn More"
+      "default": "Learn More",
+      "info": "Leave blank to hide the button."
     },
     {
       "type": "url",
       "id": "button_link",
-      "label": "Button link"
+      "label": "Button link",
+      "visible_if": "{{ section.settings.button_label != blank }}"
     },
     {
-      "type": "color",
-      "id": "button_color",
-      "label": "Button color"
-    },
-    {
-      "type": "color",
-      "id": "button_text_color",
-      "label": "Button text color"
+      "type": "select",
+      "id": "button_tone",
+      "label": "Button color",
+      "options": [
+        { "value": "light", "label": "Light" },
+        { "value": "dark", "label": "Dark" },
+        { "value": "accent", "label": "Accent" }
+      ],
+      "default": "light",
+      "visible_if": "{{ section.settings.button_label != blank and section.settings.button_style == 'button' }}"
     },
     {
       "type": "header",
@@ -313,7 +311,7 @@
       "step": 5,
       "default": 20,
       "unit": "%",
-      "info": "Only applies when overlay is enabled."
+      "visible_if": "{{ section.settings.overlay_enable }}"
     }
   ],
   "presets": [

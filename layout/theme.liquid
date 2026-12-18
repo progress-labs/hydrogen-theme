@@ -51,9 +51,10 @@
         --font-heading-family: {{ settings.type_header_font.family }}, {{ settings.type_header_font.fallback_families }};
         --font-heading-weight: {{ settings.type_header_font.weight }};
 
-        {% render 'color-tokens' %}
       }
     {% endstyle %}
+
+    {% render 'color-tokens' %}
 
     <script>
       {%- if settings.sentry_dsn != blank -%}

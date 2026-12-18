@@ -4,14 +4,31 @@
   is checked for contrast (see readable-text-color), so the Light, Dark, Muted
   and Accent options in section settings always produce readable text.
 
-  Render inside a {% style %} :root { … } block.
+  Render once in the <head> of each layout.
 {%- enddoc -%}
 
---color-primary: {{ settings.colors_primary }};
---color-contrast: {{ settings.colors_contrast }};
---color-muted: {{ settings.colors_muted }};
---color-accent: {{ settings.colors_accent }};
---color-on-primary: {% render 'readable-text-color', background: settings.colors_primary, preferred: settings.colors_contrast %};
---color-on-contrast: {% render 'readable-text-color', background: settings.colors_contrast, preferred: settings.colors_primary %};
---color-on-muted: {% render 'readable-text-color', background: settings.colors_muted, preferred: settings.colors_contrast %};
---color-on-accent: {% render 'readable-text-color', background: settings.colors_accent, preferred: settings.colors_contrast %};
+{%- capture on_primary -%}
+  {%- render 'readable-text-color', background: settings.colors_primary, preferred: settings.colors_contrast -%}
+{%- endcapture -%}
+{%- capture on_contrast -%}
+  {%- render 'readable-text-color', background: settings.colors_contrast, preferred: settings.colors_primary -%}
+{%- endcapture -%}
+{%- capture on_muted -%}
+  {%- render 'readable-text-color', background: settings.colors_muted, preferred: settings.colors_contrast -%}
+{%- endcapture -%}
+{%- capture on_accent -%}
+  {%- render 'readable-text-color', background: settings.colors_accent, preferred: settings.colors_contrast -%}
+{%- endcapture -%}
+
+{% style %}
+  :root {
+    --color-primary: {{ settings.colors_primary }};
+    --color-contrast: {{ settings.colors_contrast }};
+    --color-muted: {{ settings.colors_muted }};
+    --color-accent: {{ settings.colors_accent }};
+    --color-on-primary: {{ on_primary }};
+    --color-on-contrast: {{ on_contrast }};
+    --color-on-muted: {{ on_muted }};
+    --color-on-accent: {{ on_accent }};
+  }
+{% endstyle %}

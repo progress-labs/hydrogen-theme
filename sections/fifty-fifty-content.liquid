@@ -10,10 +10,7 @@
 
 <div
   id="FiftyFifty-{{ section.id }}"
-  class="grid grid-cols-1 lg:grid-cols-2 {{ height_class }}"
-  {% if section.settings.background_color != blank %}
-    style="background-color: {{ section.settings.background_color }};"
-  {% endif %}
+  class="{% render 'color-tone', tone: section.settings.color_tone %} grid grid-cols-1 lg:grid-cols-2 {{ height_class }}"
 >
   {% # Media (video or image) %}
   <div class="aspect-[4/5] overflow-hidden lg:aspect-auto {% if section.settings.image_position == 'right' %}lg:order-2{% endif %}">
@@ -112,7 +109,8 @@
       "type": "checkbox",
       "id": "video_controls",
       "default": false,
-      "label": "Show video controls"
+      "label": "Show video controls",
+      "visible_if": "{{ section.settings.video != blank }}"
     },
     {
       "type": "select",
@@ -131,10 +129,33 @@
       "label": "Image position"
     },
     {
-      "type": "color",
-      "id": "background_color",
+      "type": "select",
+      "id": "color_tone",
       "label": "Background color",
-      "default": "#e7e7e0"
+      "options": [
+        {
+          "value": "none",
+          "label": "Page background"
+        },
+        {
+          "value": "light",
+          "label": "Light"
+        },
+        {
+          "value": "dark",
+          "label": "Dark"
+        },
+        {
+          "value": "muted",
+          "label": "Muted"
+        },
+        {
+          "value": "accent",
+          "label": "Accent"
+        }
+      ],
+      "default": "muted",
+      "info": "Uses the colors in Theme settings > Colors. Text color is set automatically so it stays readable."
     },
     {
       "type": "select",
@@ -157,7 +178,11 @@
       "label": "Desktop height"
     }
   ],
-  "blocks": [{ "type": "@theme" }],
+  "blocks": [
+    {
+      "type": "@theme"
+    }
+  ],
   "presets": [
     {
       "name": "50/50 content",
