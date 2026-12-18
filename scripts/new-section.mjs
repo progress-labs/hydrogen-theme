@@ -6,8 +6,10 @@
  *   npm run new:section <name> [--island] [--block]
  *
  * Writes:
- *   sections/<name>.liquid           README header, index0 eager-loading
- *                                    logic, grouped schema and a preset
+ *   sections/<name>.liquid           header comment, media through the
+ *                                    responsive-image snippet (eager only
+ *                                    for section.index0 == 0), grouped
+ *                                    schema and a preset
  *   locales/en.default.schema.json   editor labels (schema `t:` keys)
  *   locales/en.default.json          storefront strings, if any
  *
@@ -18,6 +20,7 @@
  *             with `content_for 'blocks'`; the preset starts with three.
  *
  * Refuses to overwrite existing files. Output is run through Prettier.
+ * Follows docs/conventions.md: keep the two in step.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
@@ -137,14 +140,14 @@ function sectionLiquid({ name, island, block }) {
     tag: 'section',
     ...(block ? { blocks: [{ type: '@theme' }, { type: '@app' }] } : {}),
     settings: [
-      { type: 'header', content: t('headers.content') },
+      { type: 'header', content: t('settings.content') },
       {
         type: 'text',
         id: 'heading',
         label: t('settings.heading.label'),
         default: toTitle(name)
       },
-      { type: 'header', content: t('headers.media') },
+      { type: 'header', content: t('settings.media') },
       {
         type: 'image_picker',
         id: 'image',
@@ -155,7 +158,7 @@ function sectionLiquid({ name, island, block }) {
     presets: [
       {
         name: t('name'),
-        category: t('presets.category'),
+        category: 't:categories.content',
         ...(block
           ? {
               blocks: [
@@ -170,8 +173,8 @@ function sectionLiquid({ name, island, block }) {
   }
 
   return `{%- comment -%}
-  README
-  ${toTitle(name)} — TODO: one line on what this section is for.
+  Section: ${toTitle(name)}
+  TODO: one line on what this section is for.
 
   TODO: describe the layout, behaviour and any decision a future editor
   would otherwise have to rediscover.
@@ -180,19 +183,6 @@ ${notes.length ? `\n${notes.join('\n')}\n` : ''}
 ${table}
 {%- endcomment -%}
 
-{%- liquid
-  # The first section on the page is usually above the fold: load its media
-  # eagerly and at high priority; everything below stays lazy.
-  assign loading = 'lazy'
-  assign preload = false
-  assign fetchpriority = 'auto'
-  if section.index0 == 0
-    assign loading = 'eager'
-    assign preload = true
-    assign fetchpriority = 'high'
-  endif
--%}
-
 <div id="${toPascal(name)}-{{ section.id }}" class="grid gap-12 px-4 py-20 md:px-16">
   {%- if section.settings.heading != blank -%}
     <h2 class="font-heading text-[32px] leading-[1.1] md:text-5xl md:leading-[1.2]">
@@ -200,23 +190,13 @@ ${table}
     </h2>
   {%- endif -%}
 
-  {%- if section.settings.image != blank -%}
-    {%- assign image_height = section.settings.image.width | divided_by: section.settings.image.aspect_ratio -%}
-    {{
-      section.settings.image
-      | image_url: width: 2400
-      | image_tag:
-        loading: loading,
-        preload: preload,
-        fetchpriority: fetchpriority,
-        width: section.settings.image.width,
-        height: image_height,
-        class: 'block w-full object-cover',
-        sizes: '100vw',
-        widths: '375, 550, 750, 1100, 1500, 1780, 2000, 2400',
-        alt: section.settings.image.alt
-    }}
-  {%- endif -%}
+  {%- comment -%} Eager and preloaded only in the first section on the page. {%- endcomment -%}
+  {% render 'responsive-image',
+    image: section.settings.image,
+    sizes: '100vw',
+    index: section.index0,
+    class: 'block w-full object-cover'
+  %}
 ${islandMarkup}${blocksMarkup}</div>
 
 {% schema %}
@@ -371,17 +351,18 @@ function localeEntries({ name, island, block }) {
     sections: {
       [snake]: {
         name: toTitle(name),
-        headers: { content: 'Content', media: 'Media' },
         settings: {
+          content: 'Content',
+          media: 'Media',
           heading: { label: 'Heading' },
           image: {
             label: 'Image',
             info: 'Loads eagerly when this is the first section on the page.'
           }
-        },
-        presets: { category: 'Content' }
+        }
       }
-    }
+    },
+    categories: { content: 'Content' }
   }
   if (block) {
     schema.blocks = {

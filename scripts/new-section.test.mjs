@@ -69,7 +69,8 @@ describe('scaffold', () => {
     await run({ name: 'feature-grid' })
 
     const liquid = read('sections/feature-grid.liquid')
-    expect(liquid).toContain('section.index0 == 0')
+    expect(liquid).toContain('index: section.index0')
+    expect(liquid).not.toContain('image_tag')
     expect(liquid).toContain('id="FeatureGrid-{{ section.id }}"')
 
     const schema = schemaOf(liquid)

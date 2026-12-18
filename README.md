@@ -52,7 +52,7 @@ How we build sections, blocks, islands and styles (schema, translations, typed e
 npm run new:section <name> [--island] [--block]
 ```
 
-Scaffolds `sections/<name>.liquid` in the house style: README header comment, eager loading for the first section on the page (`section.index0`), grouped schema with a preset, and editor labels as translation keys in `locales/en.default.schema.json`.
+Scaffolds `sections/<name>.liquid` following [docs/conventions.md](docs/conventions.md): header comment, media through the `responsive-image` snippet (eager only for the first section on the page), grouped schema with a preset, and editor labels as translation keys in `locales/en.default.schema.json`.
 
 - `--island` also writes `frontend/islands/<name>.ts` (a TypeScript island stub using `must()` with listener cleanup) and its Vitest test, `<name>.test.ts`. New islands ship with a test. The name needs a hyphen, since it is the custom element tag.
 - `--block` also writes a theme block, `blocks/<name>-item.liquid`, which the section renders with `content_for 'blocks'`.
