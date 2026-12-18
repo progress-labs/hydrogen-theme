@@ -42,8 +42,8 @@
       publicKey: {{ settings.klaviyo_public_key | json }},
       listId: {{ settings.klaviyo_list_id | json }},
       messages: {
-        success: `{{ 'newsletter.success' | t }}`,
-        error: `{{ 'newsletter.error' | t }}`
+        success: {{ 'newsletter.success' | t | json }},
+        error: {{ 'newsletter.error' | t | json }}
       }
     },
     dialkit: {
