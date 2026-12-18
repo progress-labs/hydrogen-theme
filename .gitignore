@@ -44,4 +44,4 @@ shopify.theme.toml
 assets/*.map
 
 # Theme audit output (npm run audit:theme): client data, never committed
-theme-audit/
+/theme-audit/
