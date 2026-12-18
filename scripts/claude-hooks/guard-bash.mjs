@@ -4,9 +4,13 @@
 //
 // The permission deny rules in .claude/settings.json only match a command's
 // prefix, so `cd x && shopify theme publish` or a `--live` flag later in the
-// command would slip past them. This checks the whole command.
+// command would slip past them. This checks the whole command, and expands
+// `npm run <script>` into the script's body from package.json plus any extra
+// arguments, since `npm run deploy -- --live` appends `--live` to the
+// `shopify theme push` inside the deploy script.
 
 import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 const RULES = [
@@ -24,12 +28,39 @@ const RULES = [
   ]
 ]
 
+const NPM_RUN =
+  /\b(?:npm|pnpm|yarn)\s+(?:run(?:-script)?\s+)?([\w:.-]+)([^;&|\n]*)/g
+
+/**
+ * Replaces each `npm run <name> <args>` with the body of that package.json
+ * script followed by the same args, recursively (scripts call scripts).
+ */
+export function expandScripts(command, scripts, depth = 0) {
+  if (depth > 5) return command
+  return command.replace(NPM_RUN, (whole, name, args) => {
+    const body = scripts[name]
+    if (typeof body !== 'string') return whole
+    return `${whole} ; ${expandScripts(`${body}${args}`, scripts, depth + 1)}`
+  })
+}
+
 /** Returns why a command is blocked, or null when it may run. */
-export function blockedReason(command) {
+export function blockedReason(command, scripts = {}) {
+  const expanded = expandScripts(command, scripts)
   for (const [pattern, reason] of RULES) {
-    if (pattern.test(command)) return reason
+    if (pattern.test(expanded)) return reason
   }
   return null
+}
+
+function packageScripts() {
+  const root = process.env.CLAUDE_PROJECT_DIR ?? process.cwd()
+  try {
+    const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
+    return pkg.scripts ?? {}
+  } catch {
+    return {}
+  }
 }
 
 function main() {
@@ -39,7 +70,10 @@ function main() {
   } catch {
     process.exit(0)
   }
-  const reason = blockedReason(input.tool_input?.command ?? '')
+  const reason = blockedReason(
+    input.tool_input?.command ?? '',
+    packageScripts()
+  )
   if (reason) {
     process.stderr.write(
       `Blocked by scripts/claude-hooks/guard-bash.mjs: ${reason}\n`

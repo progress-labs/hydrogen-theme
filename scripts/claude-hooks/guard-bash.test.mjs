@@ -1,5 +1,13 @@
 import { describe, it, expect } from 'vitest'
-import { blockedReason } from './guard-bash.mjs'
+import { blockedReason, expandScripts } from './guard-bash.mjs'
+
+const scripts = {
+  deploy:
+    'npm run lint && npm run build && shopify theme push -e development --nodelete',
+  ship: 'npm run deploy',
+  lint: 'eslint .',
+  build: 'vite build'
+}
 
 describe('blockedReason', () => {
   it.each([
@@ -26,5 +34,41 @@ describe('blockedReason', () => {
     'git log --oneline'
   ])('allows %s', (command) => {
     expect(blockedReason(command)).toBeNull()
+  })
+})
+
+describe('npm scripts', () => {
+  it.each([
+    'npm run deploy -- --live',
+    'npm run deploy -- --allow-live',
+    'npm run deploy -- -l',
+    'npm run deploy -- --publish',
+    'npm run ship -- --live',
+    'cd x && npm run-script deploy -- --live',
+    'yarn deploy --live'
+  ])('blocks %s', (command) => {
+    expect(blockedReason(command, scripts)).not.toBeNull()
+  })
+
+  it.each(['npm run deploy', 'npm run lint -- --fix', 'npm run build'])(
+    'allows %s',
+    (command) => {
+      expect(blockedReason(command, scripts)).toBeNull()
+    }
+  )
+
+  it('expands nested scripts with extra args', () => {
+    expect(expandScripts('npm run ship -- --live', scripts)).toContain(
+      'shopify theme push -e development --nodelete -- --live'
+    )
+  })
+
+  it('reads the real package.json deploy script', async () => {
+    const { readFileSync } = await import('node:fs')
+    const pkg = JSON.parse(readFileSync('package.json', 'utf8'))
+    expect(
+      blockedReason('npm run deploy -- --live', pkg.scripts)
+    ).not.toBeNull()
+    expect(blockedReason('npm run deploy', pkg.scripts)).toBeNull()
   })
 })
