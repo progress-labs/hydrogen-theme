@@ -33,6 +33,10 @@ This theme leverages the [default Shopify theme folder structure](https://shopif
 | `lib`         | Theme specific libraries              |
 | `styles`      | The styles of your theme              |
 
+## 📐 Conventions
+
+How we build sections, blocks, islands and styles (schema, translations, typed events, Tailwind tokens, performance rules, and what to check before a PR) is written up once in [docs/conventions.md](docs/conventions.md). Read it before adding to the theme.
+
 ## 🧞 Commands
 
 | Command          | Action                                                                            |
@@ -57,6 +61,8 @@ Usage:
 ```html
 <my-component client:visible>This is an island.</my-component>
 ```
+
+See [Islands](docs/conventions.md#islands) for when to write one and how.
 
 ## 🎛️ DialKit
 
