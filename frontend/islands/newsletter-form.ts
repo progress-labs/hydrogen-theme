@@ -53,22 +53,27 @@ class NewsletterForm extends window.HTMLElement {
       error: 'Error!'
     }
 
-    subscribe(this.listId as string, email).then((resp) => {
-      this.emailInput.value = 'Submitting...'
+    subscribe(this.listId as string, email)
+      .then((resp) => {
+        this.emailInput.value = 'Submitting...'
 
-      if (resp.success) {
-        this.setAttribute('success', '')
-        setTimeout(() => {
-          this.form.reset()
-          this.showMessage(messages.success)
-        }, 600)
-      } else {
+        if (resp.success) {
+          this.setAttribute('success', '')
+          setTimeout(() => {
+            this.form.reset()
+            this.showMessage(messages.success)
+          }, 600)
+        } else {
+          this.showMessage(messages.error)
+          this.emailInput.value = ''
+        }
+
+        this.removeAttribute('loading')
+      })
+      .catch(() => {
         this.showMessage(messages.error)
-        this.emailInput.value = ''
-      }
-
-      this.removeAttribute('loading')
-    })
+        this.removeAttribute('loading')
+      })
   }
 
   showMessage(text: string) {

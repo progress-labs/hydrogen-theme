@@ -36,7 +36,7 @@ class VideoPlayer extends window.HTMLElement {
     if (this.playBtn) {
       this._onPlayClick = () => {
         if (video.paused) {
-          video.play()
+          void video.play()
         } else {
           video.pause()
         }
@@ -58,7 +58,7 @@ class VideoPlayer extends window.HTMLElement {
       if (e.code === 'Space') {
         e.preventDefault()
         if (video.paused) {
-          video.play()
+          void video.play()
         } else {
           video.pause()
         }
