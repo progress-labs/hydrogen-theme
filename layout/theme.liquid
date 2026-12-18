@@ -5,6 +5,8 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="theme-color" content="">
+    <link rel="preconnect" href="https://cdn.shopify.com" crossorigin>
+    <link rel="preconnect" href="https://fonts.shopifycdn.com" crossorigin>
     <link rel="canonical" href="{{ canonical_url }}">
 
     {%- if settings.favicon != blank -%}
@@ -65,9 +67,23 @@
       window.__SHOPIFY_DESIGN_MODE__ = {{ request.design_mode | json }};
     </script>
 
+    {% render 'theme-global-object' %}
+
     {%- liquid
       render 'vite-tag' with 'theme.css', preload_stylesheet: true
-      render 'vite-tag' with 'theme.js'
+      render 'vite-tag' with 'theme.ts'
+
+      # Warm the module fetches for islands that gate revenue on this page —
+      # without these hints every island chunk waits for its hydration
+      # directive before the browser even starts downloading it.
+      if request.page_type == 'product'
+        render 'island-preload', island: 'product-form'
+        render 'island-preload', island: 'variant-radios'
+      endif
+      if settings.cart_type == 'drawer'
+        render 'island-preload', island: 'cart-drawer'
+        render 'island-preload', island: 'cart-drawer-items'
+      endif
     -%}
 
     {{ content_for_header }}
@@ -75,12 +91,47 @@
     <script>
       document.documentElement.className = document.documentElement.className.replace('no-js', 'js')
     </script>
+
+    {% comment %}
+      Prerender product pages on link intent (hover/pointerdown) and
+      prefetch collection pages — collection-to-product is the dominant
+      navigation. "moderate" eagerness bounds the bandwidth cost to links
+      the shopper signals interest in. Unsupported browsers ignore the
+      block. Never speculate on cart/checkout/account (state-changing pages).
+    {% endcomment %}
+    <script type="speculationrules">
+      {
+        "prerender": [
+          {
+            "where": {
+              "and": [
+                {
+                  "or": [{ "href_matches": "/products/*" }, { "href_matches": "/*/products/*" }]
+                },
+                { "not": { "href_matches": "/cart*" } },
+                { "not": { "href_matches": "/checkout*" } },
+                { "not": { "href_matches": "/account*" } }
+              ]
+            },
+            "eagerness": "moderate"
+          }
+        ],
+        "prefetch": [
+          {
+            "where": {
+              "or": [{ "href_matches": "/collections/*" }, { "href_matches": "/*/collections/*" }]
+            },
+            "eagerness": "moderate"
+          }
+        ]
+      }
+    </script>
   </head>
 
-  <body class="font-body font-body-weight grid min-h-full grid-cols-[100%] grid-rows-[auto_1fr_auto]">
+  <body class="grid min-h-full grid-cols-[100%] grid-rows-[auto_1fr_auto] font-body font-body-weight">
     <a
       href="#MainContent"
-      class="button bg-primary text-contrast sr-only focus:not-sr-only focus:absolute focus:z-50 focus:px-6 focus:py-3"
+      class="button sr-only bg-primary text-contrast focus:not-sr-only focus:absolute focus:z-50 focus:px-6 focus:py-3"
     >
       {{ 'accessibility.skip_to_text' | t }}
     </a>
@@ -100,23 +151,11 @@
       <li id="a11y-new-window-message">{{ 'accessibility.link_messages.new_window' | t }}</li>
     </ul>
 
-    <script>
-      window.routes = {
-        cart_add_url: '{{ routes.cart_add_url }}',
-        cart_change_url: '{{ routes.cart_change_url }}',
-        cart_update_url: '{{ routes.cart_update_url }}'
-      }
-
-      window.cartStrings = {
-        error: `{{ 'sections.cart.cart_error' | t }}`,
-        quantityError: `{{ 'sections.cart.cart_quantity_error_html' | t: quantity: '[quantity]' }}`
-      }
-
-      window.variantStrings = {
-        addToCart: `{{ 'products.product.add_to_cart' | t }}`,
-        soldOut: `{{ 'products.product.sold_out' | t }}`,
-        unavailable: `{{ 'products.product.unavailable' | t }}`
-      }
-    </script>
+    <p
+      class="sr-only"
+      id="cart-live-region-text"
+      aria-live="polite"
+      role="status"
+    ></p>
   </body>
 </html>

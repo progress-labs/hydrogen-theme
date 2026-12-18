@@ -1,8 +1,15 @@
-@import 'tailwindcss' source('../..');
-@import '@/styles/theme.css';
-@import '@/styles/base.css' layer(base);
-@import '@/styles/components.css' layer(components);
-@import '@/styles/utilities.css' layer(utilities);
+@import 'tailwindcss' source(none);
+
+@source '../../sections';
+@source '../../snippets';
+@source '../../blocks';
+@source '../../templates';
+@source '../../layout';
+@source '../';
+@import '../styles/theme.css';
+@import '../styles/base.css' layer(base);
+@import '../styles/components.css' layer(components);
+@import '../styles/utilities.css' layer(utilities);
 
 @plugin '@tailwindcss/typography';
 @plugin '@tailwindcss/forms';

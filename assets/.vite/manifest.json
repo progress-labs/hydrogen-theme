@@ -1,178 +1,229 @@
 {
+  "_dom.C9pC9ZWi.min.js": {
+    "file": "dom.C9pC9ZWi.min.js",
+    "name": "dom"
+  },
+  "_view-transition.RB9JjfB_.min.js": {
+    "file": "view-transition.RB9JjfB_.min.js",
+    "name": "view-transition"
+  },
   "frontend/entrypoints/theme.css": {
-    "file": "theme.CSDptNwC.min.css",
-    "src": "frontend/entrypoints/theme.css",
-    "isEntry": true,
+    "file": "theme.B1x-oV0e.min.css",
     "name": "theme",
     "names": [
       "theme.css"
-    ]
+    ],
+    "src": "frontend/entrypoints/theme.css",
+    "isEntry": true
   },
-  "frontend/entrypoints/theme.js": {
-    "file": "theme.CTYGEqI8.min.js",
+  "frontend/entrypoints/theme.ts": {
+    "file": "theme.8Qdh08po.min.js",
     "name": "theme",
-    "src": "frontend/entrypoints/theme.js",
+    "src": "frontend/entrypoints/theme.ts",
     "isEntry": true,
     "dynamicImports": [
-      "frontend/islands/cart-drawer-items.js",
-      "frontend/islands/cart-drawer.js",
-      "frontend/islands/cart-items.js",
-      "frontend/islands/cart-note.js",
-      "frontend/islands/cart-remove-button.js",
-      "frontend/islands/details-disclosure.js",
-      "frontend/islands/details-modal.js",
-      "frontend/islands/header-drawer.js",
-      "frontend/islands/localization-form.js",
-      "frontend/islands/newsletter-form.js",
-      "frontend/islands/password-modal.js",
-      "frontend/islands/product-form.js",
-      "frontend/islands/product-recommendations.js",
-      "frontend/islands/quantity-input.js",
-      "frontend/islands/selling-plan-picker.js",
-      "frontend/islands/sticky-header.js",
-      "frontend/islands/variant-radios.js",
-      "frontend/islands/variant-selects.js"
+      "frontend/islands/cart-drawer-items.ts",
+      "frontend/islands/cart-drawer.ts",
+      "frontend/islands/cart-items.ts",
+      "frontend/islands/cart-note.ts",
+      "frontend/islands/cart-remove-button.ts",
+      "frontend/islands/details-disclosure.ts",
+      "frontend/islands/details-modal.ts",
+      "frontend/islands/header-drawer.ts",
+      "frontend/islands/localization-form.ts",
+      "frontend/islands/newsletter-form.ts",
+      "frontend/islands/password-modal.ts",
+      "frontend/islands/product-form.ts",
+      "frontend/islands/product-recommendations.ts",
+      "frontend/islands/quantity-input.ts",
+      "frontend/islands/selling-plan-picker.ts",
+      "frontend/islands/sticky-header.ts",
+      "frontend/islands/variant-radios.ts",
+      "frontend/islands/variant-selects.ts",
+      "frontend/islands/video-player.ts",
+      "frontend/lib/sentry.ts"
     ]
   },
-  "frontend/islands/cart-drawer-items.js": {
-    "file": "cart-drawer-items.skR0wOME.min.js",
+  "frontend/islands/cart-drawer-items.ts": {
+    "file": "cart-drawer-items.F1hXSIS5.min.js",
     "name": "cart-drawer-items",
-    "src": "frontend/islands/cart-drawer-items.js",
+    "src": "frontend/islands/cart-drawer-items.ts",
     "isDynamicEntry": true,
     "imports": [
-      "frontend/islands/cart-items.js",
-      "frontend/entrypoints/theme.js"
+      "frontend/islands/cart-items.ts"
     ]
   },
-  "frontend/islands/cart-drawer.js": {
-    "file": "cart-drawer.BN8OfGxB.min.js",
+  "frontend/islands/cart-drawer.ts": {
+    "file": "cart-drawer.nYTGMish.min.js",
     "name": "cart-drawer",
-    "src": "frontend/islands/cart-drawer.js",
+    "src": "frontend/islands/cart-drawer.ts",
     "isDynamicEntry": true,
     "imports": [
-      "frontend/entrypoints/theme.js"
+      "frontend/entrypoints/theme.ts",
+      "_dom.C9pC9ZWi.min.js",
+      "_view-transition.RB9JjfB_.min.js"
     ]
   },
-  "frontend/islands/cart-items.js": {
-    "file": "cart-items.CCnV2III.min.js",
+  "frontend/islands/cart-items.ts": {
+    "file": "cart-items.TLHO5isW.min.js",
     "name": "cart-items",
-    "src": "frontend/islands/cart-items.js",
+    "src": "frontend/islands/cart-items.ts",
     "isDynamicEntry": true,
     "imports": [
-      "frontend/entrypoints/theme.js"
+      "frontend/entrypoints/theme.ts",
+      "_dom.C9pC9ZWi.min.js",
+      "_view-transition.RB9JjfB_.min.js"
     ]
   },
-  "frontend/islands/cart-note.js": {
-    "file": "cart-note.ByYMCWGe.min.js",
+  "frontend/islands/cart-note.ts": {
+    "file": "cart-note.CbF_uLfU.min.js",
     "name": "cart-note",
-    "src": "frontend/islands/cart-note.js",
+    "src": "frontend/islands/cart-note.ts",
     "isDynamicEntry": true,
     "imports": [
-      "frontend/entrypoints/theme.js"
+      "frontend/entrypoints/theme.ts"
     ]
   },
-  "frontend/islands/cart-remove-button.js": {
-    "file": "cart-remove-button.DAtlsxCk.min.js",
+  "frontend/islands/cart-remove-button.ts": {
+    "file": "cart-remove-button.D6r6zwla.min.js",
     "name": "cart-remove-button",
-    "src": "frontend/islands/cart-remove-button.js",
+    "src": "frontend/islands/cart-remove-button.ts",
     "isDynamicEntry": true
   },
-  "frontend/islands/details-disclosure.js": {
-    "file": "details-disclosure.sZgowH2s.min.js",
+  "frontend/islands/details-disclosure.ts": {
+    "file": "details-disclosure.DVkOxh2t.min.js",
     "name": "details-disclosure",
-    "src": "frontend/islands/details-disclosure.js",
-    "isDynamicEntry": true
+    "src": "frontend/islands/details-disclosure.ts",
+    "isDynamicEntry": true,
+    "imports": [
+      "_dom.C9pC9ZWi.min.js"
+    ]
   },
-  "frontend/islands/details-modal.js": {
-    "file": "details-modal.CCaugagK.min.js",
+  "frontend/islands/details-modal.ts": {
+    "file": "details-modal.CNDMQmV7.min.js",
     "name": "details-modal",
-    "src": "frontend/islands/details-modal.js",
+    "src": "frontend/islands/details-modal.ts",
     "isDynamicEntry": true,
     "imports": [
-      "frontend/entrypoints/theme.js"
+      "frontend/entrypoints/theme.ts",
+      "_dom.C9pC9ZWi.min.js"
     ]
   },
-  "frontend/islands/header-drawer.js": {
-    "file": "header-drawer.B05K4zca.min.js",
+  "frontend/islands/header-drawer.ts": {
+    "file": "header-drawer.B3hgbzra.min.js",
     "name": "header-drawer",
-    "src": "frontend/islands/header-drawer.js",
+    "src": "frontend/islands/header-drawer.ts",
     "isDynamicEntry": true,
     "imports": [
-      "frontend/entrypoints/theme.js",
-      "frontend/islands/details-modal.js"
+      "frontend/entrypoints/theme.ts",
+      "_dom.C9pC9ZWi.min.js",
+      "frontend/islands/details-modal.ts"
     ]
   },
-  "frontend/islands/localization-form.js": {
-    "file": "localization-form.o14ATtSW.min.js",
+  "frontend/islands/localization-form.ts": {
+    "file": "localization-form.CB7pp3gV.min.js",
     "name": "localization-form",
-    "src": "frontend/islands/localization-form.js",
-    "isDynamicEntry": true
+    "src": "frontend/islands/localization-form.ts",
+    "isDynamicEntry": true,
+    "imports": [
+      "_dom.C9pC9ZWi.min.js"
+    ]
   },
-  "frontend/islands/newsletter-form.js": {
-    "file": "newsletter-form.NTHGu-x9.min.js",
+  "frontend/islands/newsletter-form.ts": {
+    "file": "newsletter-form.BV1WJcb6.min.js",
     "name": "newsletter-form",
-    "src": "frontend/islands/newsletter-form.js",
-    "isDynamicEntry": true
+    "src": "frontend/islands/newsletter-form.ts",
+    "isDynamicEntry": true,
+    "imports": [
+      "_dom.C9pC9ZWi.min.js"
+    ]
   },
-  "frontend/islands/password-modal.js": {
-    "file": "password-modal.BGeZpXmL.min.js",
+  "frontend/islands/password-modal.ts": {
+    "file": "password-modal.BtlgekSP.min.js",
     "name": "password-modal",
-    "src": "frontend/islands/password-modal.js",
+    "src": "frontend/islands/password-modal.ts",
     "isDynamicEntry": true,
     "imports": [
-      "frontend/islands/details-modal.js",
-      "frontend/entrypoints/theme.js"
+      "_dom.C9pC9ZWi.min.js",
+      "frontend/islands/details-modal.ts"
     ]
   },
-  "frontend/islands/product-form.js": {
-    "file": "product-form.Dy071Aof.min.js",
+  "frontend/islands/product-form.ts": {
+    "file": "product-form.C_UMhlDO.min.js",
     "name": "product-form",
-    "src": "frontend/islands/product-form.js",
+    "src": "frontend/islands/product-form.ts",
     "isDynamicEntry": true,
     "imports": [
-      "frontend/entrypoints/theme.js"
+      "frontend/entrypoints/theme.ts",
+      "_dom.C9pC9ZWi.min.js"
     ]
   },
-  "frontend/islands/product-recommendations.js": {
-    "file": "product-recommendations.CxMsnowl.min.js",
+  "frontend/islands/product-recommendations.ts": {
+    "file": "product-recommendations.tNf15e8R.min.js",
     "name": "product-recommendations",
-    "src": "frontend/islands/product-recommendations.js",
+    "src": "frontend/islands/product-recommendations.ts",
     "isDynamicEntry": true,
     "imports": [
-      "frontend/entrypoints/theme.js"
+      "frontend/entrypoints/theme.ts"
     ]
   },
-  "frontend/islands/quantity-input.js": {
-    "file": "quantity-input.DV6Kq7Ne.min.js",
+  "frontend/islands/quantity-input.ts": {
+    "file": "quantity-input.Dxt554uJ.min.js",
     "name": "quantity-input",
-    "src": "frontend/islands/quantity-input.js",
-    "isDynamicEntry": true
-  },
-  "frontend/islands/selling-plan-picker.js": {
-    "file": "selling-plan-picker.DtCqYftz.min.js",
-    "name": "selling-plan-picker",
-    "src": "frontend/islands/selling-plan-picker.js",
-    "isDynamicEntry": true
-  },
-  "frontend/islands/sticky-header.js": {
-    "file": "sticky-header.BYa7q10A.min.js",
-    "name": "sticky-header",
-    "src": "frontend/islands/sticky-header.js",
-    "isDynamicEntry": true
-  },
-  "frontend/islands/variant-radios.js": {
-    "file": "variant-radios.CifglHYQ.min.js",
-    "name": "variant-radios",
-    "src": "frontend/islands/variant-radios.js",
+    "src": "frontend/islands/quantity-input.ts",
     "isDynamicEntry": true,
     "imports": [
-      "frontend/islands/variant-selects.js"
+      "_dom.C9pC9ZWi.min.js"
     ]
   },
-  "frontend/islands/variant-selects.js": {
-    "file": "variant-selects.BDU9Sg6Y.min.js",
-    "name": "variant-selects",
-    "src": "frontend/islands/variant-selects.js",
+  "frontend/islands/selling-plan-picker.ts": {
+    "file": "selling-plan-picker.CSWEtJ0q.min.js",
+    "name": "selling-plan-picker",
+    "src": "frontend/islands/selling-plan-picker.ts",
     "isDynamicEntry": true
+  },
+  "frontend/islands/sticky-header.ts": {
+    "file": "sticky-header.oLqPp3Fh.min.js",
+    "name": "sticky-header",
+    "src": "frontend/islands/sticky-header.ts",
+    "isDynamicEntry": true,
+    "imports": [
+      "_dom.C9pC9ZWi.min.js"
+    ]
+  },
+  "frontend/islands/variant-radios.ts": {
+    "file": "variant-radios.CWlZzMIl.min.js",
+    "name": "variant-radios",
+    "src": "frontend/islands/variant-radios.ts",
+    "isDynamicEntry": true,
+    "imports": [
+      "_dom.C9pC9ZWi.min.js",
+      "frontend/islands/variant-selects.ts"
+    ]
+  },
+  "frontend/islands/variant-selects.ts": {
+    "file": "variant-selects.DAttfGdb.min.js",
+    "name": "variant-selects",
+    "src": "frontend/islands/variant-selects.ts",
+    "isDynamicEntry": true,
+    "imports": [
+      "frontend/entrypoints/theme.ts",
+      "_dom.C9pC9ZWi.min.js"
+    ]
+  },
+  "frontend/islands/video-player.ts": {
+    "file": "video-player.ChPn3uxM.min.js",
+    "name": "video-player",
+    "src": "frontend/islands/video-player.ts",
+    "isDynamicEntry": true
+  },
+  "frontend/lib/sentry.ts": {
+    "file": "sentry.DFPfgA84.min.js",
+    "name": "sentry",
+    "src": "frontend/lib/sentry.ts",
+    "isDynamicEntry": true,
+    "imports": [
+      "frontend/entrypoints/theme.ts"
+    ]
   }
 }

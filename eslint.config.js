@@ -1,9 +1,14 @@
 import js from '@eslint/js'
 import globals from 'globals'
+import tseslint from 'typescript-eslint'
+import prettier from 'eslint-config-prettier'
 
-/** @type {import('eslint').Linter.Config[]} */
-export default [
+export default tseslint.config(
   js.configs.recommended,
+  {
+    files: ['**/*.ts'],
+    extends: [...tseslint.configs.recommended]
+  },
   {
     languageOptions: {
       globals: {
@@ -14,5 +19,7 @@ export default [
   },
   {
     ignores: ['assets/']
-  }
-]
+  },
+  // Must stay last: disables stylistic rules that would fight Prettier.
+  prettier
+)

@@ -1,5 +1,5 @@
 .absolute-center {
-  @apply absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2;
+  @apply absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2;
 }
 
 .strike {
@@ -13,8 +13,8 @@
     left: -4%;
     top: 50%;
     transform: translateY(-50%);
-    background: rgb(var(--color-primary));
-    box-shadow: 0.5px 0.5px 0px 0.5px rgb(var(--color-contrast));
+    background: var(--color-primary);
+    box-shadow: 0.5px 0.5px 0px 0.5px var(--color-contrast);
   }
 }
 

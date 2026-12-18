@@ -1,5 +1,7 @@
 {% doc %}
   Renders a collection card
+
+  @param {string} [sizes] - forwarded to the image block; set from grid contexts
 {% enddoc %}
 
 {%- liquid
@@ -11,8 +13,8 @@
     <span class="sr-only">{{ card_collection.title }}</span>
   </a>
   <div class="grid gap-4">
-    <div class="bg-primary/5 aspect-[3/2] overflow-hidden rounded">
-      {%- content_for 'block', type: 'image', id: 'image' -%}
+    <div class="aspect-[3/2] overflow-hidden rounded bg-primary/5">
+      {%- content_for 'block', type: 'image', id: 'image', sizes: sizes -%}
     </div>
     {%- content_for 'block', type: 'heading', id: 'heading' -%}
   </div>
@@ -22,6 +24,7 @@
 {
   "name": "Collection card",
   "tag": null,
+  "blocks": [{ "type": "image" }, { "type": "heading" }],
   "settings": [
     {
       "type": "collection",
