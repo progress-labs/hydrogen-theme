@@ -54,18 +54,12 @@
         <div {{ block.shopify_attributes }} class="text-center">
           {%- if block.settings.image != blank -%}
             <div class="mb-6 flex justify-center">
-              {{
-                block.settings.image
-                | image_url: width: 224
-                | image_tag:
-                  loading: 'lazy',
-                  width: 224,
-                  height: 224,
-                  class: 'block size-28 object-cover',
-                  sizes: '112px',
-                  widths: '112, 224',
-                  alt: block.settings.image.alt
-              }}
+              {%- render 'responsive-image',
+                image: block.settings.image,
+                sizes: '112px',
+                class: 'block size-28 object-cover',
+                widths: '112, 224'
+              -%}
             </div>
           {%- endif -%}
 

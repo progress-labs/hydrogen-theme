@@ -28,6 +28,18 @@ interface CartAddRequestBody {
   selling_plan?: number
 }
 
+/**
+ * Shape of a /cart/*.js JSON response. Shopify signals errors in the body
+ * with a status and description; success responses carry the requested
+ * section HTML alongside the cart (or line item) fields.
+ */
+interface CartApiResponse {
+  status?: number | string
+  description?: string
+  sections: Record<string, string | null>
+  [key: string]: unknown
+}
+
 interface CartUpdateDetail {
   /** 1-based line item index */
   line: string | number
@@ -127,12 +139,12 @@ export async function addToCart({
       return
     }
 
-    const data = await response.json()
+    const data = (await response.json()) as CartApiResponse
 
     if (data.status) {
       // Shopify returns status property on error
       dispatchCartEvent('error', {
-        error: data.description,
+        error: data.description ?? window.cartStrings.error,
         action: 'add'
       })
       return
@@ -203,11 +215,11 @@ export async function updateCartItem({
       return
     }
 
-    const data = await response.json()
+    const data = (await response.json()) as CartApiResponse
 
     if (data.status) {
       dispatchCartEvent('error', {
-        error: data.description,
+        error: data.description ?? window.cartStrings.error,
         action: isRemoving ? 'remove' : 'update'
       })
       return
@@ -264,11 +276,11 @@ export async function updateCartNote({
       return
     }
 
-    const cart = await response.json()
+    const cart = (await response.json()) as CartApiResponse
 
     if (cart.status) {
       dispatchCartEvent('error', {
-        error: cart.description,
+        error: cart.description ?? window.cartStrings.error,
         action: 'note-update'
       })
       return
