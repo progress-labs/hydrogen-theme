@@ -9,6 +9,7 @@ npm install                        # Install dependencies
 npm run dev                        # Run Shopify CLI + Vite dev servers in parallel
 npm run build                      # Typecheck, test, and bundle assets with Vite
 npm run deploy                     # Lint, build, and push theme to Shopify (development env, --nodelete)
+npm run check                      # Everything CI checks: typecheck, tests+coverage, lint, format, Theme Check
 npm run lint                       # ESLint + type-aware oxlint (what CI runs)
 npm run format                     # Prettier auto-format
 npm run format-check               # Prettier check (what CI runs)
@@ -25,6 +26,17 @@ TypeScript runs side by side: `@typescript/native` is TypeScript 7 and owns the 
 Linting is split in two. ESLint (`eslint.config.js`) runs the syntax-only rules. Oxlint (`.oxlintrc.json`, run as `oxlint --type-aware`) runs the type-aware rules from typescript-eslint's `recommendedTypeChecked` set on the TypeScript 7 compiler, through `oxlint-tsgolint`. The `oxlint-tsgolint` version tracks TypeScript (7.1.2000 = TS 7.1.2), so bump the two together.
 
 The store is configured in `shopify.theme.toml` under `[environments.development]` (see `example.shopify.theme.toml` when setting up a new store). Both `dev` and `deploy` use the `development` environment.
+
+## Claude Code setup
+
+`.claude/settings.json` is shared and committed; put personal overrides in `.claude/settings.local.json` (gitignored). Its hooks live in `scripts/claude-hooks/`:
+
+- **guard-bash** blocks `shopify theme publish`, `shopify theme delete` and pushes to the live theme anywhere in a command. Push to the development theme with `npm run deploy`; a person publishes.
+- **format-file** runs Prettier on every file Claude edits.
+- **check-on-stop** runs `typecheck` and `lint` before Claude finishes a turn that changed `frontend/**/*.ts`, and hands it the errors once.
+- **session-start** runs `npm ci` in a fresh cloud session.
+
+Plans and notes for one piece of work belong in its PR or issue, not in the repo: committed plans go stale and mislead the next agent.
 
 ## Conventions
 

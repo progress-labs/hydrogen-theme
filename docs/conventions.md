@@ -247,8 +247,8 @@ Automated checks catch roughly a third of WCAG failures. They don't replace a ke
 
 Say in the PR what you ran and what you saw, and say so if you couldn't run a step (for example, no store configured for `npm run dev`).
 
-1. `npm run lint`, `npm run typecheck`, and `npm run format-check`.
-2. `shopify theme check --fail-level error`, which CI also runs. Explain any warning you leave.
+1. `npm run check`: typecheck, tests with coverage thresholds, lint, format check and Theme Check at `--fail-level error`, the same steps CI runs. Explain any Theme Check warning you leave. Without the Shopify CLI, Theme Check is skipped with a notice: say so in the PR.
+2. Claude Code runs part of this for you (see `.claude/settings.json`): it formats each file it edits and runs the type check and lint before it finishes a turn that changed TypeScript. That doesn't replace step 1.
 3. `npm run build`, and commit the rebuilt `assets/` and generated snippets with the source change. CI fails on stale assets.
 4. `npm run dev`, add the section to a template, and look at it at 375px and 1440px wide.
 5. In the theme editor: add the section from "Add section", change every setting, add, remove and reorder blocks, and clear every optional setting.
