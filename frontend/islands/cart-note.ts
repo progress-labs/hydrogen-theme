@@ -16,7 +16,7 @@ class CartNote extends window.HTMLElement {
     this.addEventListener('change', (event) => {
       event.stopPropagation()
       const target = event.target as HTMLTextAreaElement
-      updateCartNote({ note: target.value })
+      void updateCartNote({ note: target.value })
     })
   }
 }

@@ -7,7 +7,7 @@
     "dev": "concurrently --kill-others --names vite,shopify \"vite\" \"shopify theme dev -e development\"",
     "build": "npm run typecheck && vitest run && vite build",
     "deploy": "npm run lint && npm run build && shopify theme push -e development --nodelete",
-    "lint": "eslint . && oxlint --type-aware frontend",
+    "lint": "eslint . && oxlint --type-aware --deny-warnings frontend",
     "format": "prettier --write --cache .",
     "format-check": "prettier --check .",
     "test": "vitest",

@@ -1,0 +1,231 @@
+# Theme conventions
+
+How we build sections, islands and styles in this starter. This is the one place these rules live: the README, `CLAUDE.md` and the section-builder skill link here instead of repeating them. If you change a rule, change it here.
+
+The code is the final word. When this page and the code disagree, follow the code and fix this page. Before writing a new section, read a recent one: `sections/image-banner.liquid`, `sections/fifty-fifty-content.liquid` or `sections/section.liquid`.
+
+- [Sections](#sections)
+- [Translations](#translations)
+- [Islands](#islands)
+- [Events](#events)
+- [Styling](#styling)
+- [Performance](#performance)
+- [Before you open a PR](#before-you-open-a-pr)
+
+## Sections
+
+### File layout
+
+| What                                  | Where                                                                         |
+| :------------------------------------ | :---------------------------------------------------------------------------- |
+| Section                               | `sections/<name>.liquid`                                                      |
+| Theme block, reusable across sections | `blocks/<name>.liquid`                                                        |
+| Theme block, private to one parent    | `blocks/_<name>.liquid`                                                       |
+| Island (only if the section needs JS) | `frontend/islands/<tag-name>.ts`                                              |
+| CSS Tailwind utilities can't express  | `frontend/styles/components.css`                                              |
+| Partial markup                        | `snippets/<name>.liquid`, included with `{% render %}`, never `{% include %}` |
+
+Reuse existing snippets (`icon-*`, `button`, `price`, `pagination`) and blocks (`heading`, `text`, `button`, `image`, …) before writing new markup.
+
+### Anatomy
+
+Every section starts with a comment that says what it does and lists its settings, then works out whether its media loads eagerly:
+
+```liquid
+{%- comment -%}
+  Section: Image banner
+  Full-width image or video with a heading and a button. Uses the video-player island.
+
+  Section settings:
+  | Setting  | Type         | Required |
+  |----------|--------------|----------|
+  | heading  | text         | No       |
+  | image    | image_picker | No       |
+{%- endcomment -%}
+
+{%- liquid
+  assign loading = 'eager'
+  assign preload = true
+  assign fetchpriority = 'high'
+  if section.index0 > 0
+    assign loading = 'lazy'
+    assign preload = false
+    assign fetchpriority = 'auto'
+  endif
+-%}
+
+<div id='ImageBanner-{{ section.id }}' class='…'>…</div>
+
+{% schema %}
+{
+  "name": "t:sections.image_banner.name",
+  "tag": "section",
+  "settings": [
+    { "type": "header", "content": "t:sections.image_banner.settings.content" },
+    …
+  ],
+  "presets": [{ "name": "t:sections.image_banner.name", "category": "t:categories.banners" }]
+}
+{% endschema %}
+```
+
+The `section.index0` block means only the first section on the page (usually above the fold) loads its media eagerly. Never hard-code `loading: 'eager'`.
+
+### Schema
+
+- Group settings under `header` settings (Content, Media, Layout, Colors, Button…). Use `paragraph` settings and `info` to explain anything a merchant might not get.
+- Give every setting a sensible `default`. A section should look right with nothing configured, and show a `placeholder_svg_tag` when no image is set.
+- Always add `presets`, or the section can't be added from the theme editor.
+- No separate alt text settings: `image_picker` images carry `image.alt`, which merchants edit in the media library.
+- Give repeating blocks a `limit` where it makes sense (slides, testimonials).
+- `enabled_on` and `disabled_on` are exclusive: use one or neither.
+- Layout settings are optional. Most sections hard-code width and spacing with Tailwind because the design sets them. When a design calls for merchant control, copy `sections/section.liquid`: `section_width` as a `select` (`page-width` / `full-width`) and padding as `range` settings in px, passed to the markup as CSS custom properties.
+- Shopify adds setting types over time. Check the [input settings docs](https://shopify.dev/docs/storefronts/themes/architecture/settings/input-settings) rather than working around a type you think is missing.
+
+### Blocks
+
+- For composable content, accept theme blocks: declare `{ "type": "@theme" }` and `{ "type": "@app" }` in `blocks` and render them with `{% content_for 'blocks' %}`.
+- For a block fixed in place that merchants can edit but not move, use `{% content_for 'block', type: 'heading', id: 'heading' %}` (see `sections/featured-collection.liquid`).
+- Use section-specific block types only for content no other section will use. A section uses either `@theme` blocks or its own types, not both.
+- Put `{{ block.shopify_attributes }}` on every block's outermost element.
+
+### Liquid style
+
+- `{%- -%}` (whitespace-trimmed) tags for logic, `{%- liquid -%}` for runs of assignments.
+- Escape plain text settings: `{{ section.settings.heading | escape }}`. `richtext` already returns HTML.
+- Check for blank before rendering optional content: `{%- if block.settings.heading != blank -%}`.
+
+## Translations
+
+**New sections and blocks use translation strings. Existing sections stay in English** until someone has a reason to touch them.
+
+- Storefront text goes through the `t` filter, with the English string in `locales/en.default.json`: `{{ 'sections.image_banner.play' | t }}`.
+- Schema names, labels, `info` and option labels use `t:` keys, with the English strings in `locales/en.default.schema.json`: `"label": "t:sections.image_banner.settings.heading.label"`. That file doesn't exist yet; the first new section to need it creates it.
+- Merchant-entered content (headings, button labels set in the editor) is not translated with `t`; Shopify's Translate & Adapt handles it.
+- Key by where the string lives: `sections.<section>.<key>`, `blocks.<block>.<key>`, and `general.<key>` for strings shared across the theme.
+
+## Islands
+
+Islands are Web Components that add behaviour to markup Liquid has already rendered. The hydration engine, `frontend/lib/revive.ts`, finds custom elements that have a module in `frontend/islands/` and imports it when the element's directive fires. Never import an island yourself.
+
+### When to write one
+
+Not when CSS can do it. Hover, focus, transitions, `<details>` disclosure, scroll-snap carousels and sticky positioning are CSS. Use JS only for state CSS can't hold: open or closed, the current slide, a form submission.
+
+Check `frontend/islands/` first. `video-player`, `details-disclosure`, `details-modal`, `quantity-input`, `cart-drawer` and `header-drawer` probably already do what you need. For modals and drawers, reuse the existing islands rather than writing a new focus trap.
+
+### Directives
+
+| Directive                | Hydrates                                                         | Use for                                     |
+| :----------------------- | :--------------------------------------------------------------- | :------------------------------------------ |
+| `client:visible`         | As the element nears the viewport (200px margin)                 | The default. Anything below the fold        |
+| `client:idle`            | When the main thread is free (`requestIdleCallback`, 1.5s limit) | Interactivity above the fold: product form  |
+| `client:media="(query)"` | When the media query matches                                     | Behaviour that only applies at a breakpoint |
+| none                     | Immediately                                                      | Rarely; say why in a comment                |
+
+revive also prefetches an island's module on hover, focus or touch.
+
+### Writing one
+
+```ts
+/**
+ * Expected DOM:
+ *   <my-island client:visible>
+ *     <button data-toggle aria-expanded="false">…</button>
+ *     <div data-panel hidden>…</div>
+ *   </my-island>
+ *
+ * Events consumed: (none)
+ * Events dispatched: (none)
+ */
+import { must } from '@/lib/dom'
+
+class MyIsland extends window.HTMLElement {
+  #cleanup?: () => void
+
+  connectedCallback() {
+    const toggle = must<HTMLButtonElement>(this, '[data-toggle]')
+    const panel = must(this, '[data-panel]')
+
+    const controller = new AbortController()
+    toggle.addEventListener(
+      'click',
+      () => {
+        panel.hidden = !panel.hidden
+        toggle.setAttribute('aria-expanded', String(!panel.hidden))
+      },
+      { signal: controller.signal }
+    )
+    this.#cleanup = () => controller.abort()
+  }
+
+  disconnectedCallback() {
+    this.#cleanup?.()
+    this.#cleanup = undefined
+  }
+}
+
+window.customElements.define('my-island', MyIsland)
+```
+
+- TypeScript, in `frontend/islands/<tag-name>.ts`. The file must define a tag matching its name; a test enforces it.
+- Start with a doc comment listing the expected DOM and the events the island consumes and dispatches.
+- Get required children with `must()` from `@/lib/dom`, which fails loudly at hydration instead of crashing later on `null`. Use `querySelector` for optional ones.
+- Set up in `connectedCallback`, tear down in `disconnectedCallback`. Pass one `AbortController` signal to every listener so a single `abort()` removes them. The theme editor and the Section Rendering API replace islands all the time, and leaked `document` listeners pile up.
+- Find elements with `data-*` attributes. Classes are for styling.
+- Reflect state to `data-*` or ARIA attributes (`data-state="open"`, `aria-expanded`) and style it with Tailwind (`data-[state=open]:…`, `group-data-[state=open]:…`).
+- No Shadow DOM: Liquid renders the children and Tailwind styles them.
+- Pass data from Liquid with `data-*` attributes (`this.dataset.sectionId`), or a `<script type="application/json">` child for anything bigger.
+- Shopify endpoints come from `window.routes`; POST with `fetchConfig()` from `@/lib/utils`. Don't hard-code `/cart/add.js`.
+- Report unexpected failures with `captureException` from `@/lib/error-tracking` and show the shopper a message.
+
+## Events
+
+Islands never call each other. They talk through `CustomEvent`s on `document`, and each family of events has one typed module in `frontend/lib/` that owns it. `frontend/lib/cart-events.ts` is the model:
+
+- Names are `<namespace>:<action>`. A present participle means it is about to happen (`cart:adding`), a past participle means it happened (`cart:added`), and a bare verb is a request (`cart:add`).
+- An `…EventMap` interface types each event's `detail`.
+- `dispatch…Event(name, detail)` sends; `on…Event(name, callback)` listens and returns an unsubscribe function. Call it in `disconnectedCallback`.
+
+```ts
+import { dispatchCartEvent, onCartEvent } from '@/lib/cart-events'
+
+const off = onCartEvent('added', ({ sections }) => this.render(sections))
+dispatchCartEvent('add', { variantId, quantity: 1 })
+```
+
+- For cart changes, dispatch `cart:add` and let `frontend/lib/cart-api.ts` call the API. New islands don't call the cart endpoints directly.
+- A new family (`variant:change`, say) gets its own `frontend/lib/<namespace>-events.ts` with the same shape. Don't dispatch untyped events straight from an island.
+
+## Styling
+
+- Tailwind CSS 4 utilities, written directly in Liquid. v4 is configured in CSS: the tokens are in the `@theme` block of `frontend/styles/theme.css`, and there is no `tailwind.config.js`.
+- Theme tokens before Tailwind defaults: `text-display`, `text-heading`, `text-lead`, `text-copy`, `text-fine`, `font-body`, `font-heading`, `text-primary`, `bg-contrast`, `shadow-border`. Projects built on the starter change these, so read `theme.css` for the current list.
+- **Never build a class name from Liquid output** (`class="gap-{{ gap }}"`). Tailwind finds classes by scanning source for complete names, so an interpolated class is never generated. Map values to complete class names with `case`/`when`, or pass the value through a CSS custom property.
+- Merchant-chosen values go through custom properties: `style="--section-bg: {{ section.settings.background_color }}"` with `class="bg-(--section-bg)"`.
+- **No color schemes.** A section that needs merchant colors uses plain `color` settings under a Colors header, with a `paragraph` saying "Leave blank to use the theme's colors", and falls back to the theme tokens when they're blank.
+- No `<style>` blocks and no new stylesheets. The rare rule utilities can't express goes in `frontend/styles/components.css`.
+- States are CSS (`hover:`, `focus-visible:`, `group-hover:`), not JavaScript. Animate `transform` and `opacity`, not layout, and wrap motion in `motion-safe:`.
+- No CSS frameworks beyond what the theme already bundles.
+
+## Performance
+
+Speed is part of every section, not a later pass.
+
+**Loading.** Only the first section loads media eagerly (the `section.index0` block above). Every `image_tag` gets `widths` and a `sizes` that matches its rendered width at each breakpoint, such as `'(min-width: 1024px) 50vw, 100vw'` for a half-width image. Cap video posters at `image_url: width: 1920`.
+
+**Layout stability.** Every image and video reserves its space: pass `width` and `height` to `image_tag`, or set an aspect ratio. Don't insert content above existing content after load without reserving its space. A section looks complete before its island hydrates; islands enhance, they don't render the first view.
+
+**JavaScript.** Default to `client:visible`. Don't add a runtime dependency to an island without agreeing it first, and check the island's built size in `assets/` after `npm run build`. Listen passively to scroll and touch events, batch DOM reads before writes, and prefer `IntersectionObserver` and `ResizeObserver` to scroll and resize handlers. An island that is interactive above the fold on a key template can be preloaded from `layout/theme.liquid` with `{% render 'island-preload', island: '<name>' %}`.
+
+## Before you open a PR
+
+Say in the PR what you ran and what you saw, and say so if you couldn't run a step (for example, no store configured for `npm run dev`).
+
+1. `npm run lint`, `npm run typecheck`, and `npm run format-check`.
+2. `shopify theme check --fail-level error`, which CI also runs. Explain any warning you leave.
+3. `npm run build`, and commit the rebuilt `assets/` and generated snippets with the source change. CI fails on stale assets.
+4. `npm run dev`, add the section to a template, and look at it at 375px and 1440px wide.
+5. In the theme editor: add the section from "Add section", change every setting, add, remove and reorder blocks, and clear every optional setting.
+6. For islands: check it hydrates when its directive fires with no console errors, works with the keyboard alone, and still works after the editor re-renders the section.
+7. In DevTools: only the first section's image is eager, nothing shifts as images load, and no island module loads before its directive fires.
