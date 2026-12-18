@@ -115,7 +115,7 @@ A full theme audit (2026-08) was implemented across PRs #17–#21. Completed wor
 
 **Own project**
 
-- [ ] Native `<dialog>` migration for cart drawer / header drawer / password modal — deletes ~110 lines of focus-trap code, fixes nested traps structurally; needs animation re-plumbing + manual a11y pass
+- [x] Native `<dialog>` migration for cart drawer / header drawer / password modal — focus-trap code and `details-modal` removed; Invoker Commands triggers, `@starting-style` animations, `lib/dialog.ts` for backdrop dismiss + fallback. Still wants a manual screen-reader pass on Safari/Firefox
 
 **Backlog**
 

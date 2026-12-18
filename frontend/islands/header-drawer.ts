@@ -1,66 +1,48 @@
 /**
- * @file `<header-drawer>` — slide-out mobile navigation drawer.
+ * @file `<header-drawer>` — slide-out mobile navigation on a native `<dialog>`.
  *
- * Extends {@link DetailsModal} with a CSS class-driven open animation
- * (`menu-opening`) and a 400ms `requestAnimationFrame` close delay to
- * allow the closing transition to complete before removing the `open`
- * attribute. Applies responsive overflow locking (`lg:overflow-auto`).
+ * The trigger and close buttons use Invoker Commands, and the modal dialog
+ * provides focus containment, Escape-to-close and focus return. This island
+ * only fills the gaps: backdrop click-to-close, a click fallback where
+ * Invoker Commands are unsupported, closing when a menu link is followed
+ * (so a same-page/hash link or a back-forward cache restore doesn't leave
+ * the page inert), and closing when the viewport reaches the desktop
+ * breakpoint, where the trigger is hidden.
  */
-import { removeTrapFocus, trapFocus } from '@/lib/a11y'
+import { closeOnBackdropClick, polyfillInvokerCommands } from '@/lib/dialog'
 import { must } from '@/lib/dom'
-import DetailsModal from './details-modal'
 
-class HeaderDrawer extends DetailsModal {
-  open(event: MouseEvent) {
-    setTimeout(() => {
-      this.detailsContainer.classList.add('menu-opening')
-    })
-    const onBodyClickEvent =
-      this.onBodyClickEvent || ((e: MouseEvent) => this.onBodyClick(e))
-    this.onBodyClickEvent = onBodyClickEvent
-    ;(event.target as HTMLElement)
-      .closest('details')!
-      .setAttribute('open', 'true')
-    document.body.addEventListener('click', onBodyClickEvent)
-    document.body.classList.add('overflow-hidden', 'lg:overflow-auto')
+const DESKTOP_QUERY = '(min-width: 1024px)'
 
-    trapFocus(must(this.detailsContainer, '[tabindex="-1"]'))
-  }
+class HeaderDrawer extends window.HTMLElement {
+  #controller?: AbortController
 
-  close(focusToggle = true) {
-    removeTrapFocus(focusToggle ? this.summaryToggle : null)
-    if (this.onBodyClickEvent) {
-      document.body.removeEventListener('click', this.onBodyClickEvent)
-    }
-    this.detailsContainer.classList.remove('menu-opening')
-    document.body.classList.remove('overflow-hidden', 'lg:overflow-auto')
-    this.closeAnimation()
-  }
+  connectedCallback() {
+    this.#controller = new AbortController()
+    const { signal } = this.#controller
+    const dialog = must<HTMLDialogElement>(this, 'dialog')
 
-  closeAnimation() {
-    let animationStart: number | undefined
+    closeOnBackdropClick(dialog, signal)
+    polyfillInvokerCommands(dialog, signal)
 
-    const handleAnimation = (time: number) => {
-      if (animationStart === undefined) {
-        animationStart = time
-      }
-      const elapsedTime = time - animationStart
+    dialog.addEventListener(
+      'click',
+      (event) => {
+        if ((event.target as Element).closest('a[href]')) dialog.close()
+      },
+      { signal }
+    )
 
-      if (elapsedTime < 400) {
-        window.requestAnimationFrame(handleAnimation)
-      } else {
-        this.detailsContainer.removeAttribute('open')
-      }
-    }
-
-    window.requestAnimationFrame(handleAnimation)
+    window
+      .matchMedia(DESKTOP_QUERY)
+      .addEventListener('change', (event) => event.matches && dialog.close(), {
+        signal
+      })
   }
 
   disconnectedCallback() {
-    if (this.isOpen()) {
-      document.body.classList.remove('lg:overflow-auto')
-    }
-    super.disconnectedCallback()
+    this.#controller?.abort()
+    this.#controller = undefined
   }
 }
 

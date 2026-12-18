@@ -37,7 +37,7 @@ class CartDrawerItems extends CartItems {
       {
         id: 'CartDrawer',
         section: 'cart-drawer',
-        selector: '[tabindex="-1"]'
+        selector: '#CartDrawer'
       },
       {
         id: 'cart-icon-bubble',

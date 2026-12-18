@@ -1,5 +1,16 @@
-import { trapFocus, removeTrapFocus } from '@/lib/a11y'
+/**
+ * @file `<cart-drawer>` — slide-out cart built on a native modal `<dialog>`.
+ *
+ * The dialog (`#CartDrawer`) provides focus containment, Escape-to-close and
+ * focus return; this island opens it on `cart:added` and from the header
+ * cart icon, re-renders its contents, and adds backdrop click-to-close.
+ */
 import { onCartEvent, CartAddedDetail } from '@/lib/cart-events'
+import {
+  closeOnBackdropClick,
+  openDialog,
+  polyfillInvokerCommands
+} from '@/lib/dialog'
 import { must } from '@/lib/dom'
 import { withViewTransition } from '@/lib/view-transition'
 
@@ -8,27 +19,19 @@ interface CartAddResponseSections {
 }
 
 export class CartDrawer extends window.HTMLElement {
-  activeElement?: HTMLElement
   #cleanup?: () => void
+
+  get dialog() {
+    return must<HTMLDialogElement>(this, 'dialog')
+  }
 
   connectedCallback() {
     const controller = new AbortController()
     const { signal } = controller
+    const dialog = this.dialog
 
-    this.addEventListener(
-      'keyup',
-      (evt) => evt.code === 'Escape' && this.close(),
-      { signal }
-    )
-    // Delegated so it survives renderContents() replacing the drawer's
-    // innerHTML (the overlay lives inside #CartDrawer).
-    this.addEventListener(
-      'click',
-      (evt) => {
-        if ((evt.target as Element).closest('#CartDrawer-Overlay')) this.close()
-      },
-      { signal }
-    )
+    closeOnBackdropClick(dialog, signal)
+    polyfillInvokerCommands(dialog, signal)
     this.setHeaderCartIconAccessibility(signal)
 
     const offAdded = onCartEvent('added', (detail) => {
@@ -53,7 +56,8 @@ export class CartDrawer extends window.HTMLElement {
 
   setHeaderCartIconAccessibility(signal: AbortSignal) {
     // The icon lives in the header section — optional, not an invariant of
-    // this island's own markup.
+    // this island's own markup. It stays a link to /cart so it still works
+    // before hydration and without JS.
     const cartLink = document.getElementById('cart-icon-bubble')
     if (!cartLink) return
 
@@ -63,7 +67,7 @@ export class CartDrawer extends window.HTMLElement {
       'click',
       (event) => {
         event.preventDefault()
-        this.open(cartLink)
+        this.open()
       },
       { signal }
     )
@@ -72,37 +76,20 @@ export class CartDrawer extends window.HTMLElement {
       (event) => {
         if (event.code.toUpperCase() === 'SPACE') {
           event.preventDefault()
-          this.open(cartLink)
+          this.open()
         }
       },
       { signal }
     )
   }
 
-  open(triggeredBy?: HTMLElement) {
-    if (triggeredBy) this.setActiveElement(triggeredBy)
-    // here the animation doesn't seem to always get triggered. A timeout seem to help
-    setTimeout(() => {
-      this.classList.add('active')
-    })
-
-    this.addEventListener(
-      'transitionend',
-      () => {
-        const containerToTrapFocusOn = must(document, '#CartDrawer')
-        const focusElement = must(this, '[tabindex="-1"]')
-        trapFocus(containerToTrapFocusOn, focusElement)
-      },
-      { once: true }
-    )
-
-    document.body.classList.add('overflow-hidden')
+  /** Open the drawer. The dialog returns focus to the opener on close. */
+  open() {
+    openDialog(this.dialog)
   }
 
   close() {
-    this.classList.remove('active')
-    removeTrapFocus(this.activeElement)
-    document.body.classList.remove('overflow-hidden')
+    this.dialog.close()
   }
 
   /**
@@ -142,10 +129,6 @@ export class CartDrawer extends window.HTMLElement {
         id: 'cart-icon-bubble'
       }
     ]
-  }
-
-  setActiveElement(element: HTMLElement) {
-    this.activeElement = element
   }
 }
 

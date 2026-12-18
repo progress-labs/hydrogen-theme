@@ -1,4 +1,8 @@
 {
+  "_dialog.B0kzQTxE.min.js": {
+    "file": "dialog.B0kzQTxE.min.js",
+    "name": "dialog"
+  },
   "_dom.C9pC9ZWi.min.js": {
     "file": "dom.C9pC9ZWi.min.js",
     "name": "dom"
@@ -8,7 +12,7 @@
     "name": "view-transition"
   },
   "frontend/entrypoints/theme.css": {
-    "file": "theme.B1x-oV0e.min.css",
+    "file": "theme.DyTzhgR8.min.css",
     "name": "theme",
     "names": [
       "theme.css"
@@ -17,7 +21,7 @@
     "isEntry": true
   },
   "frontend/entrypoints/theme.ts": {
-    "file": "theme.8Qdh08po.min.js",
+    "file": "theme.DUaCxFIg.min.js",
     "name": "theme",
     "src": "frontend/entrypoints/theme.ts",
     "isEntry": true,
@@ -28,7 +32,6 @@
       "frontend/islands/cart-note.ts",
       "frontend/islands/cart-remove-button.ts",
       "frontend/islands/details-disclosure.ts",
-      "frontend/islands/details-modal.ts",
       "frontend/islands/header-drawer.ts",
       "frontend/islands/localization-form.ts",
       "frontend/islands/newsletter-form.ts",
@@ -45,7 +48,7 @@
     ]
   },
   "frontend/islands/cart-drawer-items.ts": {
-    "file": "cart-drawer-items.F1hXSIS5.min.js",
+    "file": "cart-drawer-items.NJRnQVif.min.js",
     "name": "cart-drawer-items",
     "src": "frontend/islands/cart-drawer-items.ts",
     "isDynamicEntry": true,
@@ -54,18 +57,19 @@
     ]
   },
   "frontend/islands/cart-drawer.ts": {
-    "file": "cart-drawer.nYTGMish.min.js",
+    "file": "cart-drawer.C4bOLNJT.min.js",
     "name": "cart-drawer",
     "src": "frontend/islands/cart-drawer.ts",
     "isDynamicEntry": true,
     "imports": [
       "frontend/entrypoints/theme.ts",
       "_dom.C9pC9ZWi.min.js",
-      "_view-transition.RB9JjfB_.min.js"
+      "_view-transition.RB9JjfB_.min.js",
+      "_dialog.B0kzQTxE.min.js"
     ]
   },
   "frontend/islands/cart-items.ts": {
-    "file": "cart-items.TLHO5isW.min.js",
+    "file": "cart-items.DiW1brbz.min.js",
     "name": "cart-items",
     "src": "frontend/islands/cart-items.ts",
     "isDynamicEntry": true,
@@ -76,7 +80,7 @@
     ]
   },
   "frontend/islands/cart-note.ts": {
-    "file": "cart-note.CbF_uLfU.min.js",
+    "file": "cart-note.Vc1NgoNN.min.js",
     "name": "cart-note",
     "src": "frontend/islands/cart-note.ts",
     "isDynamicEntry": true,
@@ -99,25 +103,14 @@
       "_dom.C9pC9ZWi.min.js"
     ]
   },
-  "frontend/islands/details-modal.ts": {
-    "file": "details-modal.CNDMQmV7.min.js",
-    "name": "details-modal",
-    "src": "frontend/islands/details-modal.ts",
-    "isDynamicEntry": true,
-    "imports": [
-      "frontend/entrypoints/theme.ts",
-      "_dom.C9pC9ZWi.min.js"
-    ]
-  },
   "frontend/islands/header-drawer.ts": {
-    "file": "header-drawer.B3hgbzra.min.js",
+    "file": "header-drawer.D9Z6G-_3.min.js",
     "name": "header-drawer",
     "src": "frontend/islands/header-drawer.ts",
     "isDynamicEntry": true,
     "imports": [
-      "frontend/entrypoints/theme.ts",
       "_dom.C9pC9ZWi.min.js",
-      "frontend/islands/details-modal.ts"
+      "_dialog.B0kzQTxE.min.js"
     ]
   },
   "frontend/islands/localization-form.ts": {
@@ -139,17 +132,17 @@
     ]
   },
   "frontend/islands/password-modal.ts": {
-    "file": "password-modal.BtlgekSP.min.js",
+    "file": "password-modal.BPUE_PeY.min.js",
     "name": "password-modal",
     "src": "frontend/islands/password-modal.ts",
     "isDynamicEntry": true,
     "imports": [
       "_dom.C9pC9ZWi.min.js",
-      "frontend/islands/details-modal.ts"
+      "_dialog.B0kzQTxE.min.js"
     ]
   },
   "frontend/islands/product-form.ts": {
-    "file": "product-form.C_UMhlDO.min.js",
+    "file": "product-form.Bz_cQVWk.min.js",
     "name": "product-form",
     "src": "frontend/islands/product-form.ts",
     "isDynamicEntry": true,
@@ -159,7 +152,7 @@
     ]
   },
   "frontend/islands/product-recommendations.ts": {
-    "file": "product-recommendations.tNf15e8R.min.js",
+    "file": "product-recommendations.D7IdYD9B.min.js",
     "name": "product-recommendations",
     "src": "frontend/islands/product-recommendations.ts",
     "isDynamicEntry": true,
@@ -192,7 +185,7 @@
     ]
   },
   "frontend/islands/variant-radios.ts": {
-    "file": "variant-radios.CWlZzMIl.min.js",
+    "file": "variant-radios.CECc2kgU.min.js",
     "name": "variant-radios",
     "src": "frontend/islands/variant-radios.ts",
     "isDynamicEntry": true,
@@ -202,7 +195,7 @@
     ]
   },
   "frontend/islands/variant-selects.ts": {
-    "file": "variant-selects.DAttfGdb.min.js",
+    "file": "variant-selects.DCccySuK.min.js",
     "name": "variant-selects",
     "src": "frontend/islands/variant-selects.ts",
     "isDynamicEntry": true,
@@ -218,7 +211,7 @@
     "isDynamicEntry": true
   },
   "frontend/lib/sentry.ts": {
-    "file": "sentry.DFPfgA84.min.js",
+    "file": "sentry.DB98iL42.min.js",
     "name": "sentry",
     "src": "frontend/lib/sentry.ts",
     "isDynamicEntry": true,

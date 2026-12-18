@@ -5,90 +5,91 @@
 {% enddoc %}
 
 <cart-drawer
-  class="invisible absolute transition-[visibility] duration-300 [.active&]:visible{% if cart == empty %} is-empty{% endif %}"
+  {% if cart == empty %}
+    class="is-empty"
+  {% endif %}
   client:idle
 >
-  <div id="CartDrawer" class="fixed inset-0 z-20 flex h-full w-screen justify-end">
-    <div id="CartDrawer-Overlay" class="fixed inset-0 hidden bg-black/25 [.active_&]:block"></div>
-    <div
-      class="relative flex h-full w-full max-w-lg translate-x-full flex-col overflow-y-auto bg-contrast transition-transform duration-300 [.active_&]:translate-x-0"
-      role="dialog"
-      aria-modal="true"
-      aria-label="{{ 'sections.cart.title' | t }}"
-      tabindex="-1"
+  <dialog
+    id="CartDrawer"
+    class="dialog drawer drawer-end z-20 open:flex open:flex-col"
+    aria-labelledby="CartDrawer-Heading"
+    tabindex="-1"
+  >
+    <div class="flex h-nav shrink-0 items-center justify-between px-6 sm:px-8 md:px-12">
+      <h2 id="CartDrawer-Heading" class="max-w-prose text-lead font-body-weight-bold whitespace-pre-wrap">
+        {{ 'sections.cart.title' | t }}
+      </h2>
+      <button
+        type="button"
+        class="-m-4 p-4 text-primary transition hover:text-primary/50"
+        commandfor="CartDrawer"
+        command="close"
+        aria-label="{{ 'accessibility.close' | t }}"
+      >
+        {%- render 'icon-close' -%}
+      </button>
+    </div>
+    {%- if cart == empty -%}
+      <div class="px-6 sm:px-8 md:px-12">
+        <p class="text-copy">{{ 'sections.cart.empty' | t }}</p>
+      </div>
+    {%- endif -%}
+    <cart-drawer-items
+      {% if cart == empty %}
+        class="is-empty"
+      {% endif %}
+      client:idle
     >
-      <div class="flex h-nav shrink-0 items-center justify-between px-6 sm:px-8 md:px-12">
-        <h2 class="max-w-prose text-lead font-body-weight-bold whitespace-pre-wrap">{{ 'sections.cart.title' | t }}</h2>
-        <button
-          type="button"
-          class="-m-4 p-4 text-primary transition hover:text-primary/50"
-          onclick="this.closest('cart-drawer').close()"
-          aria-label="{{ 'accessibility.close' | t }}"
+      <form action="{{ routes.cart_url }}" id="CartDrawer-Form" method="post">
+        <div
+          id="CartDrawer-CartItems"
+          class="sm-max:pt-2 grid gap-6 px-6 pb-6 md:gap-10 md:px-12 [.loading&]:pointer-events-none"
         >
-          {%- render 'icon-close' -%}
+          {%- render 'cart-line-item' for cart.items as item, drawer: true -%}
+          <div class="empty:hidden" id="CartDrawer-CartErrors" role="alert"></div>
+          {% if settings.show_cart_note %}
+            <cart-note client:idle>
+              <div class="grid gap-2 [.is-empty_&]:hidden">
+                <label class="text-copy text-primary" for="Note">{{ 'sections.cart.note' | t }}</label>
+                <textarea
+                  class="min-h-[100px] rounded border bg-primary text-contrast"
+                  name="note"
+                  id="Note"
+                  data-cart-note
+                >{{ cart.note }}</textarea>
+              </div>
+            </cart-note>
+          {% endif %}
+        </div>
+        <p id="CartDrawer-LineItemStatus" class="sr-only" aria-hidden="true" role="status">
+          {{ 'accessibility.loading' | t }}
+        </p>
+      </form>
+    </cart-drawer-items>
+    <div class="mt-auto grid gap-6 border-t p-6 md:px-12 [.is-empty_&]:hidden">
+      {%- render 'cart-summary', role_status: true -%}
+
+      <div>
+        <noscript>
+          <button type="submit" class="button bg-primary text-contrast" form="CartDrawer-Form">
+            {{ 'sections.cart.update' | t }}
+          </button>
+        </noscript>
+
+        <button
+          type="submit"
+          id="CartDrawer-Checkout"
+          class="button w-full bg-primary text-contrast"
+          name="checkout"
+          form="CartDrawer-Form"
+          {% if cart == empty %}
+            disabled
+          {% endif %}
+        >
+          {{ 'sections.cart.checkout' | t }}
         </button>
       </div>
-      {%- if cart == empty -%}
-        <div class="px-6 sm:px-8 md:px-12">
-          <p class="text-copy">{{ 'sections.cart.empty' | t }}</p>
-        </div>
-      {%- endif -%}
-      <cart-drawer-items
-        {% if cart == empty %}
-          class="is-empty"
-        {% endif %}
-        client:idle
-      >
-        <form action="{{ routes.cart_url }}" id="CartDrawer-Form" method="post">
-          <div
-            id="CartDrawer-CartItems"
-            class="sm-max:pt-2 grid gap-6 px-6 pb-6 md:gap-10 md:px-12 [.loading&]:pointer-events-none"
-          >
-            {%- render 'cart-line-item' for cart.items as item, drawer: true -%}
-            <div class="empty:hidden" id="CartDrawer-CartErrors" role="alert"></div>
-            {% if settings.show_cart_note %}
-              <cart-note client:idle>
-                <div class="grid gap-2 [.is-empty_&]:hidden">
-                  <label class="text-copy text-primary" for="Note">{{ 'sections.cart.note' | t }}</label>
-                  <textarea
-                    class="min-h-[100px] rounded border bg-primary text-contrast"
-                    name="note"
-                    id="Note"
-                    data-cart-note
-                  >{{ cart.note }}</textarea>
-                </div>
-              </cart-note>
-            {% endif %}
-          </div>
-          <p id="CartDrawer-LineItemStatus" class="sr-only" aria-hidden="true" role="status">
-            {{ 'accessibility.loading' | t }}
-          </p>
-        </form>
-      </cart-drawer-items>
-      <div class="mt-auto grid gap-6 border-t p-6 md:px-12 [.is-empty_&]:hidden">
-        {%- render 'cart-summary', role_status: true -%}
-
-        <div>
-          <noscript>
-            <button type="submit" class="button bg-primary text-contrast" form="CartDrawer-Form">
-              {{ 'sections.cart.update' | t }}
-            </button>
-          </noscript>
-
-          <button
-            type="submit"
-            id="CartDrawer-Checkout"
-            class="button w-full bg-primary text-contrast"
-            name="checkout"
-            form="CartDrawer-Form"
-            {% if cart == empty %}
-              disabled
-            {% endif %}
-          >
-            {{ 'sections.cart.checkout' | t }}
-          </button>
-        </div>
-      </div>
     </div>
-  </div>
+  </dialog>
 </cart-drawer>
