@@ -13,6 +13,7 @@ npm run lint                       # ESLint check
 npm run format                     # Prettier auto-format
 npm run typecheck                  # TypeScript check
 npm test                           # Vitest watch mode
+npm run test:coverage              # Vitest once, with coverage thresholds (what CI runs)
 ```
 
 TypeScript runs side by side: `@typescript/native` is TypeScript 7 and owns the `tsc` binary that `npm run typecheck` uses. The `typescript` package is aliased to `@typescript/typescript6` (binary `tsc6`) because typescript-eslint still needs the TypeScript 6 JS API, which TypeScript 7 does not ship. Drop the alias once typescript-eslint supports TypeScript 7.

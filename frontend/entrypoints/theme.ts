@@ -8,6 +8,8 @@
  *    lazily loads all Web Component islands in `frontend/islands/`.
  * 4. Enhances native `<details>` disclosure widgets with ARIA attributes
  *    and keyboard support via `initDisclosureWidgets`.
+ * 5. Loads the DialKit tuning panel when it is enabled in Theme settings >
+ *    Developer tools (a no-op otherwise).
  */
 import 'vite/modulepreload-polyfill'
 import '@/lib/cart-init.js'
@@ -15,6 +17,7 @@ import '@/lib/cart-init.js'
 import { islands, revive } from '@/lib/revive.js'
 
 import { initDisclosureWidgets } from '@/lib/a11y'
+import { loadDialKit } from '@/lib/dialkit'
 
 const summaries = document.querySelectorAll<HTMLElement>(
   '[id^="Details-"] summary'
@@ -34,5 +37,16 @@ if (window.__SENTRY_DSN__) {
     window.requestIdleCallback(bootSentry, { timeout: 5000 })
   } else {
     setTimeout(bootSentry, 2000)
+  }
+}
+
+// DialKit is a developer tool: its chunk loads only when the theme setting
+// is on (and, by default, only inside the theme editor).
+if (window.__theme?.dialkit?.enabled) {
+  const bootDialKit = () => void loadDialKit()
+  if (typeof window.requestIdleCallback === 'function') {
+    window.requestIdleCallback(bootDialKit, { timeout: 3000 })
+  } else {
+    setTimeout(bootDialKit, 1000)
   }
 }

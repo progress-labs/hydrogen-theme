@@ -11,6 +11,7 @@
     "format": "prettier --write --cache .",
     "format-check": "prettier --check .",
     "test": "vitest",
+    "test:coverage": "vitest run --coverage",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
@@ -21,6 +22,7 @@
     "@tailwindcss/typography": "^0.5.20",
     "@tailwindcss/vite": "^4.3.3",
     "@typescript/native": "npm:typescript@^7.1.2",
+    "@vitest/coverage-v8": "^5.1.2",
     "concurrently": "^10.0.4",
     "eslint": "^10.8.0",
     "eslint-config-prettier": "^10.1.8",
@@ -39,6 +41,7 @@
   },
   "dependencies": {
     "@sentry/browser": "^11.28.0",
+    "dialkit": "^3.0.1",
     "klaviyo-subscribe": "^1.0.0"
   },
   "overrides": {
