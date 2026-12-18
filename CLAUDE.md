@@ -9,7 +9,7 @@ npm install                        # Install dependencies
 npm run dev                        # Run Shopify CLI + Vite dev servers in parallel
 npm run build                      # Typecheck, test, and bundle assets with Vite
 npm run deploy                     # Lint, build, and push theme to Shopify (development env, --nodelete)
-npm run lint                       # ESLint check
+npm run lint                       # ESLint + type-aware oxlint (what CI runs)
 npm run format                     # Prettier auto-format
 npm run format-check               # Prettier check (what CI runs)
 npm run typecheck                  # TypeScript check
