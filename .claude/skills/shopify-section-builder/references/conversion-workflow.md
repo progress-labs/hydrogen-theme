@@ -120,4 +120,5 @@ Horizon is built almost entirely from theme blocks, so its sections are thin wra
 - [ ] Any island is TypeScript, cleans up in `disconnectedCallback`, and uses typed events
 - [ ] The section looks right with default settings and with no content filled in
 - [ ] Semantic HTML, correct heading level, visible focus styles, sufficient contrast
-- [ ] `npm run lint`, `npm run typecheck`, and `npm run build` pass, and rebuilt assets are committed
+- [ ] Meets the Performance Rules in `SKILL.md` (eager media only in the first section, reserved space for all media, no avoidable JS)
+- [ ] Every step of Verify Before Delivering in `SKILL.md` has been run, and the user told the results

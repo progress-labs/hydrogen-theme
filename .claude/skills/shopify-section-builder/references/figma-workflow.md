@@ -68,6 +68,7 @@ Follow the anatomy in `SKILL.md`:
 3. Editable content wired to section or block settings
 4. Schema with settings grouped under `header` settings, sensible defaults, and a preset
 5. An island only if Step 3 found state that needs JS (reuse an existing one if possible)
+6. Check it against the Performance Rules, then run every step of Verify Before Delivering in `SKILL.md`, comparing the result with the Figma screenshot at both widths
 
 ## General Principles
 

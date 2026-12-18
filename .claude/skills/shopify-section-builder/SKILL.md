@@ -40,7 +40,7 @@ Every section build produces some or all of these files:
 4. **CSS** (only if Tailwind utilities can't express it) → `frontend/styles/components.css`
 5. **JSON template update** (if the user says where it goes) → the matching `templates/*.json`
 
-Confirm the file paths with the user before writing. After writing, run `npm run lint`, `npm run typecheck`, and `npm run build` (the build regenerates the committed assets in `assets/`, which must be committed with the source change).
+Confirm the file paths with the user before writing. When the files are written, work through [Verify Before Delivering](#verify-before-delivering): a section isn't done until it has been seen working.
 
 ## Section Anatomy
 
@@ -128,6 +128,46 @@ When a section needs client-side behaviour (tabs, sliders, accordions, cart inte
 - Add a hydration directive in Liquid: `client:idle`, `client:visible`, or `client:media`.
 - The hydration engine (`frontend/lib/revive.ts`) loads islands lazily. Never import an island manually.
 - Islands talk to each other through typed document events (`frontend/lib/cart-events.ts` is the model).
+
+## Performance Rules
+
+Storefront speed is a feature of every section, not a later pass. Hold each build to these rules:
+
+**Loading (LCP)**
+
+- Only the first section on the page loads its media eagerly. Use the `section.index0` logic in the anatomy above: `loading: 'eager'`, `preload: true`, and `fetchpriority: 'high'` for index 0, lazy and `auto` for everything else. Never hard-code `loading: 'eager'`.
+- Give every `image_tag` `widths` and a `sizes` value that matches the rendered width at each breakpoint, so phones don't download desktop images.
+- A video's poster image is the LCP element until the video plays: request it at a sensible width (`image_url: width: 1920` or less).
+
+**Layout stability (CLS)**
+
+- Every image and video reserves its space before it loads: pass `width` and `height` to `image_tag`, or set an aspect ratio (`aspect-[4/5]`, or `style="aspect-ratio: …"` from the media object).
+- Don't insert content above existing content after load (banners, late-loading app blocks) without reserving its space.
+- Islands enhance markup that is already there; they don't render the initial content. A section must look complete before its island hydrates.
+
+**JavaScript**
+
+- No island if CSS can do it: hover, focus, transitions, `<details>` disclosure, scroll-snap carousels, and sticky positioning are all CSS.
+- Default to `client:visible`. Use `client:idle` only for above-the-fold interactivity, and no directive only with a reason.
+- Never add a runtime dependency to an island without asking the user; check the island's built size in `assets/` after `npm run build`.
+- Listen passively (`{ passive: true }`) to scroll and touch events, and batch DOM reads before writes. Prefer `IntersectionObserver` and `ResizeObserver` to scroll and resize handlers.
+- If a new island is interactive above the fold on a key template (like the product form), preload its module from `layout/theme.liquid` with `{% render 'island-preload', island: '<name>' %}`. The snippet is generated on every build.
+
+**CSS**
+
+- Tailwind utilities only; no new stylesheets. Animate `transform` and `opacity`, not layout properties, and wrap motion in `motion-safe:`.
+
+## Verify Before Delivering
+
+Run these after writing, and tell the user what you ran and what you saw. If you can't run a step (for example, no store is configured for `npm run dev`), say so instead of skipping it silently.
+
+1. **Static checks**: `npm run lint`, `npm run typecheck`, and `npx prettier --check` on the changed files.
+2. **Theme Check**: `shopify theme check --fail-level error` (CI runs the same check). Fix errors; explain any warning you leave.
+3. **Build**: `npm run build` (typecheck, tests, and the Vite bundle). Commit the rebuilt files in `assets/` and the generated snippets with the source change.
+4. **See it**: run `npm run dev`, add the section to a template, and look at it at a phone width (375px) and a desktop width (1440px). Screenshot both if you can drive a browser.
+5. **Theme editor**: add the section from "Add section" (proves the preset), change each setting, add, remove, and reorder blocks, and clear every optional setting to check the empty state.
+6. **Islands**: confirm the island hydrates when its directive fires (no console errors), works with keyboard only, and survives a re-render: change a setting in the theme editor, which re-renders the section, and check the old instance's listeners are gone and the new one works.
+7. **Performance spot check**: in DevTools, confirm only the first section's image is eager, nothing shifts as images load, and no island module loads before its directive fires.
 
 ## Shopify Liquid Conventions
 
