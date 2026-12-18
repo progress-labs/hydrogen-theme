@@ -179,6 +179,48 @@
         "id": "sentry_dsn",
         "label": "Sentry DSN",
         "info": "Paste your Sentry DSN to enable error tracking. Leave blank to disable."
+      },
+      {
+        "type": "header",
+        "content": "DialKit"
+      },
+      {
+        "type": "checkbox",
+        "id": "dialkit_enabled",
+        "default": false,
+        "label": "Enable DialKit",
+        "info": "Shows a [DialKit](https://github.com/joshpuckett/dialkit) panel for tuning theme colors and island values live. Changes stay in the browser until you copy them into theme settings or code."
+      },
+      {
+        "type": "checkbox",
+        "id": "dialkit_editor_only",
+        "default": true,
+        "label": "Only show in the theme editor",
+        "info": "Keep this on so shoppers never see the panel. Turn it off to also show the panel on theme previews and the live store."
+      },
+      {
+        "type": "select",
+        "id": "dialkit_position",
+        "label": "Panel position",
+        "default": "bottom-right",
+        "options": [
+          {
+            "value": "top-right",
+            "label": "Top right"
+          },
+          {
+            "value": "top-left",
+            "label": "Top left"
+          },
+          {
+            "value": "bottom-right",
+            "label": "Bottom right"
+          },
+          {
+            "value": "bottom-left",
+            "label": "Bottom left"
+          }
+        ]
       }
     ]
   }

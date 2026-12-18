@@ -19,6 +19,11 @@ declare global {
       klaviyo: {
         listId: string | null
       }
+      /** Theme settings → Developer tools → DialKit */
+      dialkit: {
+        enabled: boolean
+        position: 'top-right' | 'top-left' | 'bottom-right' | 'bottom-left'
+      }
     }
   }
 

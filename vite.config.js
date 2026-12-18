@@ -90,10 +90,11 @@ export default defineConfig({
   ],
   build: {
     emptyOutDir: false,
-    // Warn if any chunk grows past 250 kB raw. Set just above the lazily
-    // loaded Sentry SDK chunk (~220 kB, never on the critical path) so the
-    // warning stays meaningful — every other chunk in this theme is < 15 kB.
-    chunkSizeWarningLimit: 250,
+    // Warn if any chunk grows past 300 kB raw. Set just above the lazily
+    // loaded dev-tool chunks — DialKit (~265 kB, only when enabled in theme
+    // settings) and the Sentry SDK (~234 kB) — neither on the critical path,
+    // so the warning stays meaningful: every other chunk is < 15 kB.
+    chunkSizeWarningLimit: 300,
     // 'hidden' emits .map files without the sourceMappingURL comment, so
     // they're available for Sentry upload but not discoverable by visitors.
     // Maps are excluded from theme push (.shopifyignore) and git (.gitignore).
