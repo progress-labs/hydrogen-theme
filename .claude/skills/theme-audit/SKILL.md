@@ -11,12 +11,12 @@ This skill lives in the starter on purpose: the portability audit compares the t
 
 ## The four audits
 
-| Audit             | Answers                                                                      | Reference                          |
-| :---------------- | :--------------------------------------------------------------------------- | :--------------------------------- |
-| Improvements      | What should change for speed, accessibility, privacy, editing and code health | `references/improvements.md`       |
-| Features          | What the store does, and whether the theme, an app or Shopify powers it      | `references/features.md`           |
-| Content inventory | Every section and template, where each is used, and the content each needs   | `references/content-inventory.md`  |
-| Portability       | How each part maps onto the starter, the effort, the blockers and the order  | `references/portability.md`        |
+| Audit             | Answers                                                                       | Reference                         |
+| :---------------- | :---------------------------------------------------------------------------- | :-------------------------------- |
+| Improvements      | What should change for speed, accessibility, privacy, editing and code health | `references/improvements.md`      |
+| Features          | What the store does, and whether the theme, an app or Shopify powers it       | `references/features.md`          |
+| Content inventory | Every section and template, where each is used, and the content each needs    | `references/content-inventory.md` |
+| Portability       | How each part maps onto the starter, the effort, the blockers and the order   | `references/portability.md`       |
 
 Run all four unless the user asks for fewer. They build on each other in that order, and the portability audit needs the other three.
 

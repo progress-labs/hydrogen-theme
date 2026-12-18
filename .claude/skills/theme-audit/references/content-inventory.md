@@ -8,16 +8,16 @@ Content lives in the **live theme's** `templates/*.json`, `sections/*.json` (sec
 
 From `sections` and `blocks` in `inventory.json`. One row per section (and per theme block):
 
-| Column | From |
-| :----- | :--- |
-| Section and editor name | `handle`, `name` |
-| Purpose | One plain sentence: read the file |
-| Used in | `used_in`; "preset only" means merchants can add it but no template uses it; "rendered from code" means the Section Rendering API fetches it (cart drawers, quick add) |
-| Instances | `sections.csv` `instances` |
-| Settings and block types | `settings.count`, `blocks` |
-| Content needs | `settings.needs` and each block's: image, video, copy, product, collection, blog, page, menu, link, metaobject, html |
-| Dynamic data | `signals.metafields`, `signals.metaobjects` |
-| Notes | Hard-coded content, broken settings, duplicates of other sections |
+| Column                   | From                                                                                                                                                                   |
+| :----------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Section and editor name  | `handle`, `name`                                                                                                                                                       |
+| Purpose                  | One plain sentence: read the file                                                                                                                                      |
+| Used in                  | `used_in`; "preset only" means merchants can add it but no template uses it; "rendered from code" means the Section Rendering API fetches it (cart drawers, quick add) |
+| Instances                | `sections.csv` `instances`                                                                                                                                             |
+| Settings and block types | `settings.count`, `blocks`                                                                                                                                             |
+| Content needs            | `settings.needs` and each block's: image, video, copy, product, collection, blog, page, menu, link, metaobject, html                                                   |
+| Dynamic data             | `signals.metafields`, `signals.metaobjects`                                                                                                                            |
+| Notes                    | Hard-coded content, broken settings, duplicates of other sections                                                                                                      |
 
 Then flag:
 

@@ -6,13 +6,13 @@ Before starting, read the starter's current `sections/`, `blocks/`, `frontend/is
 
 ## 1. Classify every section and block
 
-| Verdict     | Meaning | Typical effort |
-| :---------- | :------ | :------------- |
-| **Reuse**   | A starter section or block already does this; content moves over, maybe with a setting or two added | S |
-| **Extend**  | A starter section is close; add settings, a block type or a layout option to it rather than adding a near-duplicate | S to M |
-| **Port**    | Nothing in the starter does this; rebuild it to the conventions with the section-builder skill (its conversion workflow) | M to L |
-| **Replace** | Use an app block, a Shopify platform feature or a theme block composition instead of custom code | S to M |
-| **Drop**    | Unused, duplicated, or only existed to work around the old theme; confirm with the client | none |
+| Verdict     | Meaning                                                                                                                  | Typical effort |
+| :---------- | :----------------------------------------------------------------------------------------------------------------------- | :------------- |
+| **Reuse**   | A starter section or block already does this; content moves over, maybe with a setting or two added                      | S              |
+| **Extend**  | A starter section is close; add settings, a block type or a layout option to it rather than adding a near-duplicate      | S to M         |
+| **Port**    | Nothing in the starter does this; rebuild it to the conventions with the section-builder skill (its conversion workflow) | M to L         |
+| **Replace** | Use an app block, a Shopify platform feature or a theme block composition instead of custom code                         | S to M         |
+| **Drop**    | Unused, duplicated, or only existed to work around the old theme; confirm with the client                                | none           |
 
 Effort: **S** under half a day, **M** one to two days, **L** three days or more, per section including the checks in `docs/conventions.md#before-you-open-a-pr`. The inventory's `effort` is a starting point from schema size, scripts and CSS; adjust it after reading the file. Merge near-duplicates into one Port or Extend before estimating.
 

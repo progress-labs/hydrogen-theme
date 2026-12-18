@@ -13,15 +13,15 @@ What the store does, and what powers each thing it does. A rebuild that drops a 
 
 One row per feature:
 
-| Column        | Values                                                                                     |
-| :------------ | :----------------------------------------------------------------------------------------- |
-| Feature       | Shopper-facing name ("Size guide popup", not `size-chart-modal`)                           |
-| Area          | Navigation, Search and filtering, Product, Cart, Checkout, Account, Content, Marketing, Localization, Analytics |
-| Powered by    | Theme code, App (name), Shopify platform, or Custom (bespoke code, metafields, metaobjects) |
-| Where         | Files, and the pages it appears on                                                         |
-| Data it needs | Metafields, metaobjects, menus, product tags, app configuration                            |
-| Status        | Working, Broken, Unused (code present, feature off or never configured), Leftover (app uninstalled, code remains) |
-| In the starter | Yes (name the section, block or island), Partly, No                                       |
+| Column         | Values                                                                                                            |
+| :------------- | :---------------------------------------------------------------------------------------------------------------- |
+| Feature        | Shopper-facing name ("Size guide popup", not `size-chart-modal`)                                                  |
+| Area           | Navigation, Search and filtering, Product, Cart, Checkout, Account, Content, Marketing, Localization, Analytics   |
+| Powered by     | Theme code, App (name), Shopify platform, or Custom (bespoke code, metafields, metaobjects)                       |
+| Where          | Files, and the pages it appears on                                                                                |
+| Data it needs  | Metafields, metaobjects, menus, product tags, app configuration                                                   |
+| Status         | Working, Broken, Unused (code present, feature off or never configured), Leftover (app uninstalled, code remains) |
+| In the starter | Yes (name the section, block or island), Partly, No                                                               |
 
 ## Things that hide
 

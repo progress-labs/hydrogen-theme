@@ -13,13 +13,13 @@ Severity:
 
 ## 1. Privacy and compliance
 
-| Check | How | Inventory |
-| :---- | :-- | :-------- |
+| Check                                              | How                                                                                                                                                                                                                                                                                                                                                     | Inventory                              |
+| :------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :------------------------------------- |
 | Tracking and session recording load before consent | Search for analytics, pixels, heatmaps and session replay (GTM, Meta Pixel, Hotjar, Lucky Orange, Sentry Replay, Klaviyo onsite). Each must wait for Shopify's Customer Privacy API (`window.Shopify.customerPrivacy`, `analyticsProcessingAllowed()`, `marketingAllowed()`) or go through Shopify's Customer Events (web pixels) instead of the theme. | `apps`, `health.external_script_hosts` |
-| Cookie banner | Is Shopify's banner (or a consent app) on, and do the scripts above respect it? Check the storefront in an EU or California context. | storefront |
-| Accessibility overlays | accessiBe, UserWay and similar don't make a site compliant and are cited in lawsuits. Recommend removing them and fixing the theme. | `apps` |
-| Autoplay media | Moving content over 5 seconds needs a pause control (WCAG 2.2.2), and autoplay should respect `prefers-reduced-motion`. | `health.autoplay_video_files` |
-| Legal pages | Privacy, terms, refund and shipping policies linked from the footer; `form 'customer'` signups state what the shopper signs up for. | storefront |
+| Cookie banner                                      | Is Shopify's banner (or a consent app) on, and do the scripts above respect it? Check the storefront in an EU or California context.                                                                                                                                                                                                                    | storefront                             |
+| Accessibility overlays                             | accessiBe, UserWay and similar don't make a site compliant and are cited in lawsuits. Recommend removing them and fixing the theme.                                                                                                                                                                                                                     | `apps`                                 |
+| Autoplay media                                     | Moving content over 5 seconds needs a pause control (WCAG 2.2.2), and autoplay should respect `prefers-reduced-motion`.                                                                                                                                                                                                                                 | `health.autoplay_video_files`          |
+| Legal pages                                        | Privacy, terms, refund and shipping policies linked from the footer; `form 'customer'` signups state what the shopper signs up for.                                                                                                                                                                                                                     | storefront                             |
 
 ## 2. Accessibility (WCAG 2.2 AA)
 
