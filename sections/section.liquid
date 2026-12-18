@@ -1,5 +1,5 @@
 <div
-  class="grid w-full justify-items-start gap-(--gap) px-6 pt-(--padding-block-start) pb-(--padding-block-end) data-[width=full-width]:px-0 md:px-8 lg:px-12"
+  class="{% render 'color-tone', tone: section.settings.color_tone %} grid w-full justify-items-start gap-(--gap) px-6 pt-(--padding-block-start) pb-(--padding-block-end) data-[width=full-width]:px-0 md:px-8 lg:px-12"
   data-width="{{ section.settings.section_width }}"
   style="
     --padding-block-start: {{ section.settings.padding-block-start | default: 0 }}px;
@@ -13,7 +13,14 @@
 {% schema %}
 {
   "name": "Section",
-  "blocks": [{ "type": "@theme" }, { "type": "@app" }],
+  "blocks": [
+    {
+      "type": "@theme"
+    },
+    {
+      "type": "@app"
+    }
+  ],
   "settings": [
     {
       "type": "header",
@@ -50,6 +57,35 @@
       "default": "page-width"
     },
     {
+      "type": "select",
+      "id": "color_tone",
+      "label": "Background color",
+      "options": [
+        {
+          "value": "none",
+          "label": "Page background"
+        },
+        {
+          "value": "light",
+          "label": "Light"
+        },
+        {
+          "value": "dark",
+          "label": "Dark"
+        },
+        {
+          "value": "muted",
+          "label": "Muted"
+        },
+        {
+          "value": "accent",
+          "label": "Accent"
+        }
+      ],
+      "default": "none",
+      "info": "Uses the colors in Theme settings > Colors. Text color is set automatically so it stays readable."
+    },
+    {
       "type": "header",
       "content": "Padding"
     },
@@ -76,7 +112,84 @@
   ],
   "presets": [
     {
-      "name": "Section"
+      "name": "Section",
+      "category": "Layout"
+    },
+    {
+      "name": "Rich text",
+      "category": "Text",
+      "settings": {
+        "padding-block-start": 64,
+        "padding-block-end": 64,
+        "gap": 16
+      },
+      "blocks": {
+        "subtitle": {
+          "type": "subtitle",
+          "settings": {
+            "text": "OUR STORY"
+          }
+        },
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "heading": "Tell customers about your brand",
+            "heading_size": "lg",
+            "heading_level": "h2"
+          }
+        },
+        "text": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Share what makes your products special: where they come from, who makes them, and why it matters.</p>"
+          }
+        },
+        "button": {
+          "type": "button",
+          "settings": {
+            "button_label": "Learn more",
+            "button_link": "shopify://collections/all"
+          }
+        }
+      },
+      "block_order": [
+        "subtitle",
+        "heading",
+        "text",
+        "button"
+      ]
+    },
+    {
+      "name": "Call to action",
+      "category": "Text",
+      "settings": {
+        "padding-block-start": 48,
+        "padding-block-end": 48,
+        "gap": 16,
+        "color_tone": "dark"
+      },
+      "blocks": {
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "heading": "Ready to find your favorite?",
+            "heading_size": "lg",
+            "heading_level": "h2"
+          }
+        },
+        "button": {
+          "type": "button",
+          "settings": {
+            "button_label": "Shop all",
+            "button_link": "shopify://collections/all",
+            "button_size": "lg"
+          }
+        }
+      },
+      "block_order": [
+        "heading",
+        "button"
+      ]
     }
   ]
 }
