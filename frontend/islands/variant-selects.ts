@@ -34,7 +34,7 @@ export default class VariantSelects extends window.HTMLElement {
 
   constructor() {
     super()
-    this.addEventListener('change', this.onVariantChange)
+    this.addEventListener('change', () => this.onVariantChange())
   }
 
   onVariantChange() {
@@ -144,7 +144,7 @@ export default class VariantSelects extends window.HTMLElement {
    * so both lookups scope a [data-product-price] hook to the section's
    * #ProductInfo container.
    */
-  priceElement(root: Document | typeof document, sectionId: string) {
+  priceElement(root: Document, sectionId: string) {
     return root.querySelector<HTMLElement>(
       `#ProductInfo-${sectionId} [data-product-price]`
     )
@@ -217,8 +217,7 @@ export default class VariantSelects extends window.HTMLElement {
     this.variantData =
       this.variantData ||
       (JSON.parse(
-        must<HTMLScriptElement>(this, '[type="application/json"]')
-          .textContent as string
+        must<HTMLScriptElement>(this, '[type="application/json"]').textContent
       ) as VariantData[])
     return this.variantData
   }

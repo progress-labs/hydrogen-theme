@@ -13,9 +13,9 @@ class CartRemoveButton extends window.HTMLElement {
     super()
     this.addEventListener('click', (event) => {
       event.preventDefault()
-      const cartItems = (this.closest('cart-items') ||
-        this.closest('cart-drawer-items')) as CartItems | null
-      cartItems!.updateQuantity(this.dataset.index as string, 0)
+      const cartItems: CartItems | null =
+        this.closest('cart-items') || this.closest('cart-drawer-items')
+      void cartItems!.updateQuantity(this.dataset.index as string, 0)
     })
   }
 }
