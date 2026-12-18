@@ -36,3 +36,92 @@
 .swimlane {
   @apply grid w-full snap-x snap-mandatory scroll-px-6 grid-flow-col justify-start gap-4 overflow-x-scroll px-6 pb-4;
 }
+
+/* Native <dialog> drawers and modals.
+   Open/close animate with @starting-style + allow-discrete transitions on
+   display/overlay, so the exit transition plays before the dialog leaves
+   the top layer. Engines without `overlay` transitions close instantly —
+   the dialog still works, only the exit animation is skipped. */
+
+html:has(dialog[open]:modal) {
+  overflow: hidden;
+}
+
+.dialog {
+  margin: 0;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  max-width: none;
+  max-height: none;
+  transition-property: translate, opacity, display, overlay;
+  transition-duration: 300ms;
+  transition-behavior: allow-discrete;
+
+  &::backdrop {
+    background: rgb(0 0 0 / 0.25);
+    opacity: 0;
+    transition-property: opacity, display, overlay;
+    transition-duration: 300ms;
+    transition-behavior: allow-discrete;
+  }
+
+  &[open]::backdrop {
+    opacity: 1;
+  }
+
+  @starting-style {
+    &[open]::backdrop {
+      opacity: 0;
+    }
+  }
+}
+
+/* Full-height side panel. Pair with .drawer-start or .drawer-end. */
+.drawer {
+  @apply h-dvh w-full max-w-lg overflow-y-auto bg-contrast;
+  inset-block: 0;
+
+  &[open] {
+    translate: 0 0;
+  }
+}
+
+.drawer-start {
+  inset-inline: 0 auto;
+  translate: -100% 0;
+
+  @starting-style {
+    &[open] {
+      translate: -100% 0;
+    }
+  }
+}
+
+.drawer-end {
+  inset-inline: auto 0;
+  translate: 100% 0;
+
+  @starting-style {
+    &[open] {
+      translate: 100% 0;
+    }
+  }
+}
+
+/* Full-viewport modal that fades in. */
+.modal-fullscreen {
+  @apply h-dvh w-screen bg-contrast;
+  inset: 0;
+  opacity: 0;
+
+  &[open] {
+    opacity: 1;
+  }
+
+  @starting-style {
+    &[open] {
+      opacity: 0;
+    }
+  }
+}

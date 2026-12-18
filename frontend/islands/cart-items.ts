@@ -12,7 +12,6 @@
  * @fires cart:error    - On fetch failure (`{ error, action }`)
  */
 import { debounce } from '@/lib/utils'
-import { trapFocus } from '@/lib/a11y'
 import { updateCartItem } from '@/lib/cart-api'
 import { announce } from '@/lib/cart-live-region'
 import { must } from '@/lib/dom'
@@ -176,22 +175,15 @@ export default class CartItems extends window.HTMLElement {
         `[name="${name}"]`
       )
 
+      // The re-render may have removed the focused control. Put focus back
+      // somewhere meaningful; inside the drawer the modal <dialog> already
+      // keeps it contained, so no trap is needed.
       if (lineItem && focusTarget) {
-        if (cartDrawerWrapper) {
-          trapFocus(cartDrawerWrapper, focusTarget)
-        } else {
-          focusTarget.focus()
-        }
+        focusTarget.focus()
       } else if (cart.item_count === 0 && cartDrawerWrapper) {
-        trapFocus(
-          must(cartDrawerWrapper, '#CartDrawer'),
-          must(cartDrawerWrapper, '[tabindex="-1"]')
-        )
+        must(cartDrawerWrapper, '#CartDrawer').focus()
       } else if (document.querySelector('.cart-item') && cartDrawerWrapper) {
-        trapFocus(
-          cartDrawerWrapper,
-          document.querySelector('.cart-item-name') as HTMLElement
-        )
+        document.querySelector<HTMLElement>('.cart-item-name')?.focus()
       }
 
       this.disableLoading()

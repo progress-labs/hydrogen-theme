@@ -1,13 +1,11 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 
-const { updateCartItem, announce, trapFocus } = vi.hoisted(() => ({
+const { updateCartItem, announce } = vi.hoisted(() => ({
   updateCartItem: vi.fn(),
-  announce: vi.fn(),
-  trapFocus: vi.fn()
+  announce: vi.fn()
 }))
 vi.mock('@/lib/cart-api', () => ({ updateCartItem }))
 vi.mock('@/lib/cart-live-region', () => ({ announce }))
-vi.mock('@/lib/a11y', () => ({ trapFocus }))
 
 import type CartItems from './cart-items'
 import './cart-items'
@@ -70,7 +68,6 @@ beforeEach(() => {
   vi.useFakeTimers()
   updateCartItem.mockReset()
   announce.mockReset()
-  trapFocus.mockReset()
   window.cartStrings = {
     error: 'Something went wrong',
     quantityError: 'You can only add [quantity] of this item'
@@ -263,8 +260,7 @@ describe('<cart-drawer-items>', () => {
     document.body.innerHTML = `
       <p id="shopping-cart-line-item-status"></p>
       <cart-drawer>
-        <div id="CartDrawer">
-          <div tabindex="-1">
+        <dialog id="CartDrawer" tabindex="-1" open>
             <p id="CartDrawer-LineItemStatus" aria-hidden="true"></p>
             <div id="CartDrawer-CartErrors"></div>
             <cart-drawer-items>
@@ -277,8 +273,7 @@ describe('<cart-drawer-items>', () => {
                 </div>
               </div>
             </cart-drawer-items>
-          </div>
-        </div>
+        </dialog>
       </cart-drawer>
       <div id="cart-icon-bubble"><div class="shopify-section">old</div></div>`
     return document.querySelector('cart-drawer-items') as CartItems
@@ -295,7 +290,7 @@ describe('<cart-drawer-items>', () => {
     return {
       item_count: itemCount,
       sections: {
-        'cart-drawer': `<div id="CartDrawer"><div tabindex="-1">${items}</div></div>`,
+        'cart-drawer': `<dialog id="CartDrawer" tabindex="-1">${items}</dialog>`,
         'cart-icon-bubble': `<div class="shopify-section">bubble-${itemCount}</div>`
       }
     }
@@ -322,7 +317,7 @@ describe('<cart-drawer-items>', () => {
     )
   })
 
-  it('keeps focus trapped in the drawer on the updated input', async () => {
+  it('returns focus to the updated input inside the drawer', async () => {
     mountDrawer()
     updateCartItem.mockResolvedValue(drawerResponse(3, 3))
 
@@ -331,13 +326,12 @@ describe('<cart-drawer-items>', () => {
     el.dispatchEvent(new Event('change', { bubbles: true }))
     await vi.advanceTimersByTimeAsync(300)
 
-    expect(trapFocus).toHaveBeenCalledWith(
-      document.querySelector('cart-drawer'),
+    expect(document.activeElement).toBe(
       document.querySelector('#CartDrawer-Item-1 [name="updates[]"]')
     )
   })
 
-  it('marks the drawer empty and traps focus on it when the cart empties', async () => {
+  it('marks the drawer empty and focuses the dialog when the cart empties', async () => {
     mountDrawer()
     updateCartItem.mockResolvedValue(drawerResponse(0, 0))
 
@@ -349,10 +343,7 @@ describe('<cart-drawer-items>', () => {
     expect(document.querySelector('cart-drawer')!.classList).toContain(
       'is-empty'
     )
-    expect(trapFocus).toHaveBeenCalledWith(
-      document.getElementById('CartDrawer'),
-      document.querySelector('#CartDrawer [tabindex="-1"]')
-    )
+    expect(document.activeElement).toBe(document.getElementById('CartDrawer'))
   })
 
   it('shows errors in the drawer, not on the cart page', async () => {
