@@ -63,7 +63,7 @@ Close is better than pixel-perfect: rounding 30px to the nearest step keeps the 
 
 Follow the anatomy in `docs/conventions.md#sections`:
 
-1. Header comment with the settings table, and the `section.index0` loading logic if there is media
+1. Header comment with the settings table, and `responsive-image` with `index: section.index0` for any images
 2. Layout with Tailwind grid or flex, mobile first, with `sm:`/`md:`/`lg:` overrides
 3. Editable content wired to section or block settings
 4. Schema with settings grouped under `header` settings, sensible defaults, and a preset

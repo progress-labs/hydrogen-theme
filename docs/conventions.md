@@ -43,18 +43,14 @@ Every section starts with a comment that says what it does and lists its setting
   | image    | image_picker | No       |
 {%- endcomment -%}
 
-{%- liquid
-  assign loading = 'eager'
-  assign preload = true
-  assign fetchpriority = 'high'
-  if section.index0 > 0
-    assign loading = 'lazy'
-    assign preload = false
-    assign fetchpriority = 'auto'
-  endif
--%}
-
-<div id='ImageBanner-{{ section.id }}' class='…'>…</div>
+<div id='ImageBanner-{{ section.id }}' class='…'>
+  {% render 'responsive-image',
+    image: section.settings.image,
+    sizes: '100vw',
+    index: section.index0,
+    class: 'size-full object-cover'
+  %}
+</div>
 
 {% schema %}
 {
@@ -69,7 +65,7 @@ Every section starts with a comment that says what it does and lists its setting
 {% endschema %}
 ```
 
-The `section.index0` block means only the first section on the page (usually above the fold) loads its media eagerly. Never hard-code `loading: 'eager'`.
+Render images with `snippets/responsive-image.liquid` and pass `index: section.index0`, so only the first section on the page (usually above the fold) loads eagerly, is preloaded and gets `fetchpriority="high"`. Never hard-code `loading: 'eager'` or call `image_tag` directly.
 
 ### Schema
 
@@ -212,9 +208,9 @@ dispatchCartEvent('add', { variantId, quantity: 1 })
 
 Speed is part of every section, not a later pass.
 
-**Loading.** Only the first section loads media eagerly (the `section.index0` block above). Every `image_tag` gets `widths` and a `sizes` that matches its rendered width at each breakpoint, such as `'(min-width: 1024px) 50vw, 100vw'` for a half-width image. Cap video posters at `image_url: width: 1920`.
+**Loading.** Only the first section loads media eagerly (`index: section.index0` on `responsive-image`). Every image gets `widths` (the snippet has a full-bleed default) and a `sizes` that matches its rendered width at each breakpoint, such as `'(min-width: 1024px) 50vw, 100vw'` for a half-width image. Cap video posters at `image_url: width: 1920`.
 
-**Layout stability.** Every image and video reserves its space: pass `width` and `height` to `image_tag`, or set an aspect ratio. Don't insert content above existing content after load without reserving its space. A section looks complete before its island hydrates; islands enhance, they don't render the first view.
+**Layout stability.** Every image and video reserves its space: `responsive-image` always outputs `width` and `height`; for anything else, set an aspect ratio. Don't insert content above existing content after load without reserving its space. A section looks complete before its island hydrates; islands enhance, they don't render the first view.
 
 **JavaScript.** Default to `client:visible`. Don't add a runtime dependency to an island without agreeing it first, and check the island's built size in `assets/` after `npm run build`. Listen passively to scroll and touch events, batch DOM reads before writes, and prefer `IntersectionObserver` and `ResizeObserver` to scroll and resize handlers. An island that is interactive above the fold on a key template can be preloaded from `layout/theme.liquid` with `{% render 'island-preload', island: '<name>' %}`.
 
