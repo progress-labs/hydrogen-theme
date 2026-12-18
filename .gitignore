@@ -45,3 +45,7 @@ assets/*.map
 
 # Theme audit output (npm run audit:theme): client data, never committed
 /theme-audit/
+
+# Accessibility CI job output
+a11y-report.md
+push.json

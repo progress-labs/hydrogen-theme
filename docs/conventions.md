@@ -10,6 +10,7 @@ The code is the final word. When this page and the code disagree, follow the cod
 - [Events](#events)
 - [Styling](#styling)
 - [Performance](#performance)
+- [Accessibility checks](#accessibility-checks)
 - [Before you open a PR](#before-you-open-a-pr)
 
 ## Sections
@@ -27,7 +28,7 @@ The code is the final word. When this page and the code disagree, follow the cod
 
 Start a new section with `npm run new:section <name> [--island] [--block]`. It writes the section, its translation keys and, with the flags, an island with its test and a theme block, all following the rules below.
 
-Reuse existing snippets (`icon-*`, `button`, `price`, `pagination`) and blocks (`heading`, `text`, `button`, `image`, …) before writing new markup.
+Reuse existing snippets (`icon-*`, `button`, `price`, `pagination`, `responsive-image`, `video-player`) and blocks (`heading`, `text`, `button`, `image`, …) before writing new markup.
 
 ### Anatomy
 
@@ -176,6 +177,8 @@ window.customElements.define('my-island', MyIsland)
 - Pass data from Liquid with `data-*` attributes (`this.dataset.sectionId`), or a `<script type="application/json">` child for anything bigger.
 - Shopify endpoints come from `window.routes`; POST with `fetchConfig()` from `@/lib/utils`. Don't hard-code `/cart/add.js`.
 - Report unexpected failures with `captureException` from `@/lib/error-tracking` and show the shopper a message.
+- Anything that records or profiles visitors (session replay, analytics, marketing pixels) waits for consent from Shopify's cookie banner: start it from `onAnalyticsConsent` in `@/lib/consent`, stop it when consent is withdrawn, and load its code only after consent. `lib/sentry.ts` does this for Session Replay.
+- Text a screen reader announces (`aria-label`, `sr-only` spans, labels an island sets) comes from locale keys, never English in markup or TypeScript. Pass island labels as `data-label-*` attributes rendered with `t`. Icons are `aria-hidden="true"`; the button around them carries the label.
 
 ## Events
 
@@ -210,11 +213,35 @@ dispatchCartEvent('add', { variantId, quantity: 1 })
 
 Speed is part of every section, not a later pass.
 
-**Loading.** Only the first section loads media eagerly (`index: section.index0` on `responsive-image`). Every image gets `widths` (the snippet has a full-bleed default) and a `sizes` that matches its rendered width at each breakpoint, such as `'(min-width: 1024px) 50vw, 100vw'` for a half-width image. Cap video posters at `image_url: width: 1920`.
+**Loading.** Only the first section loads media eagerly (`index: section.index0` on `responsive-image`). Every image gets `widths` (the snippet has a full-bleed default) and a `sizes` that matches its rendered width at each breakpoint, such as `'(min-width: 1024px) 50vw, 100vw'` for a half-width image. Cap video posters at `image_url: width: 1920`. Render Shopify-hosted video with `snippets/video-player.liquid`, never a hand-written `<video autoplay>`: the island starts playback once it hydrates, so the file doesn't load early, and it always has a pause button and stays paused under `prefers-reduced-motion` (WCAG 2.2.2).
 
 **Layout stability.** Every image and video reserves its space: `responsive-image` always outputs `width` and `height`; for anything else, set an aspect ratio. Don't insert content above existing content after load without reserving its space. A section looks complete before its island hydrates; islands enhance, they don't render the first view.
 
 **JavaScript.** Default to `client:visible`. Don't add a runtime dependency to an island without agreeing it first, and check the island's built size in `assets/` after `npm run build`. Listen passively to scroll and touch events, batch DOM reads before writes, and prefer `IntersectionObserver` and `ResizeObserver` to scroll and resize handlers. An island that is interactive above the fold on a key template can be preloaded from `layout/theme.liquid` with `{% render 'island-preload', island: '<name>' %}`.
+
+## Accessibility checks
+
+The **Accessibility** CI job pushes each PR's theme to a staging store as an unpublished theme, scans it with [axe-core](https://github.com/dequelabs/axe-core) against WCAG 2.2 A and AA, and deletes the theme when it's done. It fails on `critical` and `serious` violations and lists the rest as warnings in the job summary; the full report is uploaded as the `a11y-report` artifact.
+
+**What it scans** is in `a11y.config.json`: one entry per template, at desktop (1280px) and mobile (375px), plus opened states (the cart drawer and the mobile menu). Pages whose URL depends on the store's content, such as a product or an article, use `from` and `link`: the scanner opens `from` and follows the first link matching the `link` selector. Before scanning, it adds a product to the cart so the cart page and drawer show line items.
+
+- **Adding a template?** Add a page for it to `a11y.config.json`, with `template` set to the file's name. A test fails until every file in `templates/` has a page or a reason in `skipTemplates`.
+- **Adding a drawer, modal or menu?** Add a state: `showModal` with the `<dialog>`'s selector, or `click` with the trigger and `waitFor` with what appears. States are scanned on their own, so the rest of the page isn't reported twice.
+- Don't add to `exclude` to get a PR green. It's for markup Shopify injects (the preview bar, the privacy banner), not the theme's.
+
+**Run it locally** against `npm run dev`: `npm run a11y -- --base-url http://127.0.0.1:9292`. The first run may need `npx playwright install chromium`.
+
+**Setup.** The job skips, green with a notice, until these repository secrets exist (Settings > Secrets and variables > Actions). Fork PRs don't get secrets, so they always skip. The commented-out Lighthouse job in `ci.yml` uses the same three.
+
+| Secret              | Value                                                                                                                        |
+| :------------------ | :--------------------------------------------------------------------------------------------------------------------------- |
+| `SHOP_STORE`        | The staging store's domain, `your-store.myshopify.com`                                                                       |
+| `SHOP_ACCESS_TOKEN` | A password from the [Theme Access](https://apps.shopify.com/theme-access) app on that store                                  |
+| `SHOP_PASSWORD`     | The storefront password, if the store is password protected. The job scans the password page, then unlocks the store with it |
+
+Use a staging store, never a client's live store. It needs at least one product, collection, blog article and page for those scans to run; without them they're listed as skipped. A store holds at most 20 themes, and the job deletes its theme even when the scan fails or is cancelled. If a run is killed before cleanup, delete the leftover `a11y-…` theme by hand.
+
+Automated checks catch roughly a third of WCAG failures. They don't replace a keyboard and screen-reader pass (step 6 below).
 
 ## Before you open a PR
 
@@ -226,4 +253,5 @@ Say in the PR what you ran and what you saw, and say so if you couldn't run a st
 4. `npm run dev`, add the section to a template, and look at it at 375px and 1440px wide.
 5. In the theme editor: add the section from "Add section", change every setting, add, remove and reorder blocks, and clear every optional setting.
 6. For islands: check it hydrates when its directive fires with no console errors, works with the keyboard alone, and still works after the editor re-renders the section.
-7. In DevTools: only the first section's image is eager, nothing shifts as images load, and no island module loads before its directive fires.
+7. If you added a template, drawer or modal, add it to `a11y.config.json` (see [Accessibility checks](#accessibility-checks)). When the store secrets are set, the Accessibility job must pass.
+8. In DevTools: only the first section's image is eager, nothing shifts as images load, and no island module loads before its directive fires.
