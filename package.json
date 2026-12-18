@@ -13,7 +13,8 @@
     "test": "vitest",
     "test:coverage": "vitest run --coverage",
     "typecheck": "tsc --noEmit",
-    "new:section": "node scripts/new-section.mjs"
+    "new:section": "node scripts/new-section.mjs",
+    "audit:theme": "node scripts/audit-theme.mjs"
   },
   "devDependencies": {
     "@driver-digital/vite-plugin-shopify-clean": "^2.0.0",
