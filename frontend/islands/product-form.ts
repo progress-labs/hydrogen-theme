@@ -76,7 +76,7 @@ class ProductForm extends window.HTMLElement {
     const variantId = formData.get('id') as string
     const quantityValue = formData.get('quantity')
     const quantity =
-      (quantityValue ? parseInt(String(quantityValue)) : NaN) || 1
+      (typeof quantityValue === 'string' ? parseInt(quantityValue) : NaN) || 1
     const properties = this.getLineItemProperties(formData)
     const sellingPlanId = formData.get('selling_plan') as string | null
 

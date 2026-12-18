@@ -81,7 +81,7 @@ export default class CartItems extends window.HTMLElement {
 
   onChange(event: Event) {
     const target = event.target as HTMLInputElement
-    this.updateQuantity(
+    void this.updateQuantity(
       target.dataset.index as string,
       target.value,
       document.activeElement!.getAttribute('name')
