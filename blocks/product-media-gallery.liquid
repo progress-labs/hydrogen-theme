@@ -33,25 +33,15 @@
       unless is_first or is_fourth
         assign media_wrapper_class = media_wrapper_class | append: ' md:aspect-[4/5]'
       endunless
-      assign loading = 'lazy'
-      if is_first
-        assign loading = 'eager'
-      endif
     -%}
     <div class="aspect-square w-mobileGallery snap-center overflow-hidden rounded bg-contrast/10 md:w-full {{ media_wrapper_class }}">
-      {{
-        media.preview_image
-        | image_url: width: 2890
-        | image_tag:
-          loading: loading,
-          preload: forloop.first,
-          width: media.preview_image.width,
-          height: media.preview_image.height,
-          class: 'w-full h-full aspect-[inherit] object-cover object-center',
-          sizes: sizes,
-          widths: '550, 1100, 1445, 1680, 2048, 2200, 2890',
-          alt: media.preview_image.alt
-      }}
+      {%- render 'responsive-image',
+        image: media.preview_image,
+        sizes: sizes,
+        index: forloop.index0,
+        class: 'w-full h-full aspect-[inherit] object-cover object-center',
+        widths: '550, 1100, 1445, 1680, 2048, 2200, 2890'
+      -%}
     </div>
   {%- endfor -%}
 </div>
