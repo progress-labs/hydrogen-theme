@@ -1,88 +1,95 @@
-class VideoPlayer extends window.HTMLElement {
-  video: HTMLVideoElement | null
-  playBtn: HTMLElement | null
-  muteBtn: HTMLElement | null
-  _onPlay?: () => void
-  _onPause?: () => void
-  _onVolumeChange?: () => void
-  _onPlayClick?: () => void
-  _onMuteClick?: () => void
-  _onKeyDown?: (e: KeyboardEvent) => void
+/**
+ * Expected DOM (rendered by snippets/video-player.liquid):
+ *   <video-player client:visible data-state="paused" data-muted="true" data-autoplay>
+ *     <video muted loop playsinline preload="none">…</video>
+ *     <button data-play data-label-play="Play video" data-label-pause="Pause video">…</button>
+ *     <button data-mute data-label-mute="Mute video" data-label-unmute="Unmute video">…</button>  (optional)
+ *   </video-player>
+ *
+ * Starts playback itself when it hydrates if `data-autoplay` is set, unless
+ * the visitor prefers reduced motion; turning that preference on later
+ * pauses the video. Reflects state to `data-state` and `data-muted` for
+ * styling, and swaps each button's aria-label to say what it will do.
+ * Space toggles play, M toggles mute.
+ *
+ * Events consumed: (none)
+ * Events dispatched: (none)
+ */
+import { must } from '@/lib/dom'
 
-  constructor() {
-    super()
+const REDUCED_MOTION = '(prefers-reduced-motion: reduce)'
 
-    this.video = this.querySelector('video')
-    this.playBtn = this.querySelector('[data-play]')
-    this.muteBtn = this.querySelector('[data-mute]')
+export class VideoPlayer extends window.HTMLElement {
+  #cleanup?: () => void
 
-    if (!this.video) return
-    const video = this.video
+  connectedCallback() {
+    const video = must<HTMLVideoElement>(this, 'video')
+    const playBtn = must<HTMLButtonElement>(this, '[data-play]')
+    const muteBtn = this.querySelector<HTMLButtonElement>('[data-mute]')
 
-    // Set initial state based on video properties
-    this.dataset.state = video.paused ? 'paused' : 'playing'
-    this.dataset.muted = String(video.muted)
+    const controller = new AbortController()
+    const { signal } = controller
 
-    // Video event listeners
-    this._onPlay = () => (this.dataset.state = 'playing')
-    this._onPause = () => (this.dataset.state = 'paused')
-    this._onVolumeChange = () => (this.dataset.muted = String(video.muted))
+    const sync = () => {
+      this.dataset.state = video.paused ? 'paused' : 'playing'
+      this.dataset.muted = String(video.muted)
+      const playLabel = video.paused
+        ? playBtn.dataset.labelPlay
+        : playBtn.dataset.labelPause
+      if (playLabel) playBtn.setAttribute('aria-label', playLabel)
+      const muteLabel = video.muted
+        ? muteBtn?.dataset.labelUnmute
+        : muteBtn?.dataset.labelMute
+      if (muteBtn && muteLabel) muteBtn.setAttribute('aria-label', muteLabel)
+    }
 
-    video.addEventListener('play', this._onPlay)
-    video.addEventListener('pause', this._onPause)
-    video.addEventListener('volumechange', this._onVolumeChange)
+    const play = () => {
+      // Autoplay can be refused (data saver, low power); stay paused then.
+      video.play().catch(() => undefined)
+    }
+    const togglePlay = () => (video.paused ? play() : video.pause())
+    const toggleMute = () => (video.muted = !video.muted)
 
-    // Button click handlers
-    if (this.playBtn) {
-      this._onPlayClick = () => {
-        if (video.paused) {
-          void video.play()
-        } else {
-          video.pause()
+    for (const type of ['play', 'pause', 'volumechange']) {
+      video.addEventListener(type, sync, { signal })
+    }
+    playBtn.addEventListener('click', togglePlay, { signal })
+    muteBtn?.addEventListener('click', toggleMute, { signal })
+
+    this.addEventListener(
+      'keydown',
+      (e: KeyboardEvent) => {
+        if ((e.target as HTMLElement).closest('input, textarea, select')) return
+        if (e.code === 'Space') {
+          // A focused button already toggles on Space.
+          if ((e.target as HTMLElement).closest('button')) return
+          e.preventDefault()
+          togglePlay()
+        } else if (e.code === 'KeyM') {
+          toggleMute()
         }
-      }
-      this.playBtn.addEventListener('click', this._onPlayClick)
-    }
+      },
+      { signal }
+    )
 
-    if (this.muteBtn) {
-      this._onMuteClick = () => {
-        video.muted = !video.muted
-      }
-      this.muteBtn.addEventListener('click', this._onMuteClick)
-    }
+    const reducedMotion = window.matchMedia(REDUCED_MOTION)
+    reducedMotion.addEventListener(
+      'change',
+      (e) => {
+        if (e.matches) video.pause()
+      },
+      { signal }
+    )
 
-    // Keyboard support
-    this._onKeyDown = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement).closest('input, textarea, select')) return
+    sync()
+    if ('autoplay' in this.dataset && !reducedMotion.matches) play()
 
-      if (e.code === 'Space') {
-        e.preventDefault()
-        if (video.paused) {
-          void video.play()
-        } else {
-          video.pause()
-        }
-      } else if (e.code === 'KeyM') {
-        video.muted = !video.muted
-      }
-    }
-    this.addEventListener('keydown', this._onKeyDown)
+    this.#cleanup = () => controller.abort()
   }
 
   disconnectedCallback() {
-    if (!this.video) return
-
-    this.video.removeEventListener('play', this._onPlay!)
-    this.video.removeEventListener('pause', this._onPause!)
-    this.video.removeEventListener('volumechange', this._onVolumeChange!)
-
-    if (this.playBtn) {
-      this.playBtn.removeEventListener('click', this._onPlayClick!)
-    }
-    if (this.muteBtn) {
-      this.muteBtn.removeEventListener('click', this._onMuteClick!)
-    }
-    this.removeEventListener('keydown', this._onKeyDown!)
+    this.#cleanup?.()
+    this.#cleanup = undefined
   }
 }
 

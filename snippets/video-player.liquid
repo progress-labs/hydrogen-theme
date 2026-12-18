@@ -1,0 +1,96 @@
+{%- comment -%}
+  Renders a muted, looping background-style video inside the <video-player>
+  island, with a pause control that is always shown (WCAG 2.2.2: moving
+  content that lasts over five seconds needs a way to stop it).
+
+  The <video> has no autoplay attribute: the island starts playback when it
+  hydrates (client:visible, so near the viewport) and leaves the video paused
+  when the visitor prefers reduced motion. Until then the poster shows, and
+  preload="none" keeps the file from downloading early when there is one.
+
+  Accepts:
+  - video {Object} Shopify video object (required)
+  - poster {Object} Image used as the poster frame (optional)
+  - poster_width {Number} Poster width in px (optional, default 1500, max 1920)
+  - class {String} Classes for the <video-player> element (optional)
+  - video_class {String} Classes for the <video> element (optional)
+  - aspect_ratio {Boolean} Set the video's own aspect ratio inline (optional, default true)
+  - controls_class {String} Classes for the controls wrapper (optional)
+  - mute {Boolean} Show the mute button as well as play/pause (optional, default true)
+
+  Usage:
+  {% render 'video-player',
+    video: section.settings.video,
+    poster: section.settings.image,
+    class: 'relative block',
+    video_class: 'block w-full object-cover',
+    controls_class: 'absolute inset-x-0 bottom-0 flex items-center justify-between bg-black/40 px-4 py-3'
+  %}
+{%- endcomment -%}
+
+{%- liquid
+  assign poster_width = poster_width | default: 1500 | at_most: 1920
+  assign show_mute = true
+  if mute == false
+    assign show_mute = false
+  endif
+  assign set_aspect_ratio = true
+  if aspect_ratio == false
+    assign set_aspect_ratio = false
+  endif
+  assign button_class = 'cursor-pointer text-white opacity-85 transition-opacity hover:opacity-100 focus-visible:opacity-100'
+-%}
+
+<video-player
+  client:visible
+  class="group {{ class }}"
+  data-state="paused"
+  data-muted="true"
+  data-autoplay
+>
+  <video
+    class="{{ video_class }}"
+    {% if set_aspect_ratio %}
+      style="aspect-ratio: {{ video.aspect_ratio }};"
+    {% endif %}
+    muted
+    loop
+    playsinline
+    {% if poster != blank %}
+      poster="{{ poster | image_url: width: poster_width }}"
+      preload="none"
+    {% else %}
+      preload="metadata"
+    {% endif %}
+  >
+    {%- for source in video.sources -%}
+      <source src="{{ source.url }}" type="{{ source.mime_type }}">
+    {%- endfor -%}
+  </video>
+  <div class="{{ controls_class }}">
+    <button
+      type="button"
+      data-play
+      class="{{ button_class }}"
+      aria-label="{{ 'accessibility.video.play' | t }}"
+      data-label-play="{{ 'accessibility.video.play' | t }}"
+      data-label-pause="{{ 'accessibility.video.pause' | t }}"
+    >
+      <span class="block group-data-[state=playing]:hidden">{%- render 'icon-play' -%}</span>
+      <span class="hidden group-data-[state=playing]:block">{%- render 'icon-pause' -%}</span>
+    </button>
+    {%- if show_mute -%}
+      <button
+        type="button"
+        data-mute
+        class="{{ button_class }}"
+        aria-label="{{ 'accessibility.video.unmute' | t }}"
+        data-label-mute="{{ 'accessibility.video.mute' | t }}"
+        data-label-unmute="{{ 'accessibility.video.unmute' | t }}"
+      >
+        <span class="block group-data-[muted=true]:hidden">{%- render 'icon-volume' -%}</span>
+        <span class="hidden group-data-[muted=true]:block">{%- render 'icon-volume-mute' -%}</span>
+      </button>
+    {%- endif -%}
+  </div>
+</video-player>

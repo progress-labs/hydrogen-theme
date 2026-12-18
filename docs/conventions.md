@@ -27,7 +27,7 @@ The code is the final word. When this page and the code disagree, follow the cod
 
 Start a new section with `npm run new:section <name> [--island] [--block]`. It writes the section, its translation keys and, with the flags, an island with its test and a theme block, all following the rules below.
 
-Reuse existing snippets (`icon-*`, `button`, `price`, `pagination`) and blocks (`heading`, `text`, `button`, `image`, …) before writing new markup.
+Reuse existing snippets (`icon-*`, `button`, `price`, `pagination`, `responsive-image`, `video-player`) and blocks (`heading`, `text`, `button`, `image`, …) before writing new markup.
 
 ### Anatomy
 
@@ -176,6 +176,8 @@ window.customElements.define('my-island', MyIsland)
 - Pass data from Liquid with `data-*` attributes (`this.dataset.sectionId`), or a `<script type="application/json">` child for anything bigger.
 - Shopify endpoints come from `window.routes`; POST with `fetchConfig()` from `@/lib/utils`. Don't hard-code `/cart/add.js`.
 - Report unexpected failures with `captureException` from `@/lib/error-tracking` and show the shopper a message.
+- Anything that records or profiles visitors (session replay, analytics, marketing pixels) waits for consent from Shopify's cookie banner: start it from `onAnalyticsConsent` in `@/lib/consent`, stop it when consent is withdrawn, and load its code only after consent. `lib/sentry.ts` does this for Session Replay.
+- Text a screen reader announces (`aria-label`, `sr-only` spans, labels an island sets) comes from locale keys, never English in markup or TypeScript. Pass island labels as `data-label-*` attributes rendered with `t`. Icons are `aria-hidden="true"`; the button around them carries the label.
 
 ## Events
 
@@ -210,7 +212,7 @@ dispatchCartEvent('add', { variantId, quantity: 1 })
 
 Speed is part of every section, not a later pass.
 
-**Loading.** Only the first section loads media eagerly (`index: section.index0` on `responsive-image`). Every image gets `widths` (the snippet has a full-bleed default) and a `sizes` that matches its rendered width at each breakpoint, such as `'(min-width: 1024px) 50vw, 100vw'` for a half-width image. Cap video posters at `image_url: width: 1920`.
+**Loading.** Only the first section loads media eagerly (`index: section.index0` on `responsive-image`). Every image gets `widths` (the snippet has a full-bleed default) and a `sizes` that matches its rendered width at each breakpoint, such as `'(min-width: 1024px) 50vw, 100vw'` for a half-width image. Cap video posters at `image_url: width: 1920`. Render Shopify-hosted video with `snippets/video-player.liquid`, never a hand-written `<video autoplay>`: the island starts playback once it hydrates, so the file doesn't load early, and it always has a pause button and stays paused under `prefers-reduced-motion` (WCAG 2.2.2).
 
 **Layout stability.** Every image and video reserves its space: `responsive-image` always outputs `width` and `height`; for anything else, set an aspect ratio. Don't insert content above existing content after load without reserving its space. A section looks complete before its island hydrates; islands enhance, they don't render the first view.
 
