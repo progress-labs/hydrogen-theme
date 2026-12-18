@@ -7,12 +7,13 @@ import {
 } from './dialog'
 
 // jsdom has no showModal()/close(); stub the bits these helpers rely on.
+const showModal = vi.fn(function (this: HTMLDialogElement) {
+  this.setAttribute('open', '')
+})
+
 beforeEach(() => {
-  HTMLDialogElement.prototype.showModal = vi.fn(function (
-    this: HTMLDialogElement
-  ) {
-    this.setAttribute('open', '')
-  })
+  showModal.mockClear()
+  HTMLDialogElement.prototype.showModal = showModal
   HTMLDialogElement.prototype.close = vi.fn(function (this: HTMLDialogElement) {
     this.removeAttribute('open')
   })
@@ -47,7 +48,7 @@ describe('openDialog', () => {
   it('opens a closed dialog modally', () => {
     const { dialog } = setup()
     openDialog(dialog)
-    expect(dialog.showModal).toHaveBeenCalledOnce()
+    expect(showModal).toHaveBeenCalledOnce()
     expect(dialog.open).toBe(true)
   })
 
@@ -55,7 +56,7 @@ describe('openDialog', () => {
     const { dialog } = setup()
     dialog.setAttribute('open', '')
     openDialog(dialog)
-    expect(dialog.showModal).not.toHaveBeenCalled()
+    expect(showModal).not.toHaveBeenCalled()
   })
 })
 
