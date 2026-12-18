@@ -11,6 +11,7 @@ The code is the final word. When this page and the code disagree, follow the cod
 - [Styling](#styling)
 - [Performance](#performance)
 - [Accessibility checks](#accessibility-checks)
+- [Built assets](#built-assets)
 - [Before you open a PR](#before-you-open-a-pr)
 
 ## Sections
@@ -243,13 +244,28 @@ Use a staging store, never a client's live store. It needs at least one product,
 
 Automated checks catch roughly a third of WCAG failures. They don't replace a keyboard and screen-reader pass (step 6 below).
 
+## Built assets
+
+Build output is never committed on a feature branch or to `main`. That covers `assets/*.min.*`, `assets/.vite/` and the generated `snippets/vite-tag.liquid` and `snippets/island-preload.liquid`, all of which are gitignored. `npm run dev` and `npm run build` write them locally, and the Verify job fails if any of them is committed.
+
+When a PR merges, the **Theme build branch** CI job (`scripts/build-theme-branch.sh`) builds `main` and commits the result to the `theme-build` branch. Shopify's GitHub integration tracks `theme-build`, not `main`, so a store only ever gets a build of reviewed, green code.
+
+Shopify commits to `theme-build` too, whenever someone edits the connected theme in the theme editor or the code editor. The build job merges `main` into the branch and never force-pushes, so those edits are kept. Where `main` changed the same lines, `main` wins. The **Theme editor sync** workflow (`.github/workflows/theme-editor-sync.yml`) opens a "Sync theme edits from Shopify" PR into `main` for every such edit, and later edits are added to that PR while it's open. Merge it promptly to keep `main` and the live theme in step. Never commit to `theme-build` by hand, and never point a store at `main`: it has no built assets.
+
+Setup, once per repo:
+
+1. In GitHub, turn on **Settings > Actions > General > Allow GitHub Actions to create and approve pull requests**, so the sync workflow can open its PR.
+2. Merge a PR to `main` so CI creates `theme-build`.
+3. In Shopify admin, go to **Online Store > Themes > Add theme > Connect from GitHub** and pick this repo's `theme-build` branch. Shopify adds it as a new theme; a theme already connected to `main` can't be switched to another branch.
+4. Copy over any theme editor content that only lives on the old theme, check the new one in preview, then publish it and disconnect or delete the old one.
+
 ## Before you open a PR
 
 Say in the PR what you ran and what you saw, and say so if you couldn't run a step (for example, no store configured for `npm run dev`).
 
 1. `npm run lint`, `npm run typecheck`, and `npm run format-check`.
 2. `shopify theme check --fail-level error`, which CI also runs. Explain any warning you leave.
-3. `npm run build`, and commit the rebuilt `assets/` and generated snippets with the source change. CI fails on stale assets.
+3. `npm run build` to check it builds. Don't commit the output: it's gitignored and CI builds it on merge (see [Built assets](#built-assets)).
 4. `npm run dev`, add the section to a template, and look at it at 375px and 1440px wide.
 5. In the theme editor: add the section from "Add section", change every setting, add, remove and reorder blocks, and clear every optional setting.
 6. For islands: check it hydrates when its directive fires with no console errors, works with the keyboard alone, and still works after the editor re-renders the section.

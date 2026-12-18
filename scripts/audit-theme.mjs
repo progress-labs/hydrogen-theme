@@ -552,16 +552,17 @@ function parseTooling(root) {
 export function detectBase({ settings, files, tooling, blocks }) {
   const name = (settings.theme.name ?? '').toLowerCase()
   const has = (path) => files.includes(path)
+  // Newer starters gitignore the built vite-tag snippet, so a fresh clone has
+  // only the source: the revive.ts hydration engine is enough on its own.
   if (
-    has('snippets/vite-tag.liquid') &&
-    (tooling.frontend_dir ||
-      has('frontend/lib/revive.ts') ||
-      has('frontend/lib/revive.js'))
+    has('frontend/lib/revive.ts') ||
+    has('frontend/lib/revive.js') ||
+    (has('snippets/vite-tag.liquid') && tooling.frontend_dir)
   )
     return {
       base: 'pl-starter',
       evidence:
-        'snippets/vite-tag.liquid and a frontend/ folder (Progress Labs starter)'
+        'frontend/lib/revive or snippets/vite-tag.liquid with a frontend/ folder (Progress Labs starter)'
     }
   if (name === 'dawn' || (has('assets/global.js') && has('assets/base.css')))
     return {
