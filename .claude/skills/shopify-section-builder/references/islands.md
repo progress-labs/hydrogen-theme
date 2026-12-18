@@ -1,82 +1,98 @@
 # Island Web Components Reference
 
-How to build interactive islands for the theme's hydration system.
+How to build interactive islands for the theme's hydration system. Read an existing island before writing a new one: `frontend/islands/product-form.ts` is the best model for events and cleanup, `frontend/islands/video-player.ts` for a small self-contained island.
 
 ## Table of Contents
 
 1. [Island Architecture](#island-architecture)
 2. [Hydration Directives](#hydration-directives)
 3. [Island Template](#island-template)
-4. [Common Patterns](#common-patterns)
-5. [Shopify API Integration](#shopify-api-integration)
+4. [Events Between Islands](#events-between-islands)
+5. [Common Patterns](#common-patterns)
+6. [Shopify API Integration](#shopify-api-integration)
 
 ---
 
 ## Island Architecture
 
-Islands are Web Components that extend `HTMLElement`. They provide client-side interactivity for sections that need it (sliders, accordions, carts, tabs, etc.). The hydration engine (`frontend/lib/revive.js`) uses a `MutationObserver` to detect custom elements in the DOM and dynamically imports their module from `frontend/islands/`.
+Islands are Web Components that extend `HTMLElement`. They add client-side behaviour to markup that Liquid has already rendered. The hydration engine (`frontend/lib/revive.ts`) scans the DOM, and watches for mutations, for custom elements that have a matching module in `frontend/islands/`, and imports that module when the element's directive fires.
 
 This means:
-- Islands are lazy-loaded — no up-front JS bundle cost
-- Islands hydrate independently — one slow island doesn't block others
-- Islands work with progressive enhancement — the Liquid renders the content server-side, and the island enhances it
 
-File location: `frontend/islands/<island-name>.js`
+- Islands are lazy-loaded, so there is no up-front JS bundle cost
+- Islands hydrate independently, so one slow island doesn't block others
+- Islands are progressive enhancement: the content is already on the page before the JS runs
 
-Naming convention: The filename matches the custom element tag name. A file called `product-form.js` defines a `<product-form>` element.
+File location: `frontend/islands/<element-name>.ts`. The filename matches the custom element tag: `product-form.ts` defines `<product-form>`.
+
+Before writing a new island, check whether one already does the job (`video-player`, `details-disclosure`, `details-modal`, `quantity-input`, …).
 
 ---
 
 ## Hydration Directives
 
-Add these as attributes on the custom element in Liquid to control when the island's JS loads and executes:
+Add these as attributes on the custom element in Liquid:
 
-| Directive | When it hydrates | Use for |
-|-----------|-----------------|---------|
-| `client:idle` | When the main thread is free (`requestIdleCallback`) | Non-critical interactivity — accordions, tabs, toggles |
-| `client:visible` | When the element enters the viewport (`IntersectionObserver`) | Below-the-fold content — carousels, lazy forms, animations |
-| `client:media` | When a media query matches | Interactions that only apply at certain breakpoints |
+| Directive                | When it hydrates                                                           | Use for                                                   |
+| ------------------------ | -------------------------------------------------------------------------- | --------------------------------------------------------- |
+| `client:idle`            | When the main thread is free (`requestIdleCallback`, with a 1.5s timeout)  | Above-the-fold interactivity: product form, header        |
+| `client:visible`         | When the element nears the viewport (`IntersectionObserver`, 200px margin) | Below-the-fold content: carousels, video, recommendations |
+| `client:media="(query)"` | When a media query matches                                                 | Behaviour that only applies at some breakpoints           |
+| _(none)_                 | Immediately on discovery                                                   | Rarely needed; prefer a directive                         |
 
-Usage in Liquid:
 ```liquid
-<product-form client:visible>
-  <!-- Server-rendered form markup -->
-</product-form>
+<video-player client:visible class='group absolute inset-0'>
+  <video …></video>
+</video-player>
 ```
 
-Choose the most appropriate directive:
-- **Above the fold, critical path** → `client:idle` (hydrates ASAP once main thread is free)
-- **Below the fold** → `client:visible` (don't load JS until user scrolls to it)
-- **Desktop-only interaction** → `client:media="(min-width: 768px)"`
+revive also prefetches an island's module on hover, focus, or touch, so `client:visible` islands are usually ready by the time they are used.
 
 ---
 
 ## Island Template
 
-Every island follows this structure:
+```typescript
+/**
+ * My Island
+ *
+ * Expected DOM:
+ *   <my-island client:visible>
+ *     <button data-toggle>…</button>
+ *     <div data-panel hidden>…</div>
+ *   </my-island>
+ *
+ * Events consumed: (none)
+ * Events dispatched: (none)
+ */
+import { must } from '@/lib/dom'
 
-```javascript
 class MyIsland extends window.HTMLElement {
-  constructor() {
-    super()
-    // Bind methods
-    this.handleClick = this.handleClick.bind(this)
-  }
+  toggle!: HTMLButtonElement
+  panel!: HTMLElement
+  #cleanup?: () => void
 
   connectedCallback() {
-    // Runs when the element is added to the DOM (after hydration)
-    // Set up event listeners, initialize state, query child elements
-    this.button = this.querySelector('[data-action]')
-    this.button?.addEventListener('click', this.handleClick)
+    this.toggle = must<HTMLButtonElement>(this, '[data-toggle]')
+    this.panel = must(this, '[data-panel]')
+
+    const controller = new AbortController()
+    this.toggle.addEventListener('click', () => this.onToggle(), {
+      signal: controller.signal
+    })
+
+    this.#cleanup = () => controller.abort()
   }
 
   disconnectedCallback() {
-    // Clean up event listeners when element is removed
-    this.button?.removeEventListener('click', this.handleClick)
+    this.#cleanup?.()
+    this.#cleanup = undefined
   }
 
-  handleClick(event) {
-    // Handle interaction
+  onToggle() {
+    const open = this.panel.hidden
+    this.panel.hidden = !open
+    this.toggle.setAttribute('aria-expanded', String(open))
   }
 }
 
@@ -84,166 +100,103 @@ window.customElements.define('my-island', MyIsland)
 ```
 
 Rules:
-- Always bind methods in the constructor (or use arrow functions as class fields)
-- Set up event listeners in `connectedCallback`, not the constructor
-- Clean up in `disconnectedCallback` to prevent memory leaks
-- Query child elements with `this.querySelector()` — scoped to the island
-- Use `data-*` attributes to find elements rather than classes (classes are for styling)
-- Don't use Shadow DOM — the island's children are rendered by Liquid and styled by Tailwind
+
+- Write islands in TypeScript; `npm run typecheck` must pass.
+- Start the file with a doc comment listing the expected DOM and the events consumed and dispatched.
+- Query required children with `must()` from `@/lib/dom`: it throws a clear error at hydration instead of a later `null` crash. Use `this.querySelector()` for optional children.
+- Set up listeners in `connectedCallback` and tear them down in `disconnectedCallback`. Pass an `AbortController` signal to `addEventListener` so one `abort()` removes them all. Section re-renders replace islands, so leaked document listeners pile up.
+- Find elements with `data-*` attributes; classes are for styling.
+- Reflect state to `data-*` or ARIA attributes (`data-state="open"`, `aria-expanded`) and style the states with Tailwind (`data-[state=open]:…`, `group-data-[state=open]:…`).
+- Don't use Shadow DOM: children are rendered by Liquid and styled by Tailwind.
+- Hover and focus styling never needs an island. Use JS only for state that CSS can't hold (open/closed, the current slide, form submission).
+
+---
+
+## Events Between Islands
+
+Islands don't call each other. They communicate through `CustomEvent`s on `document`, with a typed module in `frontend/lib/` that owns each event family.
+
+`frontend/lib/cart-events.ts` is the pattern:
+
+- Events are named `<namespace>:<action>`, e.g. `cart:add`, `cart:added`, `cart:error`. Use a present participle for "about to happen" (`cart:adding`) and a past participle for "done" (`cart:added`).
+- A `CartEventMap` interface types each event's `detail`.
+- `dispatchCartEvent(name, detail)` dispatches; `onCartEvent(name, callback)` subscribes and **returns an unsubscribe function**.
+
+```typescript
+import { dispatchCartEvent, onCartEvent } from '@/lib/cart-events'
+
+connectedCallback() {
+  const unsubscribes = [
+    onCartEvent('added', (detail) => this.onAdded(detail)),
+    onCartEvent('error', ({ error }) => this.showError(error))
+  ]
+  this.#cleanup = () => unsubscribes.forEach((off) => off())
+}
+
+addToCart(variantId: number) {
+  dispatchCartEvent('add', { variantId, quantity: 1 })
+}
+```
+
+For cart work, dispatch `cart:add` and let `frontend/lib/cart-api.ts` make the API call; don't call `/cart/add.js` from a new island.
+
+For a new event family (say, `variant:change`), add a `frontend/lib/<namespace>-events.ts` that copies this shape: an event map interface plus typed `dispatch…` and `on…` helpers. Don't dispatch untyped `CustomEvent`s straight from islands.
 
 ---
 
 ## Common Patterns
 
-### Reading Attributes from Liquid
+### Reading data from Liquid
 
-Pass data from Liquid to the island via HTML attributes:
+Pass data through `data-*` attributes and read it from `this.dataset`:
 
 ```liquid
-<product-form
-  client:visible
-  data-product-id="{{ product.id }}"
-  data-variant-id="{{ product.selected_or_first_available_variant.id }}"
->
+<product-form client:idle data-section-id='{{ section.id }}'>
 ```
 
-```javascript
-connectedCallback() {
-  this.productId = this.getAttribute('data-product-id')
-  this.variantId = this.getAttribute('data-variant-id')
-}
+```typescript
+const sectionId = this.dataset.sectionId
 ```
 
-### Reactive Attribute Changes
+For larger data, render a `<script type="application/json">` child and parse it.
 
-If settings might change in the theme editor preview, observe attributes:
+### Accordion / disclosure
 
-```javascript
-static get observedAttributes() {
-  return ['data-variant-id']
-}
+Start from native `<details>`/`<summary>`: it works with no JS. Add an island only for extras such as single-open groups or animation, and see `frontend/islands/details-disclosure.ts`.
 
-attributeChangedCallback(name, oldValue, newValue) {
-  if (name === 'data-variant-id' && oldValue !== newValue) {
-    this.variantId = newValue
-    this.updateForm()
-  }
-}
-```
+### Modals and drawers
 
-### Emitting Custom Events
+Reuse the existing drawer and modal islands (`cart-drawer`, `header-drawer`, `details-modal`) rather than writing a new focus trap. If `frontend/lib/dialog.ts` exists, build on a native `<dialog>` with its helpers; otherwise use the focus helpers in `frontend/lib/a11y.ts`.
 
-Islands communicate with each other via custom events on `document`:
+### Video
 
-```javascript
-// In one island — dispatch
-document.dispatchEvent(
-  new CustomEvent('variant:change', {
-    detail: { variantId: this.variantId }
-  })
-)
-
-// In another island — listen
-connectedCallback() {
-  this._onVariantChange = (e) => this.handleVariantChange(e.detail)
-  document.addEventListener('variant:change', this._onVariantChange)
-}
-
-disconnectedCallback() {
-  document.removeEventListener('variant:change', this._onVariantChange)
-}
-```
-
-### Accordion / Toggle
-
-```javascript
-class AccordionGroup extends window.HTMLElement {
-  connectedCallback() {
-    this.items = this.querySelectorAll('[data-accordion-item]')
-    this.items.forEach((item) => {
-      const trigger = item.querySelector('[data-accordion-trigger]')
-      trigger?.addEventListener('click', () => this.toggle(item))
-    })
-  }
-
-  toggle(targetItem) {
-    const content = targetItem.querySelector('[data-accordion-content]')
-    const isOpen = targetItem.getAttribute('data-open') === 'true'
-
-    // Close all others
-    this.items.forEach((item) => {
-      if (item !== targetItem) {
-        item.setAttribute('data-open', 'false')
-        const c = item.querySelector('[data-accordion-content]')
-        if (c) c.style.maxHeight = null
-      }
-    })
-
-    // Toggle target
-    targetItem.setAttribute('data-open', String(!isOpen))
-    if (!isOpen) {
-      content.style.maxHeight = content.scrollHeight + 'px'
-    } else {
-      content.style.maxHeight = null
-    }
-  }
-}
-
-window.customElements.define('accordion-group', AccordionGroup)
-```
+Use the `video-player` island for Shopify-hosted video (play/pause and mute controls, keyboard support). See the Media section of `references/section-patterns.md`.
 
 ---
 
 ## Shopify API Integration
 
-Islands that interact with Shopify's AJAX API (cart, product recommendations, predictive search) use the theme's shared utilities.
-
 ### Routes
 
-Shopify endpoint URLs are available on `window.routes`:
+Shopify endpoint URLs are on `window.routes` (set in `snippets/theme-global-object.liquid`). Don't hard-code `/cart/add.js` and friends.
 
-```javascript
-const cartAddUrl = window.routes.cart_add_url     // /cart/add.js
-const cartChangeUrl = window.routes.cart_change_url // /cart/change.js
-const cartUpdateUrl = window.routes.cart_update_url // /cart/update.js
+### Fetch config
+
+Use `fetchConfig()` from `@/lib/utils` for POST requests to the AJAX API:
+
+```typescript
+import { fetchConfig } from '@/lib/utils'
+
+const response = await fetch(window.routes.cart_change_url, {
+  ...fetchConfig(),
+  body: JSON.stringify({ line, quantity })
+})
 ```
-
-### Fetch Config
-
-Use `fetchConfig()` from `frontend/lib/utils.js` for POST requests:
-
-```javascript
-import { fetchConfig } from '@/lib/utils.js'
-
-async addToCart(variantId, quantity = 1) {
-  const response = await fetch(window.routes.cart_add_url, {
-    ...fetchConfig(),
-    body: JSON.stringify({
-      id: variantId,
-      quantity: quantity
-    })
-  })
-
-  if (!response.ok) throw new Error('Failed to add to cart')
-  return response.json()
-}
-```
-
-`fetchConfig()` returns headers with `Content-Type: application/json` and the required Shopify request headers.
 
 ### Section Rendering API
 
-To re-render a section without a full page reload (e.g., after a cart update):
+To refresh a section without a page reload, request it with `?sections=<id>` (or pass `sections` with a cart API call, as `cart-api.ts` does), parse the returned HTML, and replace the section's content. Replaced islands disconnect and the new ones hydrate on their own, which is why cleanup in `disconnectedCallback` matters.
 
-```javascript
-async refreshSection(sectionId) {
-  const url = `${window.location.pathname}?sections=${sectionId}`
-  const response = await fetch(url)
-  const data = await response.json()
-  const html = new DOMParser().parseFromString(data[sectionId], 'text/html')
-  const newContent = html.querySelector(`#section-${sectionId}`)
-  if (newContent) {
-    this.closest('section').replaceWith(newContent)
-  }
-}
-```
+### Errors
+
+Report unexpected failures with `captureException` from `@/lib/error-tracking` instead of only logging them, and show the shopper a message.

@@ -1,21 +1,22 @@
 # Section Patterns Reference
 
-Comprehensive reference for Shopify OS 2.0 section schema, settings types, blocks, and common section patterns.
+Section schema, settings, blocks, media, and common section patterns for this theme.
 
 ## Table of Contents
 
 1. [Schema Structure](#schema-structure)
-2. [Settings Types](#settings-types)
+2. [Settings](#settings)
 3. [Blocks](#blocks)
-4. [Common Section Patterns](#common-section-patterns)
-5. [Responsive Images](#responsive-images)
-6. [Accessibility](#accessibility)
+4. [Media](#media)
+5. [Colors](#colors)
+6. [Common Section Patterns](#common-section-patterns)
+7. [Accessibility](#accessibility)
 
 ---
 
 ## Schema Structure
 
-The `{% schema %}` tag is valid JSON that defines everything about a section's customizer interface:
+The `{% schema %}` tag holds JSON that defines the section's theme editor interface:
 
 ```json
 {
@@ -27,272 +28,253 @@ The `{% schema %}` tag is valid JSON that defines everything about a section's c
   "presets": [
     {
       "name": "Preset name",
+      "category": "Banners",
       "settings": {},
       "blocks": []
     }
   ],
-  "templates": ["404", "article", "blog", "cart", "collection", "list-collections", "index", "page", "product", "search"],
-  "enabled_on": {
-    "templates": ["index"],
-    "groups": ["header", "footer"]
-  },
-  "disabled_on": {
-    "groups": ["header", "footer"]
-  }
+  "enabled_on": { "templates": ["index"] }
 }
 ```
 
 Key rules:
-- `name` is required — this is what merchants see in the theme editor
-- `tag` defaults to `div` — use `section` for semantic HTML
-- Do not include `class` in the schema unless specifically needed — it adds unnecessary noise
-- Do not include `limit` unless the section genuinely should only appear once (e.g., header, footer) — omit for unlimited
-- `presets` make the section available in the "Add section" picker — without this, the section can only be used if hardcoded in a JSON template
-- `enabled_on` and `disabled_on` are mutually exclusive — use one or neither
-- `templates` in `enabled_on`/`disabled_on` restricts which page types the section appears on
-- `groups` controls header/footer availability
+
+- `name` is required: it is what merchants see in the theme editor.
+- `tag` defaults to `div`; use `section` for semantic HTML.
+- Leave out `class` and `limit` unless the section really needs them.
+- `presets` put the section in the "Add section" picker; without one it can only be added through a JSON template. A `category` groups it in the picker.
+- `enabled_on` and `disabled_on` are mutually exclusive: use one or neither.
 
 ---
 
-## Settings Types
+## Settings
 
-### Input Settings
+### Always check the current docs
 
-| Type | Use for | Liquid access |
-|------|---------|---------------|
-| `text` | Short single-line text | `{{ section.settings.id }}` |
-| `textarea` | Multi-line text, descriptions | `{{ section.settings.id }}` |
-| `richtext` | Formatted text with bold/italic/links | `{{ section.settings.id }}` (returns HTML) |
-| `inline_richtext` | Formatted text without wrapping `<p>` | `{{ section.settings.id }}` |
-| `number` | Numeric values | `{{ section.settings.id }}` |
-| `range` | Slider with min/max/step | `{{ section.settings.id }}` |
-| `checkbox` | Boolean toggle | `{% if section.settings.id %}` |
-| `select` | Dropdown with predefined options | `{{ section.settings.id }}` (returns option value) |
-| `radio` | Radio buttons (2-5 options) | `{{ section.settings.id }}` |
+Shopify adds and changes setting types over time, so don't rely on a fixed list. When a design calls for something the common types below don't cover, look it up in Shopify's docs before reaching for a workaround:
 
-### Specialized Settings
+- Input settings: https://shopify.dev/docs/storefronts/themes/architecture/settings/input-settings
+- Section schema: https://shopify.dev/docs/storefronts/themes/architecture/sections/section-schema
 
-| Type | Use for | Liquid access |
-|------|---------|---------------|
-| `image_picker` | Image uploads | `{{ section.settings.id \| image_url: width: 800 }}` |
-| `url` | Any URL (internal or external) | `{{ section.settings.id }}` |
-| `video` | Shopify-hosted video | `{{ section.settings.id \| video_tag }}` |
-| `video_url` | YouTube/Vimeo embed URLs | `{{ section.settings.id.type }}` / `.id` |
-| `color` | Color picker (hex) | `{{ section.settings.id }}` |
-| `color_scheme` | Theme color scheme picker | `class="color-{{ section.settings.id }}"` |
-| `color_background` | Gradient-capable background color | `style="background: {{ section.settings.id }}"` |
-| `font_picker` | Font selector from Shopify font library | `{{ section.settings.id.family }}` |
-| `collection` | Collection picker | `{% for product in section.settings.id.products %}` |
-| `collection_list` | Multiple collection picker | `{% for collection in section.settings.id %}` |
-| `product` | Single product picker | `section.settings.id` (product object) |
-| `product_list` | Multiple product picker | `{% for product in section.settings.id %}` |
-| `blog` | Blog picker | `section.settings.id` (blog object) |
-| `article` | Article picker | `section.settings.id` (article object) |
-| `page` | Page picker | `section.settings.id` (page object) |
-| `link_list` | Menu/navigation picker | `{% for link in section.settings.id.links %}` |
-| `liquid` | Raw Liquid code input | `{{ section.settings.id }}` |
-| `html` | Raw HTML input | `{{ section.settings.id }}` |
+If the Shopify Dev MCP is connected, its docs search is the quickest way to check.
 
-### Organizational Settings (no output value)
+### Common types in this theme
 
-| Type | Use for |
-|------|---------|
-| `header` | Group heading in customizer sidebar |
-| `paragraph` | Help text / instructions for merchants |
+| Type                                                            | Use for                                          | Liquid                                     |
+| --------------------------------------------------------------- | ------------------------------------------------ | ------------------------------------------ |
+| `text`                                                          | Short single-line text                           | `{{ section.settings.id \| escape }}`      |
+| `textarea`                                                      | Multi-line plain text                            | `{{ section.settings.id \| escape }}`      |
+| `richtext` / `inline_richtext`                                  | Formatted text (with / without a wrapping `<p>`) | `{{ section.settings.id }}` (already HTML) |
+| `select`                                                        | A choice from fixed options                      | `case`/`when` on the value                 |
+| `checkbox`                                                      | On/off                                           | `{% if section.settings.id %}`             |
+| `range`                                                         | Number on a slider, with `unit`                  | `{{ section.settings.id }}`                |
+| `color`                                                         | A color for this section                         | see [Colors](#colors)                      |
+| `image_picker`                                                  | Image                                            | see [Media](#media)                        |
+| `video`                                                         | Shopify-hosted video                             | see [Media](#media)                        |
+| `url`                                                           | Link (internal or external)                      | `href="{{ section.settings.id }}"`         |
+| `product`, `collection`, `collection_list`, `link_list`, `page` | Resource pickers                                 | the resource object                        |
 
-### Setting Definition Structure
+### Group and explain settings
+
+Organize every schema with `header` settings, so the editor sidebar reads as labelled groups rather than one long list. Use the groups the design suggests, typically **Content**, **Media**, **Layout**, **Colors**, **Button**:
 
 ```json
-{
-  "type": "text",
-  "id": "heading",
-  "label": "Heading",
-  "default": "Welcome to our store",
-  "placeholder": "Enter a heading...",
-  "info": "This appears above the main content"
-}
+{ "type": "header", "content": "Media" },
+{ "type": "image_picker", "id": "image", "label": "Image" },
+{ "type": "video", "id": "video", "label": "Video", "info": "Plays instead of the image when set. The image becomes the poster." },
+{ "type": "header", "content": "Colors" },
+{ "type": "paragraph", "content": "Leave blank to use the theme's colors." },
+{ "type": "color", "id": "background_color", "label": "Background" }
 ```
 
-- `id` must be unique within the section (or within a block type)
-- `label` is what the merchant sees
-- `default` provides the initial value — always set sensible defaults
-- `info` adds help text below the setting — use it to guide merchants
-- `placeholder` adds ghost text to text inputs
+- `header` starts a group; `paragraph` explains a group or gives instructions.
+- `info` on a setting explains that setting in plain language.
+- `id` is unique within the section (or within a block type).
+- Always set a sensible `default`.
+
+Also list the settings in the section's header comment table (see `SKILL.md`), as existing sections do.
 
 ---
 
 ## Blocks
 
-Blocks are repeatable, reorderable content units within a section. Merchants add, remove, and rearrange them in the theme editor.
+### Theme blocks (preferred for composable content)
 
-### Block Definition
+Theme blocks live in `blocks/` and can be reused across sections. The theme has `heading`, `text`, `subtitle`, `button`, `image`, `details`, `price`, and more. A section that accepts them declares:
 
 ```json
-{
-  "blocks": [
-    {
-      "type": "slide",
-      "name": "Slide",
-      "limit": 6,
-      "settings": [
-        {
-          "type": "image_picker",
-          "id": "image",
-          "label": "Image"
-        },
-        {
-          "type": "text",
-          "id": "heading",
-          "label": "Heading"
-        }
-      ]
-    }
-  ]
-}
+"blocks": [{ "type": "@theme" }, { "type": "@app" }]
 ```
 
-### Rendering Blocks in Liquid
+and renders them, in merchant order, with:
+
+```liquid
+{%- content_for 'blocks' -%}
+```
+
+See `sections/fifty-fifty-content.liquid` and `sections/section.liquid`.
+
+To place a specific block at a fixed spot in the markup (a "static block" the merchant can edit but not move or remove), render it by type and id:
+
+```liquid
+{%- content_for 'block', type: 'heading', id: 'heading' -%}
+```
+
+`sections/featured-collection.liquid` does this for its heading and product cards. Write a new file in `blocks/` when a block will be useful in more than one section; prefix it with `_` (e.g. `_footer-menu.liquid`) if only a specific parent should use it. Docs: https://shopify.dev/docs/storefronts/themes/architecture/blocks/theme-blocks
+
+### Section blocks (for content specific to one section)
+
+```json
+"blocks": [
+  {
+    "type": "testimonial_card",
+    "name": "Testimonial card",
+    "limit": 6,
+    "settings": [ … ]
+  }
+]
+```
 
 ```liquid
 {%- for block in section.blocks -%}
   {%- case block.type -%}
-    {%- when 'slide' -%}
-      <div {{ block.shopify_attributes }}>
-        {%- if block.settings.image != blank -%}
-          {{
-            block.settings.image
-            | image_url: width: 1200
-            | image_tag:
-              loading: 'lazy',
-              alt: block.settings.image.alt,
-              class: 'w-full h-auto'
-          }}
-        {%- endif -%}
-        {%- if block.settings.heading != blank -%}
-          <h3>{{ block.settings.heading }}</h3>
-        {%- endif -%}
-      </div>
+    {%- when 'testimonial_card' -%}
+      <figure {{ block.shopify_attributes }}>…</figure>
+    {%- when '@app' -%}
+      {% render block %}
   {%- endcase -%}
 {%- endfor -%}
 ```
 
 Key rules:
-- Always include `{{ block.shopify_attributes }}` on the block's outermost element — this enables live preview in the theme editor
-- Use `{%- case block.type -%}` when a section has multiple block types
-- Check for blank values before rendering: `{%- if block.settings.heading != blank -%}`
-- Use `forloop.first` to set eager loading on above-the-fold images
 
-### App Blocks
+- Always put `{{ block.shopify_attributes }}` on the block's outermost element.
+- Check for blank values before rendering: `{%- if block.settings.heading != blank -%}`.
+- A section uses either `@theme` blocks or its own block types, not both.
 
-To allow third-party apps to inject content into your section, add `@app` to the blocks array:
+---
 
-```json
-{
-  "blocks": [
-    { "type": "@app" },
-    { "type": "slide", "name": "Slide", "settings": [...] }
-  ]
-}
-```
+## Media
 
-Render app blocks with:
+### Images
+
 ```liquid
-{%- when '@app' -%}
-  {% render block %}
+{%- if section.settings.image != blank -%}
+  {%- assign image_height = section.settings.image.width
+    | divided_by: section.settings.image.aspect_ratio
+  -%}
+  {{
+    section.settings.image
+    | image_url: width: 3840
+    | image_tag:
+      loading: loading,
+      preload: preload,
+      fetchpriority: fetchpriority,
+      width: section.settings.image.width,
+      height: image_height,
+      widths: '375, 550, 750, 1100, 1500, 1780, 2000, 3000, 3840',
+      sizes: '100vw',
+      class: 'size-full object-cover',
+      alt: section.settings.image.alt
+  }}
+{%- else -%}
+  {{
+    'lifestyle-2'
+    | placeholder_svg_tag: 'size-full object-cover fill-primary/20'
+  }}
+{%- endif -%}
 ```
+
+- `loading`, `preload`, and `fetchpriority` come from the `section.index0` block in the section anatomy, so only the first section loads eagerly.
+- Pass `width` and `height` to avoid layout shift.
+- Set `sizes` to the rendered width at each breakpoint, e.g. `'(min-width: 1024px) 50vw, 100vw'` for a half-width image.
+- Alt text comes from `image.alt`. Never add a separate alt text setting.
+- Show a `placeholder_svg_tag` when no image is set, so the section looks right in the editor.
+
+### Video
+
+Use a `video` setting for Shopify-hosted video and the existing `video-player` island for controls. Pair it with an `image_picker` for the poster and the fallback:
+
+```liquid
+{%- if section.settings.video != blank -%}
+  <video-player
+    client:visible
+    class='group relative block'
+    data-state='playing'
+    data-muted='true'
+  >
+    <video
+      class='block size-full object-cover'
+      style='aspect-ratio: {{ section.settings.video.aspect_ratio }};'
+      autoplay
+      muted
+      loop
+      playsinline
+      {% if section.settings.image != blank %}
+        poster='{{ section.settings.image | image_url: width: 1920 }}'
+      {% endif %}
+    >
+      {%- for source in section.settings.video.sources -%}
+        <source src='{{ source.url }}' type='{{ source.mime_type }}'>
+      {%- endfor -%}
+    </video>
+    <button type='button' data-play aria-label='Play / Pause'>…</button>
+    <button type='button' data-mute aria-label='Mute / Unmute'>…</button>
+  </video-player>
+{%- elsif section.settings.image != blank -%}
+  … image …
+{%- endif -%}
+```
+
+- Autoplaying video must be `muted` and `playsinline`, and needs a visible pause control (WCAG 2.2.2).
+- The island sets `data-state` and `data-muted`; swap the icons with `group-data-[state=playing]:hidden` etc. (see `sections/image-banner.liquid`).
+- For YouTube or Vimeo, a `video_url` setting gives `.type` and `.id`; use `| external_video_url` and `| external_video_tag`.
+
+---
+
+## Colors
+
+This theme doesn't use Shopify color schemes. Global colors are theme settings (`colors_primary`, `colors_contrast`, `colors_accent`) exposed as Tailwind tokens; sections that need their own colors use `color` settings and apply them through inline styles or CSS custom properties:
+
+```liquid
+<div
+  class='bg-(--section-bg) text-(--section-text)'
+  style='
+    {%- if section.settings.background_color != blank -%}--section-bg: {{ section.settings.background_color }};{%- endif -%}
+    {%- if section.settings.text_color != blank -%}--section-text: {{ section.settings.text_color }};{%- endif -%}
+  '
+>
+```
+
+Leave color settings without a default when the theme's colors should apply, so a blank value falls back to the tokens. Never generate a class name from a setting value (`class="color-{{ … }}"`): Tailwind can't see it, so the class won't exist.
 
 ---
 
 ## Common Section Patterns
 
-### Hero / Banner
+Look in `sections/` before building one of these: several already exist.
 
-Settings: heading, subheading, image, button text, button URL, text alignment, overlay opacity
-Blocks: usually none (or buttons as blocks for multiple CTAs)
-Notes: Use `object-cover` for responsive background images. Consider `loading: 'eager'` for hero images since they're above the fold.
-
-### Featured Collection / Product Grid
-
-Settings: collection picker, heading, products per row, products to show
-Blocks: none (products come from the collection)
-Notes: Use CSS grid with Tailwind (`grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4`). Render product cards via a shared snippet.
-
-### Rich Text / Content
-
-Settings: heading, body (richtext), text alignment, max width
-Blocks: none or multiple text/button blocks
-Notes: Use `prose` class from Tailwind for richtext output to get good default typography.
-
-### Image with Text
-
-Settings: image, heading, body, button, layout (image left/right), vertical alignment
-Blocks: none
-Notes: Use CSS grid or flex for the two-column layout. Swap order with `order-first`/`order-last` based on layout setting.
-
-### Slideshow / Carousel
-
-Settings: autoplay, speed, transition style
-Blocks: slides (image, heading, subheading, button)
-Notes: This needs an island for interactivity. Create a carousel island with previous/next/dot navigation.
-
-### FAQ / Accordion
-
-Settings: heading, subheading
-Blocks: items (question + answer)
-Notes: Use a `<details>` element for no-JS baseline, enhanced with an island for smooth animations and single-open behavior.
-
-### Testimonials
-
-Settings: heading, layout (grid/slider)
-Blocks: testimonial (quote, author, role, avatar)
-
-### Newsletter / Email Signup
-
-Settings: heading, subheading, placeholder text
-Notes: Uses Shopify's `customer` form endpoint. Needs an island for AJAX submission.
-
----
-
-## Responsive Images
-
-Always use Shopify's image CDN for performance:
-
-```liquid
-{%- if section.settings.image != blank -%}
-  {{
-    section.settings.image
-    | image_url: width: 1920
-    | image_tag:
-      loading: 'lazy',
-      alt: section.settings.image.alt,
-      widths: '375, 750, 1100, 1500, 1920',
-      sizes: '100vw',
-      class: 'w-full h-auto object-cover'
-  }}
-{%- endif -%}
-```
-
-For contained images with known max width:
-```liquid
-sizes: '(min-width: 1200px) 1100px, 100vw'
-```
-
-Rules:
-- Set `loading: 'eager'` for above-the-fold images (hero, first visible section)
-- Set `loading: 'lazy'` for everything else
-- Always provide `alt` text via the image object's built-in `.alt` property (e.g., `section.settings.image.alt`) — do not create separate alt text settings
-- Include a `widths` attribute with breakpoints matching the design
-- Set `sizes` to match the actual rendered width at each breakpoint
+| Pattern                | Existing section                        | Notes                                                                                        |
+| ---------------------- | --------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Hero / banner          | `hero-banner`, `image-banner`           | Eager image, `min-h-svh` or aspect ratio, optional video                                     |
+| Image with text        | `fifty-fifty-content`                   | Theme blocks for the text side; swap order with a `select`                                   |
+| Product grid           | `featured-collection`                   | `grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4`; heading and product cards as static blocks |
+| Collection list        | `collection-list`                       |                                                                                              |
+| Testimonials / reviews | `testimonials`, `reviews-simple`        | Section blocks with `limit`                                                                  |
+| Feature grid           | `four-column-grid`, `content-spotlight` |                                                                                              |
+| Newsletter             | `email-signup`, `email-signup-banner`   | `email-signup` uses the `newsletter-form` island                                             |
+| FAQ / accordion        | (use the `details` block)               | Native `<details>`; `details-disclosure` island for extras                                   |
+| Slideshow / carousel   | (none yet)                              | Prefer CSS scroll-snap; add an island only for autoplay or dots                              |
 
 ---
 
 ## Accessibility
 
-- Use semantic HTML: `<section>`, `<article>`, `<nav>`, `<figure>`, `<figcaption>`
-- Headings should follow hierarchy — sections typically start at `<h2>` since `<h1>` is the page title
-- All images need alt text — use the image object's `.alt` property, not a separate setting
-- Interactive elements need focus styles (Tailwind's `focus-visible:` variant)
-- Color contrast must meet WCAG AA (4.5:1 for body text, 3:1 for large text)
-- Use `aria-label` or `aria-labelledby` on sections when the purpose isn't obvious from visible text
-- Buttons should be `<button>` elements (not divs or spans with click handlers)
-- Links should be `<a>` elements with valid `href`
+- Use semantic HTML: `<section>`, `<article>`, `<nav>`, `<figure>`, `<figcaption>`.
+- Headings follow the page hierarchy. Sections start at `<h2>`, except a hero that is the page's main heading (`hero-banner` uses `<h1>`); make the level a setting if it varies.
+- Images get alt text from `image.alt`.
+- Interactive elements need visible focus styles (`focus-visible:`).
+- Text contrast meets WCAG AA (4.5:1 body, 3:1 large), including text over images: add an overlay setting if needed (see `image-banner`).
+- Use `aria-label` or `aria-labelledby` on a section when its purpose isn't clear from visible text.
+- Buttons are `<button type="button">` and links are `<a href>`, never clickable `div`s.
+- Respect `prefers-reduced-motion` for animation (`motion-safe:` / `motion-reduce:`).
