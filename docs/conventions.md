@@ -25,6 +25,8 @@ The code is the final word. When this page and the code disagree, follow the cod
 | CSS Tailwind utilities can't express  | `frontend/styles/components.css`                                              |
 | Partial markup                        | `snippets/<name>.liquid`, included with `{% render %}`, never `{% include %}` |
 
+Start a new section with `npm run new:section <name> [--island] [--block]`. It writes the section, its translation keys and, with the flags, an island with its test and a theme block, all following the rules below.
+
 Reuse existing snippets (`icon-*`, `button`, `price`, `pagination`) and blocks (`heading`, `text`, `button`, `image`, …) before writing new markup.
 
 ### Anatomy
