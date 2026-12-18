@@ -123,6 +123,12 @@ A full theme audit (2026-08) was implemented across PRs #17–#21. Completed wor
 - [x] `prefers-reduced-motion` respected globally
 - [x] Island `modulepreload` (build-generated snippet, inert in dev) + hover/focus intent prefetch
 
+### Tests for the riskiest code
+
+- [x] `revive.ts` (directives, nested discovery, MutationObserver, intent prefetch, chunk-load retry/report), `cart-items.ts` + drawer variant, `a11y.ts`
+- [x] Dead-island guard: every island module must `define()` a tag matching its file name
+- [x] Coverage thresholds in CI (`npm run test:coverage`): near-full on the three files above, ratchet floor for the rest
+
 </details>
 
 ### Open tasks
@@ -140,7 +146,7 @@ A full theme audit (2026-08) was implemented across PRs #17–#21. Completed wor
 
 **Backlog**
 
-- [ ] Tests for the riskiest code (recommended next): `revive.ts`, `cart-items.ts`, `a11y.ts`, leak regressions, dead-island guard, vitest coverage threshold
+- [ ] Leak-regression tests (island `disconnectedCallback` cleanup); raise the global coverage floor as islands get tests
 - [ ] Icon migration: `snippets/icon-*.liquid` → `assets/*.svg` + `inline_asset_content` (visual-regression-prone; preview open)
 - [ ] Consolidate `hero-banner` into `image-banner` (check template references first)
 - [ ] Small fry: replace `klaviyo-subscribe` with a plain `fetch`; bump `theme_version` on releases; fill placeholder URLs in `settings_schema.json`; move/delete root demo HTML files; `initDisclosureWidgets` modernization; newsletter-form error path
