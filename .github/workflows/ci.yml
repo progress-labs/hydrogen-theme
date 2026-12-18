@@ -66,6 +66,83 @@ jobs:
           # Unpin when the action supports the 5.x format.
           version: '4.9.6'
 
+  # Accessibility — pushes this commit as an unpublished theme to a staging
+  # store, scans the pages and states in a11y.config.json with axe-core, then
+  # deletes the theme. Skips (green, with a notice) until the store secrets
+  # exist, and on fork PRs, which don't get secrets. Setup:
+  # docs/conventions.md#accessibility-checks.
+  a11y:
+    name: Accessibility
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # One preview theme per PR at a time. A newer push cancels the older run;
+    # its cleanup step still runs.
+    concurrency:
+      group: a11y-${{ github.event.pull_request.number || github.ref }}
+      cancel-in-progress: true
+    env:
+      SHOPIFY_FLAG_STORE: ${{ secrets.SHOP_STORE }}
+      SHOPIFY_CLI_THEME_TOKEN: ${{ secrets.SHOP_ACCESS_TOKEN }}
+      STOREFRONT_PASSWORD: ${{ secrets.SHOP_PASSWORD }}
+      THEME_NAME: a11y-${{ github.event.pull_request.number && format('pr-{0}', github.event.pull_request.number) || github.ref_name }}-${{ github.run_id }}
+    steps:
+      - name: Check for store secrets
+        id: secrets
+        run: |
+          if [ -n "$SHOPIFY_FLAG_STORE" ] && [ -n "$SHOPIFY_CLI_THEME_TOKEN" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            message="Skipped: add the SHOP_STORE and SHOP_ACCESS_TOKEN secrets to run accessibility checks (docs/conventions.md#accessibility-checks)."
+            echo "::notice title=Accessibility checks skipped::$message"
+            echo "$message" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.secrets.outputs.enabled == 'true'
+
+      - name: Set node
+        if: steps.secrets.outputs.enabled == 'true'
+        uses: actions/setup-node@v5
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - name: Install
+        if: steps.secrets.outputs.enabled == 'true'
+        run: |
+          npm ci
+          npm install --global @shopify/cli@5
+          npx playwright install --with-deps chromium
+
+      - name: Push preview theme
+        id: push
+        if: steps.secrets.outputs.enabled == 'true'
+        run: |
+          shopify theme push --unpublished --theme "$THEME_NAME" --json > push.json
+          node scripts/a11y-preview-theme.mjs push.json
+
+      - name: Scan with axe-core
+        if: steps.secrets.outputs.enabled == 'true'
+        run: >-
+          node scripts/a11y-scan.mjs
+          --base-url "${{ steps.push.outputs.base_url }}"
+          --preview-theme-id "${{ steps.push.outputs.theme_id }}"
+
+      - name: Upload report
+        if: always() && steps.secrets.outputs.enabled == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: a11y-report
+          path: a11y-report.md
+          if-no-files-found: ignore
+
+      - name: Delete preview theme
+        if: always() && steps.secrets.outputs.enabled == 'true'
+        run: |
+          shopify theme delete --theme "$THEME_NAME" --force \
+            || echo "::warning title=Preview theme not deleted::Delete $THEME_NAME from the store's themes page."
+
   # Lighthouse CI — enable once the four secrets below exist in the repo
   # (Settings > Secrets and variables > Actions). Enforces performance
   # budgets per deploy; would have caught the 220 KB island regression.

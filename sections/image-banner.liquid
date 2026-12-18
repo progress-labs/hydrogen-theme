@@ -98,43 +98,15 @@
 >
   {% # Background media %}
   {%- if section.settings.video != blank -%}
-    <video-player client:visible class="group absolute inset-0 z-0" data-state="playing" data-muted="true">
-      <video
-        class="block size-full object-cover"
-        style="aspect-ratio: {{ section.settings.video.aspect_ratio }};"
-        autoplay
-        muted
-        loop
-        playsinline
-        {% if section.settings.image != blank %}
-          poster="{{ section.settings.image | image_url: width: 1920 }}"
-        {% endif %}
-      >
-        {%- for source in section.settings.video.sources -%}
-          <source src="{{ source.url }}" type="{{ source.mime_type }}">
-        {%- endfor -%}
-      </video>
-      <div class="absolute bottom-4 z-20 flex gap-4 {{ controls_position }}">
-        <button
-          type="button"
-          data-play
-          class="cursor-pointer text-white opacity-85 transition-opacity hover:opacity-100"
-          aria-label="Play / Pause"
-        >
-          <span class="block group-data-[state=playing]:hidden">{%- render 'icon-play' -%}</span>
-          <span class="hidden group-data-[state=playing]:block">{%- render 'icon-pause' -%}</span>
-        </button>
-        <button
-          type="button"
-          data-mute
-          class="cursor-pointer text-white opacity-85 transition-opacity hover:opacity-100"
-          aria-label="Mute / Unmute"
-        >
-          <span class="block group-data-[muted=true]:hidden">{%- render 'icon-volume' -%}</span>
-          <span class="hidden group-data-[muted=true]:block">{%- render 'icon-volume-mute' -%}</span>
-        </button>
-      </div>
-    </video-player>
+    {%- assign controls_classes = 'absolute bottom-4 z-20 flex gap-4 ' | append: controls_position -%}
+    {%- render 'video-player',
+      video: section.settings.video,
+      poster: section.settings.image,
+      poster_width: 1920,
+      class: 'absolute inset-0 z-0',
+      video_class: 'block size-full object-cover',
+      controls_class: controls_classes
+    -%}
   {%- else -%}
     <div class="pointer-events-none absolute inset-0 z-0">
       {%- render 'responsive-image',
@@ -219,7 +191,7 @@
       "type": "video",
       "id": "video",
       "label": "Video",
-      "info": "When set, the video replaces the image. Autoplays muted and loops."
+      "info": "When set, the video replaces the image. Plays muted on a loop, with a pause button. It stays paused for visitors who turn on reduced motion."
     },
     {
       "type": "header",

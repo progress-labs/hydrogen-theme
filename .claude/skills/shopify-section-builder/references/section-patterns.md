@@ -93,41 +93,26 @@ Always render images through `snippets/responsive-image.liquid`. Don't call `ima
 
 ### Video
 
-Use a `video` setting for Shopify-hosted video and the existing `video-player` island for controls. Pair it with an `image_picker` for the poster and the fallback:
+Use a `video` setting for Shopify-hosted video, rendered with `snippets/video-player.liquid` (the `video-player` island plus its controls). Pair it with an `image_picker` for the poster and the fallback:
 
 ```liquid
 {%- if section.settings.video != blank -%}
-  <video-player
-    client:visible
-    class='group relative block'
-    data-state='playing'
-    data-muted='true'
-  >
-    <video
-      class='block size-full object-cover'
-      style='aspect-ratio: {{ section.settings.video.aspect_ratio }};'
-      autoplay
-      muted
-      loop
-      playsinline
-      {% if section.settings.image != blank %}
-        poster='{{ section.settings.image | image_url: width: 1920 }}'
-      {% endif %}
-    >
-      {%- for source in section.settings.video.sources -%}
-        <source src='{{ source.url }}' type='{{ source.mime_type }}'>
-      {%- endfor -%}
-    </video>
-    <button type='button' data-play aria-label='Play / Pause'>…</button>
-    <button type='button' data-mute aria-label='Mute / Unmute'>…</button>
-  </video-player>
+  {%- render 'video-player',
+    video: section.settings.video,
+    poster: section.settings.image,
+    poster_width: 1920,
+    class: 'relative block',
+    video_class: 'block size-full object-cover',
+    controls_class: 'absolute inset-x-0 bottom-0 flex items-center justify-between bg-black/40 px-4 py-3'
+  -%}
 {%- elsif section.settings.image != blank -%}
   … image …
 {%- endif -%}
 ```
 
-- Autoplaying video must be `muted` and `playsinline`, and needs a visible pause control (WCAG 2.2.2).
-- The island sets `data-state` and `data-muted`; swap the icons with `group-data-[state=playing]:hidden` etc. (see `sections/image-banner.liquid`).
+- Don't hand-write `<video autoplay>`. The snippet leaves `autoplay` off and the island starts playback when it hydrates, so the file doesn't download before the section is near the viewport, and stays paused for visitors who prefer reduced motion.
+- The pause button always renders (WCAG 2.2.2). Pass `mute: false` for a pause button on its own.
+- Button labels come from `accessibility.video.*` locale keys, and the island swaps them to say what the button will do.
 - For YouTube or Vimeo, a `video_url` setting gives `.type` and `.id`; use `| external_video_url` and `| external_video_tag`.
 
 ---

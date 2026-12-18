@@ -55,6 +55,12 @@
       "added": "Item added to cart",
       "removed": "Item removed from cart",
       "updated": "Cart updated"
+    },
+    "video": {
+      "play": "Play video",
+      "pause": "Pause video",
+      "mute": "Mute video",
+      "unmute": "Unmute video"
     }
   },
   "sections": {
@@ -106,7 +112,8 @@
       "add_to_cart": "Add to cart",
       "sold_out": "Sold out",
       "unavailable": "Unavailable",
-      "product_variants": "Product variants"
+      "product_variants": "Product variants",
+      "selling_plan_frequency": "{{ plan_group }} frequency"
     }
   },
   "templates": {

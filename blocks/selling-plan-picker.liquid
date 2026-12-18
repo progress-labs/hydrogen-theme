@@ -55,7 +55,7 @@
 
         {%- if group.selling_plans.size > 1 -%}
           <fieldset class="ml-8 grid gap-2" data-plan-group="{{ group.id }}" hidden>
-            <legend class="sr-only">{{ group.name }} frequency</legend>
+            <legend class="sr-only">{{ 'products.product.selling_plan_frequency' | t: plan_group: group.name }}</legend>
             {%- for plan in group.selling_plans -%}
               <label class="flex cursor-pointer items-center gap-3">
                 <input

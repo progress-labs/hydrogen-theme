@@ -42,3 +42,7 @@ shopify.theme.toml
 
 # Hidden sourcemaps (Sentry upload only — never pushed or committed)
 assets/*.map
+
+# Accessibility CI job output
+a11y-report.md
+push.json

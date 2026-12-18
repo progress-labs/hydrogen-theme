@@ -13,8 +13,8 @@
     },
     {
       "pattern": "sentry.*.min.js",
-      "maxKb": 80,
-      "why": "Deferred error tracking, loaded only when a DSN is set"
+      "maxKb": 40,
+      "why": "Deferred error tracking, loaded only when a DSN is set (Replay is its own chunk)"
     },
     {
       "pattern": "sentry-replay.*.min.js",
