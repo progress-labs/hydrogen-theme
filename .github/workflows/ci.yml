@@ -57,6 +57,11 @@ jobs:
           # Warnings (accepted classes documented in .theme-check.yml and the
           # audit) annotate but don't fail.
           flags: '--fail-level error'
+          # Pinned: Shopify CLI 5.x prints theme-check JSON as an object
+          # ({ valid, issues }) and theme-check-action@v2 crashes on it
+          # ("e.filter is not a function"). 4.9.6 is the last 4.x release.
+          # Unpin when the action supports the 5.x format.
+          version: '4.9.6'
 
   # Lighthouse CI — enable once the four secrets below exist in the repo
   # (Settings > Secrets and variables > Actions). Enforces performance
