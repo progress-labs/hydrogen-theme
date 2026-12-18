@@ -91,7 +91,7 @@ export default defineConfig({
   build: {
     emptyOutDir: false,
     // Warn if any chunk grows past 250 kB raw. Set just above the lazily
-    // loaded Sentry SDK chunk (~220 kB, never on the critical path) so the
+    // loaded Sentry SDK chunk (~234 kB, never on the critical path) so the
     // warning stays meaningful — every other chunk in this theme is < 15 kB.
     chunkSizeWarningLimit: 250,
     // 'hidden' emits .map files without the sourceMappingURL comment, so
