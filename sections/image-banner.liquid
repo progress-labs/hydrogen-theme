@@ -189,13 +189,13 @@
       "type": "image_picker",
       "id": "image",
       "label": "Image",
-      "info": "Also used as the video poster frame when a video is set."
+      "info": "Use a landscape image at least 2000px wide. Also used as the video poster frame when a video is set. Set a focal point on the image to choose what stays in frame on phones."
     },
     {
       "type": "video",
       "id": "video",
       "label": "Video",
-      "info": "When set, the video replaces the image. Autoplays muted and loops."
+      "info": "When set, the video replaces the image. Autoplays muted and loops. Keep it short (under 30 seconds) and small (under 10 MB) so the page stays fast."
     },
     {
       "type": "header",
@@ -224,8 +224,14 @@
       "id": "text_tone",
       "label": "Text color",
       "options": [
-        { "value": "light", "label": "Light" },
-        { "value": "dark", "label": "Dark" }
+        {
+          "value": "light",
+          "label": "Light"
+        },
+        {
+          "value": "dark",
+          "label": "Dark"
+        }
       ],
       "default": "light",
       "info": "Uses the Light or Dark color from Theme settings > Colors. Turn on the overlay if the text is hard to read over your image."
@@ -234,9 +240,18 @@
       "type": "select",
       "id": "vertical_position",
       "options": [
-        { "value": "top", "label": "Top" },
-        { "value": "center", "label": "Center" },
-        { "value": "bottom", "label": "Bottom" }
+        {
+          "value": "top",
+          "label": "Top"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "bottom",
+          "label": "Bottom"
+        }
       ],
       "default": "top",
       "label": "Vertical position"
@@ -245,9 +260,18 @@
       "type": "select",
       "id": "horizontal_position",
       "options": [
-        { "value": "left", "label": "Left" },
-        { "value": "center", "label": "Center" },
-        { "value": "right", "label": "Right" }
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
       ],
       "default": "left",
       "label": "Horizontal position"
@@ -260,8 +284,14 @@
       "type": "select",
       "id": "button_style",
       "options": [
-        { "value": "button", "label": "Button" },
-        { "value": "text", "label": "Text link" }
+        {
+          "value": "button",
+          "label": "Button"
+        },
+        {
+          "value": "text",
+          "label": "Text link"
+        }
       ],
       "default": "button",
       "label": "Button style"
@@ -284,9 +314,18 @@
       "id": "button_tone",
       "label": "Button color",
       "options": [
-        { "value": "light", "label": "Light" },
-        { "value": "dark", "label": "Dark" },
-        { "value": "accent", "label": "Accent" }
+        {
+          "value": "light",
+          "label": "Light"
+        },
+        {
+          "value": "dark",
+          "label": "Dark"
+        },
+        {
+          "value": "accent",
+          "label": "Accent"
+        }
       ],
       "default": "light",
       "visible_if": "{{ section.settings.button_label != blank and section.settings.button_style == 'button' }}"
