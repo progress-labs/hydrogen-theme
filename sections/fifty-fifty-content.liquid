@@ -19,57 +19,25 @@
   <div class="aspect-[4/5] overflow-hidden lg:aspect-auto {% if section.settings.image_position == 'right' %}lg:order-2{% endif %}">
     {%- if section.settings.video != blank -%}
       {%- if section.settings.video_controls -%}
-        <video-player client:visible class="group relative block h-full" data-state="playing" data-muted="true">
-          <video
-            class="block h-full w-full object-cover"
-            autoplay
-            muted
-            loop
-            playsinline
-            {% if section.settings.image != blank %}
-              poster="{{ section.settings.image | image_url: width: 1500 }}"
-            {% endif %}
-          >
-            {%- for source in section.settings.video.sources -%}
-              <source src="{{ source.url }}" type="{{ source.mime_type }}">
-            {%- endfor -%}
-          </video>
-          <div class="absolute inset-x-0 bottom-0 flex items-center justify-between bg-black/40 px-4 py-3 backdrop-blur-sm">
-            <button
-              type="button"
-              data-play
-              class="cursor-pointer text-white opacity-85 transition-opacity hover:opacity-100"
-              aria-label="Play / Pause"
-            >
-              <span class="block group-data-[state=playing]:hidden">{%- render 'icon-play' -%}</span>
-              <span class="hidden group-data-[state=playing]:block">{%- render 'icon-pause' -%}</span>
-            </button>
-            <button
-              type="button"
-              data-mute
-              class="cursor-pointer text-white opacity-85 transition-opacity hover:opacity-100"
-              aria-label="Mute / Unmute"
-            >
-              <span class="block group-data-[muted=true]:hidden">{%- render 'icon-volume' -%}</span>
-              <span class="hidden group-data-[muted=true]:block">{%- render 'icon-volume-mute' -%}</span>
-            </button>
-          </div>
-        </video-player>
+        {%- render 'video-player',
+          video: section.settings.video,
+          poster: section.settings.image,
+          class: 'relative block h-full',
+          video_class: 'block h-full w-full object-cover',
+          aspect_ratio: false,
+          controls_class: 'absolute inset-x-0 bottom-0 flex items-center justify-between bg-black/40 px-4 py-3 backdrop-blur-sm'
+        -%}
       {%- else -%}
-        <video
-          class="block h-full w-full object-cover"
-          autoplay
-          muted
-          loop
-          playsinline
-          {% if section.settings.image != blank %}
-            poster="{{ section.settings.image | image_url: width: 1500 }}"
-          {% endif %}
-        >
-          {%- for source in section.settings.video.sources -%}
-            <source src="{{ source.url }}" type="{{ source.mime_type }}">
-          {%- endfor -%}
-        </video>
+        {%- # A pause button always shows (WCAG 2.2.2); this setting adds mute and the control bar. -%}
+        {%- render 'video-player',
+          video: section.settings.video,
+          poster: section.settings.image,
+          class: 'relative block h-full',
+          video_class: 'block h-full w-full object-cover',
+          aspect_ratio: false,
+          controls_class: 'absolute right-3 bottom-3 flex rounded-full bg-black/40 p-2 backdrop-blur-sm',
+          mute: false
+        -%}
       {%- endif -%}
     {%- else -%}
       {%- render 'responsive-image',
@@ -106,13 +74,14 @@
       "type": "video",
       "id": "video",
       "label": "Video",
-      "info": "When set, the video replaces the image. Autoplays muted and loops."
+      "info": "When set, the video replaces the image. Plays muted on a loop, with a pause button. It stays paused for visitors who turn on reduced motion."
     },
     {
       "type": "checkbox",
       "id": "video_controls",
       "default": false,
-      "label": "Show video controls"
+      "label": "Show full video controls",
+      "info": "A pause button always shows, so visitors can stop the motion. This adds the mute button and a control bar."
     },
     {
       "type": "select",
