@@ -5,6 +5,8 @@
 <div class="grid w-full gap-4 border-none px-6 md:gap-8 md:px-8 lg:px-12">
   {%- content_for 'block', type: 'image', id: 'image', sizes: '100vw', lazy_load: false, fetchpriority: 'high' -%}
   {%- content_for 'block', type: 'article-content', id: 'article-content' -%}
+  {% # App blocks: comments, related posts, share buttons %}
+  {%- content_for 'blocks' -%}
 </div>
 
 <script type="application/ld+json">
@@ -49,6 +51,7 @@
 {% schema %}
 {
   "name": "Article",
+  "blocks": [{ "type": "@app" }],
   "enabled_on": {
     "templates": ["article"]
   }

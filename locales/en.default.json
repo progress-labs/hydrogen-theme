@@ -39,6 +39,7 @@
   "newsletter": {
     "label": "Email",
     "success": "Thanks for subscribing",
+    "error": "Something went wrong. Please try again.",
     "button_label": "Subscribe"
   },
   "accessibility": {

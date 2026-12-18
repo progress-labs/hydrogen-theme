@@ -86,6 +86,7 @@ Render images with `snippets/responsive-image.liquid` and pass `index: section.i
 - For a block fixed in place that merchants can edit but not move, use `{% content_for 'block', type: 'heading', id: 'heading' %}` (see `sections/featured-collection.liquid`).
 - Use section-specific block types only for content no other section will use. A section uses either `@theme` blocks or its own types, not both.
 - Put `{{ block.shopify_attributes }}` on every block's outermost element.
+- Leave room for apps where merchants expect them: any section with `{% content_for 'blocks' %}` should list `{ "type": "@app" }`. See [Apps](#apps).
 
 ### Liquid style
 
@@ -214,7 +215,20 @@ Speed is part of every section, not a later pass.
 
 **Layout stability.** Every image and video reserves its space: `responsive-image` always outputs `width` and `height`; for anything else, set an aspect ratio. Don't insert content above existing content after load without reserving its space. A section looks complete before its island hydrates; islands enhance, they don't render the first view.
 
-**JavaScript.** Default to `client:visible`. Don't add a runtime dependency to an island without agreeing it first, and check the island's built size in `assets/` after `npm run build`. Listen passively to scroll and touch events, batch DOM reads before writes, and prefer `IntersectionObserver` and `ResizeObserver` to scroll and resize handlers. An island that is interactive above the fold on a key template can be preloaded from `layout/theme.liquid` with `{% render 'island-preload', island: '<name>' %}`.
+**JavaScript.** Default to `client:visible`. Don't add a runtime dependency to an island without agreeing it first. Listen passively to scroll and touch events, batch DOM reads before writes, and prefer `IntersectionObserver` and `ResizeObserver` to scroll and resize handlers. An island that is interactive above the fold on a key template can be preloaded from `layout/theme.liquid` with `{% render 'island-preload', island: '<name>' %}`.
+
+**Size budget.** CI fails when a built file grows past its gzipped limit in `bundle-budget.json`: 16 KB for `theme.css`, 5 KB for `theme.js`, and 2 KB for each island and shared chunk. Run `node scripts/check-bundle-size.mjs` after `npm run build` to see every file's size. If an island needs more, split it or load the heavy part on interaction; raise a limit only with the reason in the PR.
+
+**Fonts.** `layout/theme.liquid` preloads the body font and, only when it differs, the heading font. Don't add more font preloads: each one competes with the LCP image.
+
+## Apps
+
+Third-party apps are where real stores get slow, so the theme accepts apps in one way only: **app blocks and app embeds, never script injection.**
+
+- Install apps that ship [theme app extensions](https://shopify.dev/docs/apps/build/online-store/theme-app-extensions). Merchants place their blocks in the editor and remove them cleanly on uninstall.
+- Never paste an app's `<script>` tag or snippet into `layout/theme.liquid`, a section or a snippet, and never `{% render %}` a snippet that an app wrote into the theme. If an app can only be added that way, raise it before installing it.
+- App blocks can go in `sections/section.liquid` (the generic "Section"), `main-page`, `main-product` (beside the buy button in the Details block, or full width below the product), `main-cart`, `main-article`, `footer`, `email-signup-banner`, `collection-list` and `featured-collection`. Add `@app` to a new section when apps could reasonably live there.
+- Before you add an app to a client store, compare a Lighthouse run of the product page with the app's embed on and off, and record the difference in the store's notes.
 
 ## Before you open a PR
 
@@ -222,7 +236,7 @@ Say in the PR what you ran and what you saw, and say so if you couldn't run a st
 
 1. `npm run lint`, `npm run typecheck`, and `npm run format-check`.
 2. `shopify theme check --fail-level error`, which CI also runs. Explain any warning you leave.
-3. `npm run build`, and commit the rebuilt `assets/` and generated snippets with the source change. CI fails on stale assets.
+3. `npm run build`, and commit the rebuilt `assets/` and generated snippets with the source change. CI fails on stale assets, and on any file over its size budget (`node scripts/check-bundle-size.mjs`).
 4. `npm run dev`, add the section to a template, and look at it at 375px and 1440px wide.
 5. In the theme editor: add the section from "Add section", change every setting, add, remove and reorder blocks, and clear every optional setting.
 6. For islands: check it hydrates when its directive fires with no console errors, works with the keyboard alone, and still works after the editor re-renders the section.

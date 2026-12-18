@@ -12,12 +12,12 @@
     &copy; {{ 'now' | date: '%Y' }}, {{ shop.name | link_to: routes.root_url }}
     {{ powered_by_link }}
   </div>
-  {%- if settings.klaviyo_list_id != blank -%}
-    <newsletter-form client:visible list-id="{{ settings.klaviyo_list_id }}">
+  {%- if settings.klaviyo_list_id != blank and settings.klaviyo_public_key != blank -%}
+    <newsletter-form client:visible>
       <form action="/" method="post">
         <input class="text-black placeholder:text-black" type="email" name="email" placeholder="Email">
         <button type="submit">Subscribe</button>
-        <span data-message></span>
+        <span data-message role="status" hidden></span>
       </form>
     </newsletter-form>
   {%- endif -%}
@@ -26,7 +26,7 @@
 {% schema %}
 {
   "name": "Footer",
-  "blocks": [{ "type": "_footer-menu" }],
+  "blocks": [{ "type": "_footer-menu" }, { "type": "@app" }],
   "default": {
     "blocks": [
       {

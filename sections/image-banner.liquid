@@ -28,6 +28,11 @@
   | button_text_color   | color        | No       |
   | overlay_enable      | checkbox     | No       |
   | overlay_opacity     | range        | No       |
+  | content_style       | select       | No       |
+  | heading_tag         | select       | No       |
+
+  The "Hero banner" preset uses the frosted-glass card content style and an
+  H1 (it replaced the old hero-banner section).
 {%- endcomment -%}
 
 {%- liquid
@@ -57,6 +62,13 @@
       assign text_align = 'text-right'
       assign controls_position = 'left-4 md:left-16'
   endcase
+
+  assign content_class = ''
+  if section.settings.content_style == 'card'
+    assign content_class = 'rounded-2xl bg-white/10 p-8 ring-1 ring-white/20 backdrop-blur-xl sm:p-10'
+  endif
+
+  assign heading_tag = section.settings.heading_tag | default: 'h2'
 -%}
 
 <style>
@@ -141,7 +153,7 @@
   {%- endif -%}
 
   {% # Content %}
-  <div class="z-10 max-w-xl {{ text_align }}">
+  <div class="z-10 max-w-xl {{ text_align }} {{ content_class }}">
     {%- if section.settings.eyebrow != blank -%}
       <p class="mb-4 text-sm font-semibold tracking-widest uppercase md:mb-10 md:text-base">
         {{- section.settings.eyebrow | escape -}}
@@ -149,9 +161,9 @@
     {%- endif -%}
 
     {%- if section.settings.heading != blank -%}
-      <h2 class="mb-2 font-heading text-5xl leading-none md:mb-2 md:text-7xl">
+      <{{ heading_tag }} class="mb-2 font-heading text-5xl leading-none md:mb-2 md:text-7xl">
         {{- section.settings.heading | escape -}}
-      </h2>
+      </{{ heading_tag }}>
     {%- endif -%}
 
     {%- if section.settings.description != blank -%}
@@ -314,6 +326,32 @@
       "default": 20,
       "unit": "%",
       "info": "Only applies when overlay is enabled."
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "content_style",
+      "label": "Content style",
+      "options": [
+        { "value": "plain", "label": "Plain" },
+        { "value": "card", "label": "Frosted card" }
+      ],
+      "default": "plain",
+      "info": "A frosted card keeps text readable over busy images."
+    },
+    {
+      "type": "select",
+      "id": "heading_tag",
+      "label": "Heading level",
+      "options": [
+        { "value": "h1", "label": "H1" },
+        { "value": "h2", "label": "H2" }
+      ],
+      "default": "h2",
+      "info": "Use H1 only when this banner holds the page's main title, usually the first section on the home page."
     }
   ],
   "presets": [
@@ -324,6 +362,21 @@
         "heading": "We turn everyday meals into moments of connection and joy.",
         "description": "Our flavors transform everyday cooking into a shared, meaningful experience, delivering quality and innovation in everything we do.",
         "button_label": "Learn More"
+      }
+    },
+    {
+      "name": "Hero banner",
+      "category": "Banners",
+      "settings": {
+        "heading": "Your headline here",
+        "button_label": "Shop now",
+        "vertical_position": "bottom",
+        "horizontal_position": "left",
+        "content_style": "card",
+        "heading_tag": "h1",
+        "text_color": "#ffffff",
+        "button_color": "#ffffff",
+        "button_text_color": "#171717"
       }
     }
   ]

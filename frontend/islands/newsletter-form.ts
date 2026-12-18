@@ -2,29 +2,31 @@
  * @file `<newsletter-form>` — Klaviyo newsletter signup form.
  *
  * Expected DOM:
- *   <newsletter-form list-id="KLAVIYO_LIST_ID" client:visible>
+ *   <newsletter-form client:visible>
  *     <form>
  *       <input type="email" name="email" required>
  *       <button type="submit">Subscribe</button>
- *       <span data-message hidden></span>
+ *       <span data-message role="status" hidden></span>
  *     </form>
  *   </newsletter-form>
  *
- * Attributes:
- *   - list-id {string} - Klaviyo list ID (required)
+ * The Klaviyo public key and list ID come from theme settings
+ * (`window.__theme.klaviyo`); a `list-id` attribute overrides the list.
  *
  * States reflected via attributes on the element:
  *   - [loading] - Present while submission is in progress
  *   - [success] - Present after successful subscription
  */
-import { subscribe } from 'klaviyo-subscribe'
 import { must } from '@/lib/dom'
+import { subscribeToList, type KlaviyoConfig } from '@/lib/klaviyo'
 
 class NewsletterForm extends window.HTMLElement {
   form!: HTMLFormElement
   emailInput!: HTMLInputElement
   messageEl: HTMLElement | null
-  listId: string | null
+  config: KlaviyoConfig | null = null
+  controller: AbortController | null = null
+  _onSubmit = (e: SubmitEvent) => this.onSubmit(e)
 
   constructor() {
     super()
@@ -32,48 +34,44 @@ class NewsletterForm extends window.HTMLElement {
     this.form = must<HTMLFormElement>(this, 'form')
     this.emailInput = must<HTMLInputElement>(this, 'input[name="email"]')
     this.messageEl = this.querySelector('[data-message]')
-    this.listId = this.getAttribute('list-id') || window.__theme.klaviyo.listId
 
-    if (!this.listId) {
-      console.error('newsletter-form: missing required list-id attribute')
+    const { publicKey, listId } = window.__theme.klaviyo
+    const list = this.getAttribute('list-id') || listId
+    if (!publicKey || !list) {
+      console.error(
+        'newsletter-form: set the Klaviyo public API key and list ID in theme settings'
+      )
       return
     }
+    this.config = { publicKey, listId: list }
 
-    this.form.addEventListener('submit', (e) => this.onSubmit(e))
+    this.form.addEventListener('submit', this._onSubmit)
+  }
+
+  disconnectedCallback() {
+    this.form.removeEventListener('submit', this._onSubmit)
+    this.controller?.abort()
   }
 
   onSubmit(e: SubmitEvent) {
     e.preventDefault()
+    if (!this.config || this.hasAttribute('loading')) return
 
-    const email = this.emailInput.value
+    const { messages } = window.__theme.klaviyo
+    this.controller = new AbortController()
     this.setAttribute('loading', '')
 
-    const messages = {
-      success: 'Success!',
-      error: 'Error!'
-    }
-
-    subscribe(this.listId as string, email)
-      .then((resp) => {
-        this.emailInput.value = 'Submitting...'
-
-        if (resp.success) {
-          this.setAttribute('success', '')
-          setTimeout(() => {
-            this.form.reset()
-            this.showMessage(messages.success)
-          }, 600)
-        } else {
-          this.showMessage(messages.error)
-          this.emailInput.value = ''
-        }
-
-        this.removeAttribute('loading')
+    subscribeToList(this.config, this.emailInput.value, this.controller.signal)
+      .then(() => {
+        this.setAttribute('success', '')
+        this.form.reset()
+        this.showMessage(messages.success)
       })
-      .catch(() => {
+      .catch((error: unknown) => {
+        if (error instanceof DOMException && error.name === 'AbortError') return
         this.showMessage(messages.error)
-        this.removeAttribute('loading')
       })
+      .finally(() => this.removeAttribute('loading'))
   }
 
   showMessage(text: string) {

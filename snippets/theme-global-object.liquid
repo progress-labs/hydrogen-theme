@@ -39,7 +39,12 @@
 
   window.__theme = {
     klaviyo: {
-      listId: {{ settings.klaviyo_list_id | json }}
+      publicKey: {{ settings.klaviyo_public_key | json }},
+      listId: {{ settings.klaviyo_list_id | json }},
+      messages: {
+        success: `{{ 'newsletter.success' | t }}`,
+        error: `{{ 'newsletter.error' | t }}`
+      }
     },
     dialkit: {
       enabled: {{ dialkit_enabled | json }},

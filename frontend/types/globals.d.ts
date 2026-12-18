@@ -17,7 +17,9 @@ declare global {
     /** Rendered by snippets/theme-global-object.liquid */
     __theme: {
       klaviyo: {
+        publicKey: string | null
         listId: string | null
+        messages: { success: string; error: string }
       }
       /** Theme settings → Developer tools → DialKit */
       dialkit: {

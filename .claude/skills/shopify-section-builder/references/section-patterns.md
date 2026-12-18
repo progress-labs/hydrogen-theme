@@ -163,7 +163,7 @@ Look in `sections/` before building one of these: several already exist.
 
 | Pattern                | Existing section                        | Notes                                                                                        |
 | ---------------------- | --------------------------------------- | -------------------------------------------------------------------------------------------- |
-| Hero / banner          | `hero-banner`, `image-banner`           | Eager image, `min-h-svh` or aspect ratio, optional video                                     |
+| Hero / banner          | `image-banner`                          | Eager image, `min-h-svh` or aspect ratio, optional video                                     |
 | Image with text        | `fifty-fifty-content`                   | Theme blocks for the text side; swap order with a `select`                                   |
 | Product grid           | `featured-collection`                   | `grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4`; heading and product cards as static blocks |
 | Collection list        | `collection-list`                       |                                                                                              |
@@ -178,7 +178,7 @@ Look in `sections/` before building one of these: several already exist.
 ## Accessibility
 
 - Semantic HTML: `<section>`, `<article>`, `<nav>`, `<figure>`, `<figcaption>`.
-- Headings follow the page: sections start at `<h2>`, except a hero that is the page's main heading (`hero-banner` uses `<h1>`). Make the level a setting if it varies.
+- Headings follow the page: sections start at `<h2>`, except a hero that is the page's main heading (`image-banner` has a `heading_tag` setting). Make the level a setting if it varies.
 - Images get alt text from `image.alt`.
 - Visible focus styles (`focus-visible:`) on everything interactive.
 - Text contrast meets WCAG AA (4.5:1 body, 3:1 large), including text over images; add an overlay setting if needed (see `image-banner`).
