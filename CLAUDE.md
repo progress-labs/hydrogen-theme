@@ -16,6 +16,7 @@ npm run typecheck                  # TypeScript check
 npm test                           # Vitest watch mode
 npm run test:coverage              # Vitest once, with coverage thresholds (what CI runs)
 npm run new:section <name> [--island] [--block]  # Scaffold a section (+ island and test, + theme block)
+npm run audit:theme -- <theme-dir>  # Inventory another theme for the theme-audit skill (writes theme-audit/, gitignored)
 npm run a11y -- --base-url http://127.0.0.1:9292  # axe-core scan of a11y.config.json pages (CI runs it on a preview theme)
 ```
 
