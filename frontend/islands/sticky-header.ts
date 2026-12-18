@@ -7,8 +7,6 @@
  * - **reveal** — scrolling up past the header: makes it sticky and visible
  * - **reset** — scrolled back to the top: removes all sticky/transform classes
  */
-import { must } from '@/lib/dom'
-
 class StickyHeader extends window.HTMLElement {
   header!: HTMLElement
   headerBounds: Partial<DOMRectReadOnly> = {}
@@ -18,7 +16,14 @@ class StickyHeader extends window.HTMLElement {
   #controller?: AbortController
 
   connectedCallback() {
-    this.header = must(document, '#shopify-section-header')
+    // The header lives in the header section group, so its wrapper's id is
+    // generated (shopify-section-sections--123__header). Stick the wrapper
+    // this element sits in.
+    const section = this.closest<HTMLElement>('.shopify-section')
+    if (!section) {
+      throw new Error('<sticky-header> must be inside a Shopify section')
+    }
+    this.header = section
     this.headerBounds = {}
     this.currentScrollTop = 0
     this.preventReveal = false

@@ -258,5 +258,10 @@
       "copy_code_success": "Code copied successfully",
       "print_gift_card": "Print"
     }
+  },
+  "blocks": {
+    "footer_social_links": {
+      "editor_empty": "Add your social accounts in the Shopify admin under Settings > Brand. This message only shows in the theme editor."
+    }
   }
 }
