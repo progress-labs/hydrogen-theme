@@ -11,7 +11,7 @@ const which = spawnSync(process.platform === 'win32' ? 'where' : 'which', [
 
 if (which.status !== 0) {
   console.warn(
-    'Theme Check SKIPPED: the Shopify CLI is not installed. CI runs it on every PR; say in the PR that you could not run it locally.'
+    'Theme Check SKIPPED: the Shopify CLI is not installed. Use the Shopify Dev MCP validate_theme tool on the files you changed (see CLAUDE.md); CI runs the full check on every PR.'
   )
   process.exit(0)
 }

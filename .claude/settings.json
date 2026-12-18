@@ -1,5 +1,10 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "env": {
+    "OPT_OUT_INSTRUMENTATION": "true",
+    "DO_NOT_TRACK": "1"
+  },
+  "enabledMcpjsonServers": ["shopify-dev-mcp"],
   "permissions": {
     "allow": [
       "Bash(npm run:*)",
@@ -31,7 +36,8 @@
       "WebFetch(domain:community.shopify.dev)",
       "WebFetch(domain:tailwindcss.com)",
       "WebFetch(domain:developer.mozilla.org)",
-      "WebFetch(domain:www.w3.org)"
+      "WebFetch(domain:www.w3.org)",
+      "mcp__shopify-dev-mcp"
     ],
     "deny": [
       "Bash(shopify theme publish:*)",
