@@ -36,6 +36,8 @@ The store is configured in `shopify.theme.toml` under `[environments.development
 - **check-on-stop** runs `typecheck` and `lint` before Claude finishes a turn that changed `frontend/**/*.ts`, and hands it the errors once.
 - **session-start** runs `npm ci` in a fresh cloud session.
 
+These guard against mistakes, not against a determined or prompt-injected agent: any code an agent can run (a test, a script, a build plugin) could still call the Shopify CLI itself. The real protection is credentials: keep only development or staging store access on machines and in sessions where agents run, and keep live-store access with people.
+
 **Shopify Dev MCP** (`.mcp.json`, enabled for everyone by `enabledMcpjsonServers`) is Shopify's AI Toolkit server: `search_docs_chunks` for current Shopify docs, `validate_theme` to run Theme Check on files you changed (works without the Shopify CLI), and `validate` for GraphQL. Call `learn_shopify_api` with `api: "liquid"` first; it returns the `conversationId` the other tools need. Check Liquid filters, tags, objects and schema settings against it instead of from memory, and run `validate_theme` on every Liquid or theme JSON file you change.
 
 Its telemetry is off: by default Shopify's toolkit sends prompts, tool inputs and validated code to Shopify, which we don't want for client work. `.mcp.json` and the `env` block of `.claude/settings.json` set `OPT_OUT_INSTRUMENTATION` and `DO_NOT_TRACK`. If you install the AI Toolkit plugin yourself (`claude plugin install shopify-ai-toolkit@claude-plugins-official`), also run `mkdir -p ~/.config/shopify-ai-toolkit && touch ~/.config/shopify-ai-toolkit/opt-out`, since the plugin's hooks capture prompts and only the file reliably reaches every process.
