@@ -64,7 +64,7 @@ Common conversions:
 ## Step 4: Rebuild the Section
 
 1. **Schema first.** Settings grouped under `header` settings, blocks, a preset with good defaults.
-2. **Markup.** Start from the section anatomy in `docs/conventions.md#sections`, including the header comment table and `section.index0` loading logic. New sections use translation strings (`docs/conventions.md#translations`), even when the source was English-only.
+2. **Markup.** Start from the section anatomy in `docs/conventions.md#sections`, including the header comment table, and render images with `responsive-image` (`index: section.index0`). New sections use translation strings (`docs/conventions.md#translations`), even when the source was English-only.
 3. **Style with Tailwind** and the theme's tokens. Don't reference the source CSS.
 4. **Islands only for real state.** Reuse existing islands first; otherwise write a new TypeScript island to `docs/conventions.md#islands`, with typed events (`#events`) for anything other islands need to hear.
 

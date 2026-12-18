@@ -1,0 +1,53 @@
+{%- doc -%}
+  Renders a responsive <img> with srcset, intrinsic width and height, and
+  loading hints. Renders a placeholder SVG when no image is set.
+
+  The first section on the page (index 0) loads eagerly, is preloaded, and
+  gets fetchpriority="high". Every other index, or no index, lazy loads.
+
+  @param {image} image - The image to render. A placeholder is shown when blank.
+  @param {string} sizes - The `sizes` attribute, e.g. '(min-width: 768px) 50vw, 100vw'.
+  @param {number} [index] - Position of the image on the page, usually section.index0. 0 is treated as above the fold. Omit to always lazy load.
+  @param {string} [class] - Classes for the <img> (and the placeholder).
+  @param {string} [widths] - Comma-separated srcset widths. The largest is also used for `src`. Defaults to '375, 550, 750, 1100, 1500, 1780, 2000, 3000, 3840'.
+  @param {string} [placeholder] - placeholder_svg_tag name used when image is blank. Defaults to 'image'.
+
+  @example
+  {% render 'responsive-image', image: section.settings.image, sizes: '100vw', index: section.index0, class: 'size-full object-cover' %}
+{%- enddoc -%}
+
+{%- liquid
+  assign image_widths = widths | default: '375, 550, 750, 1100, 1500, 1780, 2000, 3000, 3840'
+  assign max_width = image_widths | split: ',' | last | strip | plus: 0
+
+  assign image_loading = 'lazy'
+  assign image_preload = false
+  assign image_fetchpriority = 'auto'
+  if index == 0
+    assign image_loading = 'eager'
+    assign image_preload = true
+    assign image_fetchpriority = 'high'
+  endif
+-%}
+
+{%- if image != blank -%}
+  {%- assign image_height = image.width | divided_by: image.aspect_ratio | round -%}
+  {{
+    image
+    | image_url: width: max_width
+    | image_tag:
+      loading: image_loading,
+      preload: image_preload,
+      fetchpriority: image_fetchpriority,
+      width: image.width,
+      height: image_height,
+      class: class,
+      sizes: sizes,
+      widths: image_widths,
+      alt: image.alt
+  }}
+{%- else -%}
+  {%- assign placeholder_name = placeholder | default: 'image' -%}
+  {%- assign placeholder_class = class | append: ' fill-primary/20' | strip -%}
+  {{ placeholder_name | placeholder_svg_tag: placeholder_class }}
+{%- endif -%}

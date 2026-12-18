@@ -1,37 +1,12 @@
-{%- liquid
-  assign preload = true
-  assign loading = 'eager'
-  assign fetchpriority = 'high'
-  if section.index0 > 0
-    assign loading = 'lazy'
-    assign preload = false
-    assign fetchpriority = 'auto'
-  endif
--%}
-
 <div id="Hero-{{ section.id }}" class="relative flex min-h-svh w-full flex-col justify-end">
   <div class="pointer-events-none absolute inset-0 -z-10 overflow-clip">
-    {%- if section.settings.image != blank -%}
-      {%- liquid
-        assign image_height = section.settings.image.width | divided_by: section.settings.image.aspect_ratio
-      -%}
-      {{
-        section.settings.image
-        | image_url: width: 3840
-        | image_tag:
-          loading: loading,
-          preload: preload,
-          fetchpriority: fetchpriority,
-          width: section.settings.image.width,
-          height: image_height,
-          class: 'size-full object-cover',
-          sizes: '100vw',
-          widths: '375, 550, 750, 1100, 1500, 1780, 2000, 3000, 3840',
-          alt: section.settings.image.alt
-      }}
-    {%- else -%}
-      {{ 'lifestyle-2' | placeholder_svg_tag: 'size-full object-cover fill-primary/20' }}
-    {%- endif -%}
+    {%- render 'responsive-image',
+      image: section.settings.image,
+      sizes: '100vw',
+      index: section.index0,
+      class: 'size-full object-cover',
+      placeholder: 'lifestyle-2'
+    -%}
   </div>
 
   <div class="relative m-6 flex max-w-xl flex-col items-start gap-4 rounded-2xl bg-white/10 px-8 py-8 ring-1 ring-white/20 backdrop-blur-xl sm:m-10 sm:px-10 sm:py-10 md:m-16 lg:m-20 lg:gap-5">

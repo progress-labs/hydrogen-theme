@@ -73,38 +73,23 @@ Section-specific blocks:
 
 ### Images
 
+Always render images through `snippets/responsive-image.liquid`. Don't call `image_tag` directly.
+
 ```liquid
-{%- if section.settings.image != blank -%}
-  {%- assign image_height = section.settings.image.width
-    | divided_by: section.settings.image.aspect_ratio
-  -%}
-  {{
-    section.settings.image
-    | image_url: width: 3840
-    | image_tag:
-      loading: loading,
-      preload: preload,
-      fetchpriority: fetchpriority,
-      width: section.settings.image.width,
-      height: image_height,
-      widths: '375, 550, 750, 1100, 1500, 1780, 2000, 3000, 3840',
-      sizes: '100vw',
-      class: 'size-full object-cover',
-      alt: section.settings.image.alt
-  }}
-{%- else -%}
-  {{
-    'lifestyle-2'
-    | placeholder_svg_tag: 'size-full object-cover fill-primary/20'
-  }}
-{%- endif -%}
+{%- render 'responsive-image',
+  image: section.settings.image,
+  sizes: '100vw',
+  index: section.index0,
+  class: 'size-full object-cover',
+  placeholder: 'lifestyle-2'
+-%}
 ```
 
-- `loading`, `preload`, and `fetchpriority` come from the `section.index0` block in the section anatomy (`docs/conventions.md#sections`), so only the first section loads eagerly.
-- Pass `width` and `height` to avoid layout shift.
+- `index: section.index0` makes the first section on the page load eagerly, preload, and get `fetchpriority="high"`; every other section lazy loads. Leave `index` out for images that should always lazy load, such as repeated block images.
+- The snippet always outputs `width` and `height` (from the image's aspect ratio) to avoid layout shift, plus `alt` from `image.alt`. Never add a separate alt text setting.
 - Set `sizes` to the rendered width at each breakpoint, e.g. `'(min-width: 1024px) 50vw, 100vw'` for a half-width image.
-- Alt text comes from `image.alt`. Never add a separate alt text setting.
-- Show a `placeholder_svg_tag` when no image is set, so the section looks right in the editor.
+- `widths` is optional. The default suits full-bleed images up to 3840px; pass a shorter list for smaller images, e.g. `'375, 550, 750, 1100, 1200'`. The largest width is also the `src`.
+- When no image is set, the snippet renders `placeholder_svg_tag` (`placeholder` names which one, default `'image'`), so the section looks right in the editor.
 
 ### Video
 

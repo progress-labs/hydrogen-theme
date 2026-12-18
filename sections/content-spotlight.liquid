@@ -31,17 +31,6 @@
   | background_color  | color        | No       |
 {%- endcomment -%}
 
-{%- liquid
-  assign loading = 'lazy'
-  assign preload = false
-  assign fetchpriority = 'auto'
-  if section.index0 == 0
-    assign loading = 'eager'
-    assign preload = true
-    assign fetchpriority = 'high'
-  endif
--%}
-
 <div
   id="ContentSpotlight-{{ section.id }}"
   class="grid gap-12 py-20 md:gap-16 md:py-[100px] {% unless section.settings.full_bleed_image %}px-4 md:px-16{% endunless %}"
@@ -89,24 +78,15 @@
             </button>
           </div>
         </video-player>
-      {%- elsif section.settings.image != blank -%}
-        {%- assign image_height = section.settings.image.width | divided_by: section.settings.image.aspect_ratio -%}
-        {{
-          section.settings.image
-          | image_url: width: 2400
-          | image_tag:
-            loading: loading,
-            preload: preload,
-            fetchpriority: fetchpriority,
-            width: section.settings.image.width,
-            height: image_height,
-            class: 'block w-full object-cover',
-            sizes: '100vw',
-            widths: '375, 550, 750, 1100, 1500, 1780, 2000, 2400',
-            alt: section.settings.image.alt
-        }}
       {%- else -%}
-        {{ 'lifestyle-1' | placeholder_svg_tag: 'w-full object-cover fill-primary/20' }}
+        {%- render 'responsive-image',
+          image: section.settings.image,
+          sizes: '100vw',
+          index: section.index0,
+          class: 'block w-full object-cover',
+          widths: '375, 550, 750, 1100, 1500, 1780, 2000, 2400',
+          placeholder: 'lifestyle-1'
+        -%}
       {%- endif -%}
     </div>
   {%- endcapture -%}
