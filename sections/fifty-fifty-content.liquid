@@ -1,13 +1,4 @@
 {%- liquid
-  assign loading = 'lazy'
-  assign preload = false
-  assign fetchpriority = 'auto'
-  if section.index0 == 0
-    assign loading = 'eager'
-    assign preload = true
-    assign fetchpriority = 'high'
-  endif
-
   assign height_class = ''
   case section.settings.section_height
     when 'md'
@@ -80,24 +71,15 @@
           {%- endfor -%}
         </video>
       {%- endif -%}
-    {%- elsif section.settings.image != blank -%}
-      {%- assign image_height = section.settings.image.width | divided_by: section.settings.image.aspect_ratio -%}
-      {{
-        section.settings.image
-        | image_url: width: 1500
-        | image_tag:
-          loading: loading,
-          preload: preload,
-          fetchpriority: fetchpriority,
-          width: section.settings.image.width,
-          height: image_height,
-          class: 'block object-cover w-full h-full',
-          sizes: '(min-width: 1024px) 50vw, 100vw',
-          widths: '375, 550, 750, 1100, 1500, 1780, 2000',
-          alt: section.settings.image.alt
-      }}
     {%- else -%}
-      {{ 'lifestyle-2' | placeholder_svg_tag: 'w-full h-full object-cover fill-primary/20' }}
+      {%- render 'responsive-image',
+        image: section.settings.image,
+        sizes: '(min-width: 1024px) 50vw, 100vw',
+        index: section.index0,
+        class: 'block object-cover w-full h-full',
+        widths: '375, 550, 750, 1100, 1500, 1780, 2000',
+        placeholder: 'lifestyle-2'
+      -%}
     {%- endif -%}
   </div>
 

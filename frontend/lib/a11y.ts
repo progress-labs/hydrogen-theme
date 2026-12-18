@@ -54,7 +54,7 @@ export function initDisclosureWidgets(summaries: NodeListOf<HTMLElement>) {
     })
 
     summary.parentElement?.addEventListener('keyup', (event) =>
-      onKeyUpEscape(event as KeyboardEvent)
+      onKeyUpEscape(event)
     )
   })
 }

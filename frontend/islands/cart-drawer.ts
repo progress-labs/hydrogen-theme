@@ -105,7 +105,7 @@ export class CartDrawer extends window.HTMLElement {
           section.selector ?? `#${section.id}`
         )
         sectionElement.innerHTML = this.getSectionInnerHTML(
-          sections![section.id] as string,
+          sections[section.id] ?? '',
           section.selector
         )
       })

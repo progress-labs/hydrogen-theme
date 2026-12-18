@@ -33,6 +33,10 @@ This theme leverages the [default Shopify theme folder structure](https://shopif
 | `lib`         | Theme specific libraries              |
 | `styles`      | The styles of your theme              |
 
+## 📐 Conventions
+
+How we build sections, blocks, islands and styles (schema, translations, typed events, Tailwind tokens, performance rules, and what to check before a PR) is written up once in [docs/conventions.md](docs/conventions.md). Read it before adding to the theme.
+
 ## 🧞 Commands
 
 | Command          | Action                                                                            |
@@ -41,6 +45,19 @@ This theme leverages the [default Shopify theme folder structure](https://shopif
 | `npm run dev`    | Launch the Shopify and Vite servers in parallel (store from `shopify.theme.toml`) |
 | `npm run build`  | Typecheck, test, and bundle assets                                                |
 | `npm run deploy` | Lint, build, and push to Shopify (`development` environment, `--nodelete`)        |
+
+### New sections
+
+```sh
+npm run new:section <name> [--island] [--block]
+```
+
+Scaffolds `sections/<name>.liquid` following [docs/conventions.md](docs/conventions.md): header comment, media through the `responsive-image` snippet (eager only for the first section on the page), grouped schema with a preset, and editor labels as translation keys in `locales/en.default.schema.json`.
+
+- `--island` also writes `frontend/islands/<name>.ts` (a TypeScript island stub using `must()` with listener cleanup) and its Vitest test, `<name>.test.ts`. New islands ship with a test. The name needs a hyphen, since it is the custom element tag.
+- `--block` also writes a theme block, `blocks/<name>-item.liquid`, which the section renders with `content_for 'blocks'`.
+
+It never overwrites existing files. Add the section to a template, or add it in the theme editor.
 
 ## 🏝️ Hydration Directives
 
@@ -57,6 +74,8 @@ Usage:
 ```html
 <my-component client:visible>This is an island.</my-component>
 ```
+
+See [Islands](docs/conventions.md#islands) for when to write one and how.
 
 ## 🎛️ DialKit
 

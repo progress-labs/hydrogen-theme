@@ -120,9 +120,7 @@ describe('addToCart', () => {
   })
 
   it('dispatches error when fetch throws', async () => {
-    fetchMock = vi.fn(() =>
-      Promise.reject(new Error('Network error'))
-    ) as unknown as Mock<typeof fetch>
+    fetchMock = vi.fn(() => Promise.reject(new Error('Network error')))
     globalThis.fetch = fetchMock
 
     await addToCart({ variantId: '123' })
@@ -282,9 +280,7 @@ describe('updateCartItem', () => {
   })
 
   it('dispatches error with remove action when quantity 0 fails', async () => {
-    fetchMock = vi.fn(() =>
-      Promise.reject(new Error('Network error'))
-    ) as unknown as Mock<typeof fetch>
+    fetchMock = vi.fn(() => Promise.reject(new Error('Network error')))
     globalThis.fetch = fetchMock
 
     await updateCartItem({ line: '1', quantity: 0, sections: [] })
@@ -316,9 +312,7 @@ describe('updateCartItem', () => {
   })
 
   it('returns undefined on error', async () => {
-    fetchMock = vi.fn(() =>
-      Promise.reject(new Error('Network error'))
-    ) as unknown as Mock<typeof fetch>
+    fetchMock = vi.fn(() => Promise.reject(new Error('Network error')))
     globalThis.fetch = fetchMock
 
     const result = await updateCartItem({
@@ -401,9 +395,7 @@ describe('updateCartNote', () => {
   })
 
   it('dispatches error when fetch throws', async () => {
-    fetchMock = vi.fn(() =>
-      Promise.reject(new Error('Network error'))
-    ) as unknown as Mock<typeof fetch>
+    fetchMock = vi.fn(() => Promise.reject(new Error('Network error')))
     globalThis.fetch = fetchMock
 
     await updateCartNote({ note: 'Test' })
@@ -431,9 +423,7 @@ describe('updateCartNote', () => {
   })
 
   it('returns undefined on error', async () => {
-    fetchMock = vi.fn(() =>
-      Promise.reject(new Error('Network error'))
-    ) as unknown as Mock<typeof fetch>
+    fetchMock = vi.fn(() => Promise.reject(new Error('Network error')))
     globalThis.fetch = fetchMock
 
     const result = await updateCartNote({ note: 'Test' })
