@@ -13,6 +13,7 @@ npm run lint                       # ESLint check
 npm run format                     # Prettier auto-format
 npm run typecheck                  # TypeScript check
 npm test                           # Vitest watch mode
+npm run test:coverage              # Vitest once, with coverage thresholds (what CI runs)
 ```
 
 The store is configured in `shopify.theme.toml` under `[environments.development]` (see `example.shopify.theme.toml` when setting up a new store). Both `dev` and `deploy` use the `development` environment.
