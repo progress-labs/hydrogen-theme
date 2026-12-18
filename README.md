@@ -42,6 +42,19 @@ This theme leverages the [default Shopify theme folder structure](https://shopif
 | `npm run build`  | Typecheck, test, and bundle assets                                                |
 | `npm run deploy` | Lint, build, and push to Shopify (`development` environment, `--nodelete`)        |
 
+### New sections
+
+```sh
+npm run new:section <name> [--island] [--block]
+```
+
+Scaffolds `sections/<name>.liquid` in the house style: README header comment, eager loading for the first section on the page (`section.index0`), grouped schema with a preset, and editor labels as translation keys in `locales/en.default.schema.json`.
+
+- `--island` also writes `frontend/islands/<name>.ts` (a TypeScript island stub using `must()` with listener cleanup) and its Vitest test, `<name>.test.ts`. New islands ship with a test. The name needs a hyphen, since it is the custom element tag.
+- `--block` also writes a theme block, `blocks/<name>-item.liquid`, which the section renders with `content_for 'blocks'`.
+
+It never overwrites existing files. Add the section to a template, or add it in the theme editor.
+
 ## 🏝️ Hydration Directives
 
 The following hydration strategies are available (borrowed from [Astro](https://docs.astro.build/en/concepts/islands/)).
