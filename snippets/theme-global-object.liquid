@@ -24,17 +24,17 @@
   }
 
   window.cartStrings = {
-    error: `{{ 'sections.cart.cart_error' | t }}`,
-    quantityError: `{{ 'sections.cart.cart_quantity_error_html' | t: quantity: '[quantity]' }}`,
-    added: `{{ 'accessibility.cart_announcements.added' | t }}`,
-    removed: `{{ 'accessibility.cart_announcements.removed' | t }}`,
-    updated: `{{ 'accessibility.cart_announcements.updated' | t }}`
+    error: {{ 'sections.cart.cart_error' | t | json }},
+    quantityError: {{ 'sections.cart.cart_quantity_error_html' | t: quantity: '[quantity]' | json }},
+    added: {{ 'accessibility.cart_announcements.added' | t | json }},
+    removed: {{ 'accessibility.cart_announcements.removed' | t | json }},
+    updated: {{ 'accessibility.cart_announcements.updated' | t | json }}
   }
 
   window.variantStrings = {
-    addToCart: `{{ 'products.product.add_to_cart' | t }}`,
-    soldOut: `{{ 'products.product.sold_out' | t }}`,
-    unavailable: `{{ 'products.product.unavailable' | t }}`
+    addToCart: {{ 'products.product.add_to_cart' | t | json }},
+    soldOut: {{ 'products.product.sold_out' | t | json }},
+    unavailable: {{ 'products.product.unavailable' | t | json }}
   }
 
   window.__theme = {
