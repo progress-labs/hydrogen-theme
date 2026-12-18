@@ -92,7 +92,7 @@ export default defineConfig({
     emptyOutDir: false,
     // Warn if any chunk grows past 300 kB raw. Set just above the lazily
     // loaded dev-tool chunks — DialKit (~265 kB, only when enabled in theme
-    // settings) and the Sentry SDK (~220 kB) — neither on the critical path,
+    // settings) and the Sentry SDK (~234 kB) — neither on the critical path,
     // so the warning stays meaningful: every other chunk is < 15 kB.
     chunkSizeWarningLimit: 300,
     // 'hidden' emits .map files without the sourceMappingURL comment, so
