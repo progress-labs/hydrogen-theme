@@ -144,6 +144,7 @@ A full theme audit (2026-08) was implemented across PRs #17–#21. Completed wor
 - [x] `content-visibility: auto` on below-fold sections
 - [x] `prefers-reduced-motion` respected globally
 - [x] Island `modulepreload` (build-generated snippet, inert in dev) + hover/focus intent prefetch
+- [x] Built assets gitignored; CI builds `main` on merge to the `theme-build` branch Shopify tracks, and syncs theme editor edits back as a PR ([conventions](docs/conventions.md#built-assets))
 
 ### Tests for the riskiest code
 
@@ -159,7 +160,6 @@ A full theme audit (2026-08) was implemented across PRs #17–#21. Completed wor
 
 - [ ] Lighthouse CI — add `SHOP_ACCESS_TOKEN`/`SHOP_STORE`/`SHOP_PASSWORD`/`LHCI_GITHUB_APP_TOKEN` secrets, uncomment the job in `ci.yml`, add a `budget.json`
 - [ ] Sentry sourcemap upload — wire `@sentry/vite-plugin` with org/project/auth token
-- [ ] Decide: gitignore built assets (CI stale-asset guard covers the failure mode meanwhile)
 - [ ] Preview & decide: cross-document View Transitions (`@view-transition { navigation: auto }`)
 
 **Own project**

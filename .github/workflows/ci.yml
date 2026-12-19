@@ -40,7 +40,9 @@ jobs:
       - name: Build
         run: npx vite build
 
-      - name: Built assets match manifest
+      # Build output is gitignored: fails if any is committed, or if the
+      # build left a file the manifest doesn't name.
+      - name: Check build output
         run: node scripts/check-assets-manifest.mjs
 
       - name: Bundle size budget (gzipped)
@@ -51,6 +53,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      # Layouts render the generated vite-tag and island-preload snippets,
+      # which aren't committed: build them so Theme Check can resolve them.
+      - name: Set node
+        uses: actions/setup-node@v5
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - name: Build
+        run: |
+          npm ci
+          npx vite build
 
       - name: Theme Check
         uses: shopify/theme-check-action@v2
@@ -115,6 +130,10 @@ jobs:
           npm install --global @shopify/cli@5
           npx playwright install --with-deps chromium
 
+      - name: Build
+        if: steps.secrets.outputs.enabled == 'true'
+        run: npx vite build
+
       - name: Push preview theme
         id: push
         if: steps.secrets.outputs.enabled == 'true'
@@ -142,6 +161,40 @@ jobs:
         run: |
           shopify theme delete --theme "$THEME_NAME" --force \
             || echo "::warning title=Preview theme not deleted::Delete $THEME_NAME from the store's themes page."
+
+  # Theme build branch: on every push to main, once the checks pass, build
+  # the theme and commit it to the theme-build branch, which Shopify's GitHub
+  # integration tracks. Feature branches never commit build output, so it
+  # can't conflict between PRs. Shopify's own commits to theme-build are
+  # merged with, never overwritten, and brought back to main by
+  # theme-editor-sync.yml. See docs/conventions.md#built-assets.
+  theme-build:
+    name: Theme build branch
+    needs: [verify, theme-check]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    # One build at a time, in order: a later merge waits for the earlier one.
+    concurrency:
+      group: theme-build
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set node
+        uses: actions/setup-node@v5
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Build and push theme-build
+        run: scripts/build-theme-branch.sh "$GITHUB_SHA"
 
   # Lighthouse CI — enable once the four secrets below exist in the repo
   # (Settings > Secrets and variables > Actions). Enforces performance
