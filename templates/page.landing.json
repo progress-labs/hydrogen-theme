@@ -1,0 +1,156 @@
+{
+  "sections": {
+    "hero": {
+      "type": "image-banner",
+      "settings": {
+        "heading": "Launch something new",
+        "description": "Use this page for a campaign, a product launch or a seasonal collection.",
+        "button_label": "Shop now",
+        "button_link": "shopify://collections/all",
+        "button_tone": "accent",
+        "overlay_enable": true,
+        "overlay_opacity": 30
+      }
+    },
+    "spotlight": {
+      "type": "content-spotlight",
+      "settings": {
+        "eyebrow": "WHY IT'S DIFFERENT",
+        "heading": "Show off what makes it special",
+        "button_label": "Shop the collection",
+        "button_link": "shopify://collections/all",
+        "text_position": "above"
+      }
+    },
+    "benefits": {
+      "type": "four-column-grid",
+      "settings": {
+        "color_tone": "muted"
+      },
+      "blocks": {
+        "column_1": {
+          "type": "column",
+          "settings": {
+            "heading": "Benefit one",
+            "description": "Explain one reason to buy in a sentence.",
+            "link_label": ""
+          }
+        },
+        "column_2": {
+          "type": "column",
+          "settings": {
+            "heading": "Benefit two",
+            "description": "Explain another reason to buy in a sentence.",
+            "link_label": ""
+          }
+        },
+        "column_3": {
+          "type": "column",
+          "settings": {
+            "heading": "Benefit three",
+            "description": "Explain a third reason to buy in a sentence.",
+            "link_label": ""
+          }
+        },
+        "column_4": {
+          "type": "column",
+          "settings": {
+            "heading": "Benefit four",
+            "description": "Explain a fourth reason to buy in a sentence.",
+            "link_label": ""
+          }
+        }
+      },
+      "block_order": ["column_1", "column_2", "column_3", "column_4"]
+    },
+    "reviews": {
+      "type": "reviews-simple",
+      "settings": {
+        "heading": "Loved by customers"
+      },
+      "blocks": {
+        "review_1": {
+          "type": "review",
+          "settings": {
+            "rating": 5,
+            "title": "Results seen!",
+            "body": "I am amazed that after just 2 months I've already seen huge results in my nail growth and skin texture. It is absolutely working, and I really wasn't expecting to see it sooner than 3 months...",
+            "attribution": "Lara S. – Verified Buyer"
+          }
+        },
+        "review_2": {
+          "type": "review",
+          "settings": {
+            "rating": 5,
+            "title": "3 months into relationship with Primal Greens",
+            "body": "I've enjoyed making Primal Greens part of my daily routine. It feels like I have more energy to get through busy days and evenings and workouts.",
+            "attribution": "Michael G. – Verified Buyer"
+          }
+        },
+        "review_3": {
+          "type": "review",
+          "settings": {
+            "rating": 5,
+            "title": "Primal Probiotics saved my life",
+            "body": "Since I've been taking this probiotic my stomach issues have resolved and I feel much better. Primal Probiotics helped clear up my stomach issues that I suffered with for over 2 years.",
+            "attribution": "Erin J. – Verified Buyer"
+          }
+        },
+        "review_4": {
+          "type": "review",
+          "settings": {
+            "rating": 5,
+            "title": "Best sleep ever!",
+            "body": "I am so pleased with how well rested I have been and how easy it has been to fall asleep. I sleep straight through! Highly recommend this product.",
+            "attribution": "Priscilla – Verified Buyer"
+          }
+        },
+        "review_5": {
+          "type": "review",
+          "settings": {
+            "rating": 5,
+            "title": "Converted skeptic",
+            "body": "Leaves me feeling energized and is half the price of competitive products.",
+            "attribution": "Paul A. – Verified Buyer"
+          }
+        }
+      },
+      "block_order": [
+        "review_1",
+        "review_2",
+        "review_3",
+        "review_4",
+        "review_5"
+      ]
+    },
+    "cta": {
+      "type": "section",
+      "settings": {
+        "color_tone": "dark",
+        "padding-block-start": 48,
+        "padding-block-end": 48,
+        "gap": 16
+      },
+      "blocks": {
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "heading": "Ready to find your favorite?",
+            "heading_size": "lg",
+            "heading_level": "h2"
+          }
+        },
+        "button": {
+          "type": "button",
+          "settings": {
+            "button_label": "Shop all",
+            "button_link": "shopify://collections/all",
+            "button_size": "lg"
+          }
+        }
+      },
+      "block_order": ["heading", "button"]
+    }
+  },
+  "order": ["hero", "spotlight", "benefits", "reviews", "cta"]
+}

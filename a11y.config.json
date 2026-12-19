@@ -20,7 +20,8 @@
   },
   "addToCartFrom": "product",
   "skipTemplates": {
-    "gift_card": "Needs a real gift card URL, which only exists after a gift card is issued."
+    "gift_card": "Needs a real gift card URL, which only exists after a gift card is issued.",
+    "product.story": "Needs a product assigned to this template, and the scanner can't add ?view= to a followed link. Its extra sections (fifty-fifty-content, reviews-simple) are scanned on page.about and page.landing."
   },
   "pages": [
     {
@@ -75,6 +76,16 @@
       "path": "/pages/contact"
     },
     {
+      "name": "about",
+      "template": "page.about",
+      "path": "/pages/contact?view=about"
+    },
+    {
+      "name": "landing",
+      "template": "page.landing",
+      "path": "/pages/contact?view=landing"
+    },
+    {
       "name": "cart",
       "template": "cart",
       "path": "/cart"
@@ -105,6 +116,22 @@
       "viewport": "mobile",
       "click": "[commandfor='menu-drawer'][command='show-modal']",
       "waitFor": "#menu-drawer[open]"
+    },
+    {
+      "name": "header dropdown menu",
+      "path": "/",
+      "viewport": "desktop",
+      "click": "[popovertarget^='HeaderMenu-']",
+      "waitFor": "[id^='HeaderMenu-']:popover-open",
+      "optional": true
+    },
+    {
+      "name": "country picker",
+      "path": "/",
+      "viewport": "desktop",
+      "click": "[popovertarget^='CountryList-']",
+      "waitFor": "[id^='CountryList-']:popover-open",
+      "optional": true
     }
   ]
 }

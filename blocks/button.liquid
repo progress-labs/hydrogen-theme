@@ -21,7 +21,8 @@
     {
       "type": "url",
       "id": "button_link",
-      "label": "Button link"
+      "label": "Button link",
+      "visible_if": "{{ block.settings.button_label != blank }}"
     },
     {
       "type": "select",
@@ -37,7 +38,8 @@
         }
       ],
       "default": "",
-      "label": "Button variant"
+      "label": "Button variant",
+      "visible_if": "{{ block.settings.button_label != blank }}"
     },
     {
       "type": "select",
@@ -53,7 +55,8 @@
         }
       ],
       "default": "",
-      "label": "Button size"
+      "label": "Button size",
+      "visible_if": "{{ block.settings.button_label != blank }}"
     }
   ],
   "presets": [

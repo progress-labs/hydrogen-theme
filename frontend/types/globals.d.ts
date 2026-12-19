@@ -22,7 +22,9 @@ declare global {
       /** The Liquid template name (`template.name`), such as `product` */
       template: string
       klaviyo: {
+        publicKey: string | null
         listId: string | null
+        messages: { success: string; error: string }
       }
       /** Theme settings → Developer tools → DialKit */
       dialkit: {

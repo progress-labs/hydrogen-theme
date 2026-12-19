@@ -1,16 +1,17 @@
 {%- liquid
   assign container_class = 'bg-contrast/80 text-primary'
   assign input_class = 'focus:border-primary/20'
-
-  assign header_tag = 'div'
-  if section.settings.enable_sticky_header
-    assign header_tag = 'sticky-header'
-  endif
 -%}
 
-<{{ header_tag }}
-  {% if header_tag == 'sticky-header' %}
-    client:idle
+{%- comment -%}
+  The sticky header is CSS only (`.sticky-header` in frontend/styles/components.css):
+  the section sticks to the top, hides while the shopper scrolls down and comes
+  back when they scroll up, in browsers with scroll-state container queries.
+  Elsewhere it simply stays stuck to the top.
+{%- endcomment -%}
+<div
+  {% if section.settings.enable_sticky_header %}
+    class="sticky-header"
   {% endif %}
 >
   <header
@@ -89,16 +90,17 @@
       </a>
     </div>
   </header>
-</{{ header_tag }}>
+</div>
 
 {%- liquid
-  # Only emit configured social links — blank entries are invalid sameAs values.
-  assign social_handles = 'twitter,facebook,pinterest,instagram,tiktok,tumblr,snapchat,youtube,vimeo' | split: ','
+  # Logo and social profiles come from Settings > Brand in the Shopify admin.
+  # Only emit configured social links: blank entries are invalid sameAs values.
+  assign social_platforms = 'twitter,facebook,pinterest,instagram,tiktok,tumblr,snapchat,youtube,vimeo' | split: ','
   assign same_as_links = ''
-  for handle in social_handles
-    assign social_key = 'social_' | append: handle | append: '_link'
-    if settings[social_key] != blank
-      assign encoded_link = settings[social_key] | json
+  for platform in social_platforms
+    assign social_url = shop.brand.metafields.social_links[platform].value
+    if social_url != blank
+      assign encoded_link = social_url | json
       if same_as_links == ''
         assign same_as_links = encoded_link
       else
@@ -112,8 +114,8 @@
     "@context": "http://schema.org",
     "@type": "Organization",
     "name": {{ shop.name | json }},
-    {% if section.settings.logo %}
-      "logo": {{ section.settings.logo | image_url: width: section.settings.logo.width | prepend: "https:" | json }},
+    {% if shop.brand.logo %}
+      "logo": {{ shop.brand.logo | image_url: width: 600 | prepend: "https:" | json }},
     {% endif %}
     "sameAs": [{{ same_as_links }}],
     "url": {{ shop.url | json }}
@@ -141,6 +143,9 @@
 {
   "name": "Header",
   "class": "z-10",
+  "enabled_on": {
+    "groups": ["header"]
+  },
   "settings": [
     {
       "type": "checkbox",
@@ -150,10 +155,8 @@
       "info": "Header shows on the screen as customers scroll up."
     },
     {
-      "type": "image_picker",
-      "id": "logo",
-      "label": "Logo",
-      "info": "Used in search-engine structured data (Organization logo)."
+      "type": "paragraph",
+      "content": "Your logo and social links come from the Shopify admin under Settings > Brand."
     },
     {
       "type": "link_list",

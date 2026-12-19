@@ -4,19 +4,27 @@
 
 {%- assign article = closest.article -%}
 
-<div class="relative">
+<div class="relative" {{ block.shopify_attributes }}>
   <a class="absolute inset-0 overflow-hidden" href="{{ article.url }}">
     <span class="sr-only">{{- article.title -}}</span>
   </a>
-  <div class="aspect-[3/2] overflow-hidden rounded bg-primary/5 ">
-    {%- content_for 'block', type: 'image', id: 'image', sizes: '50vw' -%}
+  {%- # Container query: side by side when the card's slot is wide (32rem+), stacked otherwise. -%}
+  <div class="@container">
+    <div class="grid gap-4 @lg:grid-cols-2 @lg:items-center @lg:gap-8">
+      <div class="aspect-[3/2] overflow-hidden rounded bg-primary/5">
+        {%- content_for 'block', type: 'image', id: 'image', sizes: '50vw' -%}
+      </div>
+      <div>
+        {%- content_for 'block', type: 'heading', id: 'heading' -%}
+        {%- content_for 'block', type: 'details', id: 'details', wrapper_class: 'mt-1' -%}
+      </div>
+    </div>
   </div>
-  {%- content_for 'block', type: 'heading', id: 'heading', wrapper_class: 'mt-4' -%}
-  {%- content_for 'block', type: 'details', id: 'details', wrapper_class: 'mt-1' -%}
 </div>
 
 {% schema %}
 {
-  "name": "Article card"
+  "name": "Article card",
+  "tag": null
 }
 {% endschema %}

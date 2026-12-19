@@ -8,12 +8,13 @@
   assign card_collection = block.settings.collection
 -%}
 
-<div class="relative" {{ block.shopify_attributes }}>
+{%- # @container: narrow slots get a squarer image and tighter spacing. -%}
+<div class="@container relative" {{ block.shopify_attributes }}>
   <a href="{{ card_collection.url }}" class="absolute inset-0 overflow-hidden">
     <span class="sr-only">{{ card_collection.title }}</span>
   </a>
-  <div class="grid gap-4">
-    <div class="aspect-[3/2] overflow-hidden rounded bg-primary/5">
+  <div class="grid gap-2 @2xs:gap-4">
+    <div class="aspect-square overflow-hidden rounded bg-primary/5 @2xs:aspect-[3/2]">
       {%- content_for 'block', type: 'image', id: 'image', sizes: sizes -%}
     </div>
     {%- content_for 'block', type: 'heading', id: 'heading' -%}

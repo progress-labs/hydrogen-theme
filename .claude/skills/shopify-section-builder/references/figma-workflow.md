@@ -23,7 +23,7 @@ Before mapping anything, read `frontend/styles/theme.css`. The `@theme` block th
 - **Colors**: `primary`, `contrast`, `notice` (driven by theme settings), used as `text-primary`, `bg-contrast`, etc.
 - **Spacing extras**: `nav`, `screen-no-nav`, `prose-narrow`, `prose-wide`
 
-Also skim a recent section (`sections/image-banner.liquid`, `sections/hero-banner.liquid`) to see how existing designs were mapped.
+Also skim a recent section (`sections/image-banner.liquid`, `sections/fifty-fifty-content.liquid`) to see how existing designs were mapped.
 
 ## Step 3: Analyze the Design
 
@@ -75,4 +75,4 @@ Follow the anatomy in `docs/conventions.md#sections`:
 - Translate the design intent into the theme's tokens and patterns; don't chase every pixel.
 - If a Figma component matches an existing snippet or block (`button`, `price`, `icon-*`, `product-card`), use it with `{% render %}` or as a theme block.
 - When unsure whether something should be a setting or fixed, make it a setting: merchants appreciate flexibility.
-- Check the empty state: with no content filled in the section should still look reasonable, using `placeholder_svg_tag` for missing images as `hero-banner.liquid` does.
+- Check the empty state: with no content filled in the section should still look reasonable, using `placeholder_svg_tag` for missing images as `image-banner.liquid` does through the `responsive-image` snippet's `placeholder`.

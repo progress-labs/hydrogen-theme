@@ -1,9 +1,10 @@
-<div class="article prose empty:hidden">
+<div class="article prose empty:hidden" {{ block.shopify_attributes }}>
   {{- page.content -}}
 </div>
 
 {% schema %}
 {
-  "name": "Page content"
+  "name": "Page content",
+  "tag": null
 }
 {% endschema %}
