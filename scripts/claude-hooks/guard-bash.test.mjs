@@ -6,7 +6,8 @@ const scripts = {
     'npm run lint && npm run build && shopify theme push -e development --nodelete',
   ship: 'npm run deploy',
   lint: 'eslint .',
-  build: 'vite build'
+  build: 'vite build',
+  dev: 'concurrently --kill-others --names vite,shopify "vite" "shopify theme dev -e development"'
 }
 
 describe('blockedReason', () => {
@@ -54,7 +55,12 @@ describe('npm scripts', () => {
     'npm run deploy -- -la',
     'npm run -s deploy -- --live=true --allow-live=true',
     "npm run deploy -- '--live=true'",
-    'SHOPIFY_FLAG_LIVE=1 npm run deploy'
+    'SHOPIFY_FLAG_LIVE=1 npm run deploy',
+    'npm run deploy -- -p',
+    'shopify theme push -p',
+    'shopify theme dev --allow-live -t 1',
+    'shopify theme dev -a',
+    'SHOPIFY_FLAG_ALLOW_LIVE=1 shopify theme dev'
   ])('blocks %s', (command) => {
     expect(blockedReason(command, scripts)).not.toBeNull()
   })
@@ -64,7 +70,8 @@ describe('npm scripts', () => {
     'npm run -s deploy',
     'npm run lint -- --fix',
     'npm run build',
-    'npm run lint -- -l'
+    'npm run lint -- -l',
+    'npm run dev'
   ])('allows %s', (command) => {
     expect(blockedReason(command, scripts)).toBeNull()
   })

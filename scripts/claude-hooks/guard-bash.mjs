@@ -31,7 +31,7 @@ const RULES = [
     'Env files hold credentials. Ask a person for what you need instead of reading them.'
   ],
   [
-    /\bshopify\s+theme\s+push\b[^\n;&|]*\s(--live|--allow-live|--publish|-l|-a)\b/,
+    /\bshopify\s+theme\s+(?:push|dev)\b[^\n;&|]*\s(--live|--allow-live|--publish|-l|-a|-p)\b/,
     'This would change the live theme. Push to the development theme with `npm run deploy` instead.'
   ]
 ]
@@ -54,11 +54,12 @@ export function expandScripts(command, scripts, depth = 0) {
 
 // A live-theme flag anywhere (with or without `=value` or quotes), the Shopify
 // CLI's environment-variable form of it, or a short-flag cluster that
-// includes -l or -a (e.g. `-la`).
+// includes -l, -a or -p (e.g. `-la`).
 const LIVE_FLAG =
-  /--live|--allow-live|--publish|SHOPIFY_FLAG_(?:LIVE|ALLOW_LIVE|PUBLISH)|(?:^|[\s"'=])-[A-Za-z]*[la][A-Za-z]*(?=$|[\s"'=])/i
+  /--live|--allow-live|--publish|SHOPIFY_FLAG_(?:LIVE|ALLOW_LIVE|PUBLISH)|(?:^|[\s"'=])-[A-Za-z]*[lap][A-Za-z]*(?=$|[\s"'=])/i
 
-const PUSH = /\bshopify\s+theme\s+push\b/
+// `theme dev` uploads too, and accepts --allow-live.
+const PUSH = /\bshopify\s+theme\s+(?:push|dev)\b/
 
 /** Names of package.json scripts that end up running `shopify theme push`. */
 export function pushScripts(scripts) {
