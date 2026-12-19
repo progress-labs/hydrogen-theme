@@ -60,7 +60,13 @@ describe('npm scripts', () => {
     'shopify theme push -p',
     'shopify theme dev --allow-live -t 1',
     'shopify theme dev -a',
-    'SHOPIFY_FLAG_ALLOW_LIVE=1 shopify theme dev'
+    'SHOPIFY_FLAG_ALLOW_LIVE=1 shopify theme dev',
+    "npm run deploy -- --''live",
+    "npm run deploy -- --'live'",
+    'npm run deploy -- --""live',
+    "npm run deploy -- -'p'",
+    "npm run deploy -- $'\\x2d\\x2dlive'",
+    'npm run deploy -- \\-\\-live'
   ])('blocks %s', (command) => {
     expect(blockedReason(command, scripts)).not.toBeNull()
   })
@@ -103,7 +109,10 @@ describe('git and env files', () => {
     'git show HEAD:.env',
     'git add -f .env',
     'git diff -- .env.local',
-    'cat .env'
+    'cat .env',
+    "git show HEAD:'.'env",
+    'git show HEAD:".env"',
+    'cat \\.env'
   ])('blocks %s', (command) => {
     expect(blockedReason(command)).not.toBeNull()
   })

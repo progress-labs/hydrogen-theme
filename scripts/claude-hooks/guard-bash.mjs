@@ -70,8 +70,19 @@ export function pushScripts(scripts) {
   return names
 }
 
+// Shell escapes that build a word the regexes can't see (`$'\x2d'`,
+// `$"..."`, `\055`). Nobody needs these for normal work here.
+const SHELL_ENCODING = /\$['"]|\\x[0-9a-f]{2}|\\[0-7]{3}|\\u[0-9a-f]{4}/i
+
 /** Returns why a command is blocked, or null when it may run. */
-export function blockedReason(command, scripts = {}) {
+export function blockedReason(raw, scripts = {}) {
+  if (SHELL_ENCODING.test(raw)) {
+    return 'Shell escape encodings hide what a command does. Write the command out plainly.'
+  }
+  // The shell drops quotes and backslashes before a program sees its words,
+  // so `--''live`, `-'p'` and `'.'env` arrive as `--live`, `-p` and `.env`.
+  // Match against the command with them removed.
+  const command = raw.replace(/['"\\]/g, '')
   const expanded = expandScripts(command, scripts)
   for (const [pattern, reason] of RULES) {
     if (pattern.test(expanded)) return reason
