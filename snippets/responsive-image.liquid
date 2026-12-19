@@ -2,6 +2,9 @@
   Renders a responsive <img> with srcset, intrinsic width and height, and
   loading hints. Renders a placeholder SVG when no image is set.
 
+  Honors the focal point set on the image in the Shopify admin or theme
+  editor, so object-cover crops keep the subject in frame on every screen.
+
   The first section on the page (index 0) loads eagerly, is preloaded, and
   gets fetchpriority="high". Every other index, or no index, lazy loads.
 
@@ -31,7 +34,12 @@
 -%}
 
 {%- if image != blank -%}
-  {%- assign image_height = image.width | divided_by: image.aspect_ratio | round -%}
+  {%- liquid
+    assign image_height = image.width | divided_by: image.aspect_ratio | round
+    if image.presentation.focal_point != blank
+      assign focal_style = 'object-position: ' | append: image.presentation.focal_point | append: ';'
+    endif
+  -%}
   {{
     image
     | image_url: width: max_width
@@ -42,6 +50,7 @@
       width: image.width,
       height: image_height,
       class: class,
+      style: focal_style,
       sizes: sizes,
       widths: image_widths,
       alt: image.alt

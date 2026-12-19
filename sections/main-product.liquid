@@ -12,6 +12,8 @@
         {%- content_for 'block', type: 'product-details', id: 'product-details' -%}
       </div>
     </div>
+    {% # Full-width app blocks below the product, such as reviews. Apps that belong beside the buy button go in the Details block. %}
+    {%- content_for 'blocks' -%}
   </div>
 
   {%- liquid
@@ -57,6 +59,7 @@
 {% schema %}
 {
   "name": "Product information",
+  "blocks": [{ "type": "@app" }],
   "settings": [],
   "enabled_on": {
     "templates": ["product"]

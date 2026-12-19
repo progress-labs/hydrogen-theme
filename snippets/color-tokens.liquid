@@ -1,0 +1,34 @@
+{%- doc -%}
+  Outputs the theme color custom properties for :root, from Theme settings >
+  Colors. Each background color gets a matching --color-on-* text color that
+  is checked for contrast (see readable-text-color), so the Light, Dark, Muted
+  and Accent options in section settings always produce readable text.
+
+  Render once in the <head> of each layout.
+{%- enddoc -%}
+
+{%- capture on_primary -%}
+  {%- render 'readable-text-color', background: settings.colors_primary, preferred: settings.colors_contrast -%}
+{%- endcapture -%}
+{%- capture on_contrast -%}
+  {%- render 'readable-text-color', background: settings.colors_contrast, preferred: settings.colors_primary -%}
+{%- endcapture -%}
+{%- capture on_muted -%}
+  {%- render 'readable-text-color', background: settings.colors_muted, preferred: settings.colors_contrast -%}
+{%- endcapture -%}
+{%- capture on_accent -%}
+  {%- render 'readable-text-color', background: settings.colors_accent, preferred: settings.colors_contrast -%}
+{%- endcapture -%}
+
+{% style %}
+  :root {
+    --color-primary: {{ settings.colors_primary }};
+    --color-contrast: {{ settings.colors_contrast }};
+    --color-muted: {{ settings.colors_muted }};
+    --color-accent: {{ settings.colors_accent }};
+    --color-on-primary: {{ on_primary }};
+    --color-on-contrast: {{ on_contrast }};
+    --color-on-muted: {{ on_muted }};
+    --color-on-accent: {{ on_accent }};
+  }
+{% endstyle %}

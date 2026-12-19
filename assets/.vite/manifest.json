@@ -16,7 +16,7 @@
     "name": "view-transition"
   },
   "frontend/entrypoints/theme.css": {
-    "file": "theme.gdNuFibE.min.css",
+    "file": "theme.BThetqrW.min.css",
     "name": "theme",
     "names": [
       "theme.css"
@@ -25,7 +25,7 @@
     "isEntry": true
   },
   "frontend/entrypoints/theme.ts": {
-    "file": "theme.DoNjaPLr.min.js",
+    "file": "theme.BGR9TpFd.min.js",
     "name": "theme",
     "src": "frontend/entrypoints/theme.ts",
     "isEntry": true,
@@ -55,7 +55,7 @@
     ]
   },
   "frontend/islands/cart-drawer-items.ts": {
-    "file": "cart-drawer-items.NsR9S-NH.min.js",
+    "file": "cart-drawer-items.gYI40ocs.min.js",
     "name": "cart-drawer-items",
     "src": "frontend/islands/cart-drawer-items.ts",
     "isDynamicEntry": true,
@@ -64,7 +64,7 @@
     ]
   },
   "frontend/islands/cart-drawer.ts": {
-    "file": "cart-drawer.0DkeMZ6X.min.js",
+    "file": "cart-drawer.DYhAfoTY.min.js",
     "name": "cart-drawer",
     "src": "frontend/islands/cart-drawer.ts",
     "isDynamicEntry": true,
@@ -76,7 +76,7 @@
     ]
   },
   "frontend/islands/cart-items.ts": {
-    "file": "cart-items.BDKT_TXd.min.js",
+    "file": "cart-items.BDUzQVi6.min.js",
     "name": "cart-items",
     "src": "frontend/islands/cart-items.ts",
     "isDynamicEntry": true,
@@ -87,7 +87,7 @@
     ]
   },
   "frontend/islands/cart-note.ts": {
-    "file": "cart-note.DkaboB0Z.min.js",
+    "file": "cart-note.ht1shvEW.min.js",
     "name": "cart-note",
     "src": "frontend/islands/cart-note.ts",
     "isDynamicEntry": true,
@@ -111,7 +111,7 @@
     ]
   },
   "frontend/islands/facet-filters.ts": {
-    "file": "facet-filters.D8ZJXL85.min.js",
+    "file": "facet-filters.CiSkGy4M.min.js",
     "name": "facet-filters",
     "src": "frontend/islands/facet-filters.ts",
     "isDynamicEntry": true,
@@ -141,7 +141,7 @@
     ]
   },
   "frontend/islands/newsletter-form.ts": {
-    "file": "newsletter-form.BIWknbU6.min.js",
+    "file": "newsletter-form.BZfg9QXL.min.js",
     "name": "newsletter-form",
     "src": "frontend/islands/newsletter-form.ts",
     "isDynamicEntry": true,
@@ -160,7 +160,7 @@
     ]
   },
   "frontend/islands/predictive-search.ts": {
-    "file": "predictive-search.UuzDxMVv.min.js",
+    "file": "predictive-search.CtyMujFG.min.js",
     "name": "predictive-search",
     "src": "frontend/islands/predictive-search.ts",
     "isDynamicEntry": true,
@@ -171,7 +171,7 @@
     ]
   },
   "frontend/islands/product-form.ts": {
-    "file": "product-form.BW43hZcx.min.js",
+    "file": "product-form.CvQGVT92.min.js",
     "name": "product-form",
     "src": "frontend/islands/product-form.ts",
     "isDynamicEntry": true,
@@ -181,7 +181,7 @@
     ]
   },
   "frontend/islands/product-recommendations.ts": {
-    "file": "product-recommendations.DaSFE8Au.min.js",
+    "file": "product-recommendations.iCJNWGwh.min.js",
     "name": "product-recommendations",
     "src": "frontend/islands/product-recommendations.ts",
     "isDynamicEntry": true,
@@ -205,16 +205,13 @@
     "isDynamicEntry": true
   },
   "frontend/islands/sticky-header.ts": {
-    "file": "sticky-header.oLqPp3Fh.min.js",
+    "file": "sticky-header.B52TpWit.min.js",
     "name": "sticky-header",
     "src": "frontend/islands/sticky-header.ts",
-    "isDynamicEntry": true,
-    "imports": [
-      "_dom.C9pC9ZWi.min.js"
-    ]
+    "isDynamicEntry": true
   },
   "frontend/islands/variant-radios.ts": {
-    "file": "variant-radios.B1Cwzoui.min.js",
+    "file": "variant-radios.zzNgex5s.min.js",
     "name": "variant-radios",
     "src": "frontend/islands/variant-radios.ts",
     "isDynamicEntry": true,
@@ -224,7 +221,7 @@
     ]
   },
   "frontend/islands/variant-selects.ts": {
-    "file": "variant-selects.BWRVv3ig.min.js",
+    "file": "variant-selects.C5fSkhbE.min.js",
     "name": "variant-selects",
     "src": "frontend/islands/variant-selects.ts",
     "isDynamicEntry": true,
@@ -252,7 +249,7 @@
     ]
   },
   "frontend/lib/sentry-replay.ts": {
-    "file": "sentry-replay.B-jjhhG7.min.js",
+    "file": "sentry-replay.CVEi2Fy8.min.js",
     "name": "sentry-replay",
     "src": "frontend/lib/sentry-replay.ts",
     "isDynamicEntry": true,
@@ -261,7 +258,7 @@
     ]
   },
   "frontend/lib/sentry.ts": {
-    "file": "sentry.CdPc8Of8.min.js",
+    "file": "sentry.D6xJ-EUr.min.js",
     "name": "sentry",
     "src": "frontend/lib/sentry.ts",
     "isDynamicEntry": true,

@@ -1,7 +1,40 @@
 {
+  "general": {
+    "color_tone": {
+      "label": "Color",
+      "info": "Colors come from Theme settings > Colors. Text color is picked automatically so it stays readable.",
+      "options": {
+        "none": "Page background",
+        "light": "Light",
+        "dark": "Dark",
+        "muted": "Muted",
+        "accent": "Accent"
+      }
+    }
+  },
   "sections": {
+    "announcement_bar": {
+      "name": "Announcement bar",
+      "settings": {
+        "text": {
+          "label": "Text",
+          "info": "Keep it short so it fits on one line on phones."
+        },
+        "link": {
+          "label": "Link"
+        }
+      }
+    },
     "predictive_search": {
       "name": "Predictive search"
+    }
+  },
+  "blocks": {
+    "footer_social_links": {
+      "name": "Social links",
+      "settings": {
+        "info": "Shows the social accounts you add in the Shopify admin under Settings > Brand > Social links."
+      }
     }
   }
 }

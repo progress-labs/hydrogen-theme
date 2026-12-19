@@ -1,0 +1,141 @@
+{
+  "sections": {
+    "hero": {
+      "type": "image-banner",
+      "settings": {
+        "heading": "About us",
+        "description": "The people, places and ideas behind everything we make.",
+        "button_label": "",
+        "overlay_enable": true,
+        "overlay_opacity": 30,
+        "vertical_position": "bottom"
+      }
+    },
+    "story": {
+      "type": "fifty-fifty-content",
+      "settings": {
+        "image_position": "right",
+        "color_tone": "muted",
+        "section_height": "md"
+      },
+      "blocks": {
+        "subtitle": {
+          "type": "subtitle",
+          "settings": {
+            "text": "OUR STORY"
+          }
+        },
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "heading": "How we started",
+            "heading_size": "xl",
+            "heading_level": "h2"
+          }
+        },
+        "text": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Tell the story of how your business began, what you set out to do, and what still drives you today.</p>"
+          }
+        }
+      },
+      "block_order": ["subtitle", "heading", "text"]
+    },
+    "values": {
+      "type": "four-column-grid",
+      "settings": {
+        "color_tone": "none",
+        "link_style": "text"
+      },
+      "blocks": {
+        "column_1": {
+          "type": "column",
+          "settings": {
+            "heading": "Made with care",
+            "description": "Small batches, checked by hand before they leave our studio.",
+            "link_label": ""
+          }
+        },
+        "column_2": {
+          "type": "column",
+          "settings": {
+            "heading": "Honest sourcing",
+            "description": "We know where every ingredient comes from and who grew it.",
+            "link_label": ""
+          }
+        },
+        "column_3": {
+          "type": "column",
+          "settings": {
+            "heading": "Built to last",
+            "description": "Fewer, better things that you'll keep using for years.",
+            "link_label": ""
+          }
+        },
+        "column_4": {
+          "type": "column",
+          "settings": {
+            "heading": "Here to help",
+            "description": "Real people answer every email, usually within a day.",
+            "link_label": ""
+          }
+        }
+      },
+      "block_order": ["column_1", "column_2", "column_3", "column_4"]
+    },
+    "testimonials": {
+      "type": "testimonials",
+      "settings": {
+        "heading": "What customers say",
+        "color_tone": "muted"
+      },
+      "blocks": {
+        "testimonial_card_1": {
+          "type": "testimonial_card",
+          "settings": {
+            "rating": 5,
+            "quote": "Lorem ipsum dolor sit amet, consectetur adipiscing elit sed.",
+            "attribution": "— Attribution",
+            "badge_label": "Morning Energy",
+            "badge_tone": "accent"
+          }
+        },
+        "testimonial_card_2": {
+          "type": "testimonial_card",
+          "settings": {
+            "rating": 5,
+            "quote": "Ut enim ad minim veniam, quis nostrud ullamco laboris nisi ut aliquip.",
+            "attribution": "— Attribution",
+            "badge_label": "Mid-Day Boost",
+            "badge_tone": "dark"
+          }
+        },
+        "testimonial_card_3": {
+          "type": "testimonial_card",
+          "settings": {
+            "rating": 5,
+            "quote": "Duis aute irure dolor in reprehenderit in voluptate velit esse.",
+            "attribution": "— Attribution",
+            "badge_label": "P.M. Relax",
+            "badge_tone": "muted"
+          }
+        }
+      },
+      "block_order": [
+        "testimonial_card_1",
+        "testimonial_card_2",
+        "testimonial_card_3"
+      ]
+    },
+    "newsletter": {
+      "type": "email-signup",
+      "settings": {
+        "heading": "Stay in touch",
+        "color_tone": "dark",
+        "button_tone": "light"
+      }
+    }
+  },
+  "order": ["hero", "story", "values", "testimonials", "newsletter"]
+}

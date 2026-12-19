@@ -49,3 +49,6 @@ assets/*.map
 # Accessibility CI job output
 a11y-report.md
 push.json
+
+# Claude Code: personal settings stay local; shared ones are .claude/settings.json
+.claude/settings.local.json

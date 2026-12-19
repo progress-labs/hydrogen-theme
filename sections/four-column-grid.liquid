@@ -5,48 +5,29 @@
   Displays up to 4 columns in a row on desktop, stacked on mobile. Each column
   has a centered image, heading, description, and a link. Links can be styled
   as either underlined text links or filled pill buttons at the section level.
-  Button colors are managed via a scoped style block.
+  Background and button colors are Light/Dark/Muted/Accent presets that map
+  to the theme colors (see snippets/color-tone.liquid).
 
   Section settings:
   | Setting          | Type   | Required |
   |------------------|--------|----------|
-  | background_color | color  | No       |
+  | color_tone       | select | No       |
   | link_style       | select | No       |
-  | button_color     | color  | No       |
-  | button_text_color| color  | No       |
+  | button_tone      | select | No       |
 
   Block settings (column):
   | Setting     | Type         | Required |
   |-------------|--------------|----------|
   | image       | image_picker | No       |
-  | heading     | text         | No       |
+  | heading     | inline_richtext | No    |
   | description | textarea     | No       |
   | link_label  | text         | No       |
   | link_url    | url          | No       |
 {%- endcomment -%}
 
-<style>
-  #FourColumnGrid-{{ section.id }} {
-    {%- if section.settings.background_color != blank %}
-      background-color: {{ section.settings.background_color }};
-    {%- endif %}
-  }
-  {%- if section.settings.link_style == 'button' %}
-    #FourColumnGrid-{{ section.id }} .fcg-btn {
-      {%- if section.settings.button_color != blank %}
-        background-color: {{ section.settings.button_color }};
-        border-color: {{ section.settings.button_color }};
-      {%- endif %}
-      {%- if section.settings.button_text_color != blank %}
-        color: {{ section.settings.button_text_color }};
-      {%- endif %}
-    }
-  {%- endif %}
-</style>
-
 <div
   id="FourColumnGrid-{{ section.id }}"
-  class="px-4 py-24 md:px-16"
+  class="{% render 'color-tone', tone: section.settings.color_tone %} px-4 py-24 md:px-16"
 >
   {%- if section.blocks.size > 0 -%}
     <div class="grid gap-12 md:grid-cols-4 md:gap-12">
@@ -65,7 +46,7 @@
 
           {%- if block.settings.heading != blank -%}
             <h3 class="mb-1 font-heading text-2xl leading-snug">
-              {{- block.settings.heading | escape -}}
+              {{- block.settings.heading -}}
             </h3>
           {%- endif -%}
 
@@ -82,7 +63,7 @@
                   {% if block.settings.link_url != blank %}
                     href="{{ block.settings.link_url }}"
                   {% endif %}
-                  class="fcg-btn inline-flex cursor-pointer items-center justify-center rounded-full border border-current px-6 py-3 text-base transition hover:opacity-90"
+                  class="{% render 'color-tone', tone: section.settings.button_tone %} inline-flex cursor-pointer items-center justify-center rounded-full px-6 py-3 text-base transition hover:opacity-90"
                 >
                   {{- block.settings.link_label | escape -}}
                 </a>
@@ -116,9 +97,33 @@
       "content": "Layout"
     },
     {
-      "type": "color",
-      "id": "background_color",
-      "label": "Background color"
+      "type": "select",
+      "id": "color_tone",
+      "label": "Background color",
+      "options": [
+        {
+          "value": "none",
+          "label": "Page background"
+        },
+        {
+          "value": "light",
+          "label": "Light"
+        },
+        {
+          "value": "dark",
+          "label": "Dark"
+        },
+        {
+          "value": "muted",
+          "label": "Muted"
+        },
+        {
+          "value": "accent",
+          "label": "Accent"
+        }
+      ],
+      "default": "none",
+      "info": "Uses the colors in Theme settings > Colors. Text color is set automatically so it stays readable."
     },
     {
       "type": "header",
@@ -141,16 +146,25 @@
       "label": "Link style"
     },
     {
-      "type": "color",
-      "id": "button_color",
+      "type": "select",
+      "id": "button_tone",
       "label": "Button color",
-      "info": "Only applies when link style is set to Button."
-    },
-    {
-      "type": "color",
-      "id": "button_text_color",
-      "label": "Button text color",
-      "info": "Only applies when link style is set to Button."
+      "options": [
+        {
+          "value": "light",
+          "label": "Light"
+        },
+        {
+          "value": "dark",
+          "label": "Dark"
+        },
+        {
+          "value": "accent",
+          "label": "Accent"
+        }
+      ],
+      "default": "dark",
+      "visible_if": "{{ section.settings.link_style == 'button' }}"
     }
   ],
   "blocks": [
@@ -161,10 +175,11 @@
         {
           "type": "image_picker",
           "id": "image",
-          "label": "Image"
+          "label": "Image",
+          "info": "Shown as a small square, so a square image at least 224px wide works best."
         },
         {
-          "type": "text",
+          "type": "inline_richtext",
           "id": "heading",
           "label": "Heading",
           "default": "Savory Spice"
@@ -179,12 +194,14 @@
           "type": "text",
           "id": "link_label",
           "label": "Link label",
-          "default": "Text Link"
+          "default": "Text Link",
+          "info": "Leave blank to hide the link."
         },
         {
           "type": "url",
           "id": "link_url",
-          "label": "Link URL"
+          "label": "Link URL",
+          "visible_if": "{{ block.settings.link_label != blank }}"
         }
       ]
     }

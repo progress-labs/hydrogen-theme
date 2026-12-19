@@ -20,14 +20,14 @@ cart-drawer                    # Main drawer container, handles open/close
 | ---------------------------------------- | --------------------------------------------- |
 | `snippets/cart-drawer.liquid`            | Main Liquid template with HTML structure      |
 | `sections/cart-drawer.liquid`            | Section wrapper (renders the snippet)         |
-| `frontend/lib/cart-events.js`            | Global cart event helpers                     |
-| `frontend/lib/cart-api.js`               | Handles `cart:add` events, adds items to cart |
-| `frontend/islands/cart-drawer.js`        | Drawer open/close behavior, focus management  |
-| `frontend/islands/cart-drawer-items.js`  | Cart updates, extends `cart-items.js`         |
-| `frontend/islands/cart-items.js`         | Base class for cart item management           |
-| `frontend/islands/quantity-input.js`     | Quantity increment/decrement                  |
-| `frontend/islands/cart-remove-button.js` | Item removal                                  |
-| `frontend/islands/cart-note.js`          | Order note persistence                        |
+| `frontend/lib/cart-events.ts`            | Global cart event helpers                     |
+| `frontend/lib/cart-api.ts`               | Handles `cart:add` events, adds items to cart |
+| `frontend/islands/cart-drawer.ts`        | Drawer open/close behavior, focus management  |
+| `frontend/islands/cart-drawer-items.ts`  | Cart updates, extends `cart-items.ts`         |
+| `frontend/islands/cart-items.ts`         | Base class for cart item management           |
+| `frontend/islands/quantity-input.ts`     | Quantity increment/decrement                  |
+| `frontend/islands/cart-remove-button.ts` | Item removal                                  |
+| `frontend/islands/cart-note.ts`          | Order note persistence                        |
 
 ## Component Relationships
 
@@ -37,17 +37,16 @@ The outer container that controls drawer visibility and manages accessibility.
 
 **Responsibilities:**
 
-- Opens/closes the drawer with slide animation via `.active` class
-- Traps focus within the drawer when open (accessibility)
-- Listens for Escape key to close
-- Handles overlay click to close
+- Wraps a native `<dialog id="CartDrawer">` opened with `showModal()`, which gives focus containment, Escape-to-close and focus return for free
+- Animates in and out with `@starting-style` (no `.active` class)
+- Closes on backdrop click (`lib/dialog.ts`)
 - Attaches click handler to `#cart-icon-bubble` in the header
 - Listens for `cart:added` event to open and render new contents
 
 **Key Methods:**
 
-- `open(triggeredBy)` - Opens drawer, stores triggering element for focus return
-- `close()` - Closes drawer, returns focus to triggering element
+- `open()` - Opens the dialog; the browser returns focus to the opener on close
+- `close()` - Closes the dialog
 - `renderContents(detail)` - Re-renders drawer content from event detail
 - `getSectionsToRender()` - Returns sections to fetch via Section Rendering API
 
@@ -65,7 +64,7 @@ Extends `cart-items` base class. Manages quantity changes and cart updates withi
 
 ### cart-items (Base Class)
 
-Shared logic between drawer cart and full cart page. Located at `frontend/islands/cart-items.js`.
+Shared logic between drawer cart and full cart page. Located at `frontend/islands/cart-items.ts`.
 
 **Key Methods:**
 
@@ -83,7 +82,7 @@ Shared logic between drawer cart and full cart page. Located at `frontend/island
 
 ## Data Flow
 
-### Adding a Product (product-form.js)
+### Adding a Product (product-form.ts)
 
 1. `product-form` intercepts form submit
 2. Dispatches `cart:adding` event
@@ -128,10 +127,8 @@ All cart components use `client:idle` hydration directive, meaning they hydrate 
 
 ## Accessibility Features
 
-- Focus trap within open drawer
-- Focus returns to trigger element on close
-- Escape key closes drawer
-- ARIA attributes: `role="dialog"`, `aria-modal="true"`, `aria-label`
+- Native modal `<dialog>`: focus containment, Escape to close and focus return come from the browser
+- `aria-label` on the dialog
 - Screen reader live regions for cart updates
 - Keyboard-accessible quantity controls
 
@@ -207,7 +204,7 @@ dispatchCartEvent('add', {
 })
 ```
 
-The cart API listener (`frontend/lib/cart-api.js`) handles the request and dispatches `cart:adding`, `cart:added`, or `cart:error` events automatically.
+The cart API listener (`frontend/lib/cart-api.ts`) handles the request and dispatches `cart:adding`, `cart:added`, or `cart:error` events automatically.
 
 ## Extending the Cart Drawer
 
@@ -215,6 +212,6 @@ To add new functionality:
 
 1. **Listen to cart events**: Use `onCartEvent()` to react to cart changes without modifying existing components
 2. **New island component**: Create in `frontend/islands/`, extend `HTMLElement`, use `client:idle` directive
-3. **Modify sections to render**: Override `getSectionsToRender()` in `cart-drawer-items.js` if you need additional sections updated
+3. **Modify sections to render**: Override `getSectionsToRender()` in `cart-drawer-items.ts` if you need additional sections updated
 4. **Add Liquid markup**: Edit `snippets/cart-drawer.liquid` for structural changes
 5. **New settings**: Add to the "Cart" section in `config/settings_schema.json`

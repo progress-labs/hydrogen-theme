@@ -10,29 +10,25 @@
   Section settings:
   | Setting          | Type     | Required |
   |------------------|----------|----------|
-  | heading          | text     | No       |
+  | heading          | inline_richtext | No |
   | description      | textarea | No       |
   | placeholder      | text     | No       |
   | button_label     | text     | No       |
-  | button_color     | color    | No       |
-  | button_text_color| color    | No       |
+  | button_tone      | select   | No       |
   | button_layout    | select   | No       |
-  | background_color | color    | No       |
+  | color_tone       | select   | No       |
 {%- endcomment -%}
 
 <div
   id="EmailSignup-{{ section.id }}"
-  class="grid justify-items-center px-4 py-24 md:px-16 md:py-24"
-  {% if section.settings.background_color != blank %}
-    style="background-color: {{ section.settings.background_color }};"
-  {% endif %}
+  class="{% render 'color-tone', tone: section.settings.color_tone %} grid justify-items-center px-4 py-24 md:px-16 md:py-24"
 >
   <newsletter-form client:visible class="mx-auto grid w-full max-w-2xl gap-6">
     <form class="grid gap-6">
       <div class="grid gap-3">
         {%- if section.settings.heading != blank -%}
           <h2 class="font-heading text-5xl leading-none md:text-center md:text-7xl">
-            {{- section.settings.heading | escape -}}
+            {{- section.settings.heading -}}
           </h2>
         {%- endif -%}
         {%- if section.settings.description != blank -%}
@@ -58,10 +54,7 @@
         <div>
           <button
             type="submit"
-            class="w-full rounded-full px-6 py-3 text-base transition hover:opacity-90 md:w-auto"
-            {% if section.settings.button_color != blank and section.settings.button_text_color != blank %}
-              style="background-color: {{ section.settings.button_color }}; color: {{ section.settings.button_text_color }};"
-            {% endif %}
+            class="{% render 'color-tone', tone: section.settings.button_tone %} w-full rounded-full px-6 py-3 text-base transition hover:opacity-90 md:w-auto"
           >
             {{- section.settings.button_label | default: 'Join' | escape -}}
           </button>
@@ -84,7 +77,7 @@
         </div>
       {%- endif -%}
 
-      <span data-message hidden class="text-sm md:text-center"></span>
+      <span data-message role="status" hidden class="text-sm md:text-center"></span>
     </form>
   </newsletter-form>
 </div>
@@ -99,7 +92,7 @@
       "content": "Text"
     },
     {
-      "type": "text",
+      "type": "inline_richtext",
       "id": "heading",
       "label": "Heading",
       "default": "Join our community"
@@ -127,14 +120,24 @@
       "default": "Join"
     },
     {
-      "type": "color",
-      "id": "button_color",
-      "label": "Button color"
-    },
-    {
-      "type": "color",
-      "id": "button_text_color",
-      "label": "Button text color"
+      "type": "select",
+      "id": "button_tone",
+      "label": "Button color",
+      "options": [
+        {
+          "value": "light",
+          "label": "Light"
+        },
+        {
+          "value": "dark",
+          "label": "Dark"
+        },
+        {
+          "value": "accent",
+          "label": "Accent"
+        }
+      ],
+      "default": "dark"
     },
     {
       "type": "select",
@@ -158,9 +161,33 @@
       "content": "Layout"
     },
     {
-      "type": "color",
-      "id": "background_color",
-      "label": "Background color"
+      "type": "select",
+      "id": "color_tone",
+      "label": "Background color",
+      "options": [
+        {
+          "value": "none",
+          "label": "Page background"
+        },
+        {
+          "value": "light",
+          "label": "Light"
+        },
+        {
+          "value": "dark",
+          "label": "Dark"
+        },
+        {
+          "value": "muted",
+          "label": "Muted"
+        },
+        {
+          "value": "accent",
+          "label": "Accent"
+        }
+      ],
+      "default": "none",
+      "info": "Uses the colors in Theme settings > Colors. Text color is set automatically so it stays readable."
     }
   ],
   "presets": [
