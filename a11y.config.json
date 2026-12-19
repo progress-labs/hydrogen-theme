@@ -132,6 +132,15 @@
       "click": "[popovertarget^='CountryList-']",
       "waitFor": "[id^='CountryList-']:popover-open",
       "optional": true
+    },
+    {
+      "name": "search suggestions",
+      "path": "/",
+      "viewport": "desktop",
+      "fill": "input[aria-controls='PredictiveSearch-desktop']",
+      "text": "a",
+      "waitFor": "#PredictiveSearch-desktop:not([hidden])",
+      "scope": "predictive-search:has(#PredictiveSearch-desktop)"
     }
   ]
 }

@@ -1,41 +1,104 @@
+{%- comment -%}
+  Section: Search results
+  Search box and product results, with storefront filtering and sorting (from
+  the Search & Discovery app). The facet-filters island updates results in
+  place; without it the form still submits.
+
+  Section settings:
+  | Setting          | Type     | Required |
+  |------------------|----------|----------|
+  | enable_filtering | checkbox | No       |
+  | enable_sorting   | checkbox | No       |
+{%- endcomment -%}
+
 <div class="grid w-full justify-items-start gap-8 p-6 py-8 md:p-8 lg:p-12">
   {%- content_for 'block', type: 'heading', id: 'heading', wrapper_class: 'max-w-prose' -%}
   {%- content_for 'block', type: 'search-input', id: 'search-input' -%}
 </div>
 
+{%- liquid
+  assign show_facets = false
+  if section.settings.enable_filtering and search.filters.size > 0
+    assign show_facets = true
+  elsif section.settings.enable_sorting
+    assign show_facets = true
+  endif
+  assign encoded_terms = search.terms | url_encode
+  assign clear_url = routes.search_url | append: '?q=' | append: encoded_terms | append: '&type=product&options%5Bprefix%5D=last'
+  if search.sort_by != blank
+    assign clear_url = clear_url | append: '&sort_by=' | append: search.sort_by
+  endif
+
+  assign filtered = false
+  for filter in search.filters
+    if filter.active_values.size > 0 or filter.min_value.value != null or filter.max_value.value != null
+      assign filtered = true
+    endif
+  endfor
+-%}
+
 {% if search.performed %}
-  {%- if search.results_count == 0 -%}
-    <div class="grid w-full gap-4 px-6 md:gap-8 md:px-8 lg:px-12">
-      <p class="max-w-prose text-copy opacity-50">
-        {{ 'general.search.no_results_html' | t: terms: search.terms | replace: '*', '' }}
-      </p>
-    </div>
-  {%- endif -%}
-  {%- if search.results_count != 0 -%}
-    {% paginate search.results by 24 %}
-      <div class="grid w-full grid-flow-row grid-cols-2 gap-2 gap-y-6 p-6 sm:grid-cols-3 md:gap-4 md:p-8 lg:grid-cols-4 lg:gap-6 lg:p-12">
-        {%- liquid
-          # Search is limited to products via type=product on the search forms,
-          # but guard on object_type so widening the search scope later can't
-          # render articles/pages through the product card.
-          assign card_sizes = '(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw'
-          for item in search.results
-            if item.object_type != 'product'
-              continue
-            endif
-            assign lazy_load = false
-            if forloop.index > 2
-              assign lazy_load = true
-            endif
-            content_for 'block', type: 'product-card', id: 'static-product-card', closest.product: item, lazy_load: lazy_load, sizes: card_sizes
-          endfor
+  <facet-filters client:visible data-section-id="{{ section.id }}" class="block">
+    <div
+      class="grid w-full gap-8 p-6 md:p-8 lg:p-12{% if show_facets %} lg:grid-cols-[16rem_minmax(0,1fr)]{% endif %}"
+      data-facets-root
+    >
+      {%- if show_facets -%}
+        {%- render 'facets',
+          results: search,
+          section_id: section.id,
+          action: routes.search_url,
+          clear_url: clear_url,
+          terms: search.terms,
+          enable_filtering: section.settings.enable_filtering,
+          enable_sorting: section.settings.enable_sorting
         -%}
+      {%- endif -%}
+
+      <div class="grid content-start gap-4 md:gap-8" data-facets-results>
+        {%- if search.results_count == 0 -%}
+          {%- if filtered -%}
+            <p class="max-w-prose text-copy">
+              <span data-facets-count>{{ 'general.facets.no_matches' | t }}</span>
+              <a href="{{ clear_url }}" class="underline underline-offset-4" data-facets-link>
+                {{- 'general.facets.clear_all' | t -}}
+              </a>
+            </p>
+          {%- else -%}
+            <p class="max-w-prose text-copy opacity-50" data-facets-count>
+              {{ 'general.search.no_results_html' | t: terms: search.terms | replace: '*', '' }}
+            </p>
+          {%- endif -%}
+        {%- else -%}
+          {% paginate search.results by 24 %}
+            <p class="text-fine opacity-60" data-facets-count>
+              {{- 'general.facets.product_count' | t: count: search.results_count -}}
+            </p>
+            <div class="grid grid-flow-row grid-cols-2 gap-2 gap-y-6 sm:grid-cols-3 md:gap-4 lg:gap-6{% unless show_facets %} lg:grid-cols-4{% endunless %}">
+              {%- liquid
+                # Search is limited to products via type=product on the search forms,
+                # but guard on object_type so widening the search scope later can't
+                # render articles/pages through the product card.
+                assign card_sizes = '(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw'
+                for item in search.results
+                  if item.object_type != 'product'
+                    continue
+                  endif
+                  assign lazy_load = false
+                  if forloop.index > 2
+                    assign lazy_load = true
+                  endif
+                  content_for 'block', type: 'product-card', id: 'static-product-card', closest.product: item, lazy_load: lazy_load, sizes: card_sizes
+                endfor
+              -%}
+            </div>
+            {%- render 'pagination', paginate: paginate -%}
+          {% endpaginate %}
+        {%- endif -%}
       </div>
-      <div class="px-6 pb-8 md:px-8 lg:px-12">
-        {%- render 'pagination', paginate: paginate -%}
-      </div>
-    {% endpaginate %}
-  {%- endif -%}
+    </div>
+    <p class="sr-only" role="status" data-facets-status></p>
+  </facet-filters>
 {% endif %}
 
 {% schema %}
@@ -43,6 +106,28 @@
   "name": "Search results",
   "enabled_on": {
     "templates": ["search"]
-  }
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "Filtering and sorting"
+    },
+    {
+      "type": "paragraph",
+      "content": "Choose which filters show in the Search & Discovery app in your Shopify admin."
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_filtering",
+      "label": "Show filters",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_sorting",
+      "label": "Show sorting",
+      "default": true
+    }
+  ]
 }
 {% endschema %}

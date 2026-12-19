@@ -64,7 +64,15 @@ describe('validateConfig', () => {
     config.states.push({ name: 'a', path: '/', click: 'button' })
     config.states.push({ name: 'b', path: '/' })
     expect(() => validateConfig(config)).toThrow(
-      /click needs waitFor[\s\S]*give showModal or click/
+      /click and fill need waitFor[\s\S]*give showModal, click or fill/
+    )
+  })
+
+  it('needs text and waitFor for fill states', () => {
+    const config = base()
+    config.states.push({ name: 'a', path: '/', fill: 'input' })
+    expect(() => validateConfig(config)).toThrow(
+      /click and fill need waitFor[\s\S]*fill needs text/
     )
   })
 

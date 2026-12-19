@@ -126,6 +126,8 @@ Not when the platform can do it. Hover, focus, transitions, `<details>` disclosu
 
 Check `frontend/islands/` first. `video-player`, `quantity-input`, `cart-drawer` and `header-drawer` probably already do what you need. For modals and drawers, reuse `<dialog>` with `lib/dialog.ts` rather than writing a new focus trap.
 
+To update part of a page from the server, render it in Liquid and fetch it through the [Section Rendering API](https://shopify.dev/docs/api/section-rendering) with the helpers in `frontend/lib/section-rendering.ts` (`SectionCache`, `swapChildren`, `announce`), as `facet-filters` (collection and search filtering) and `predictive-search` (header suggestions) do. Don't build markup in TypeScript. Keep the page working without the island: a GET form or a plain link the island takes over.
+
 ### Directives
 
 | Directive                | Hydrates                                                         | Use for                                     |
@@ -307,7 +309,7 @@ The **Accessibility** CI job pushes each PR's theme to a staging store as an unp
 **What it scans** is in `a11y.config.json`: one entry per template, at desktop (1280px) and mobile (375px), plus opened states (the cart drawer and the mobile menu). Pages whose URL depends on the store's content, such as a product or an article, use `from` and `link`: the scanner opens `from` and follows the first link matching the `link` selector. Before scanning, it adds a product to the cart so the cart page and drawer show line items.
 
 - **Adding a template?** Add a page for it to `a11y.config.json`, with `template` set to the file's name. A test fails until every file in `templates/` has a page or a reason in `skipTemplates`.
-- **Adding a drawer, modal or menu?** Add a state: `showModal` with the `<dialog>`'s selector, or `click` with the trigger and `waitFor` with what appears. Add `"optional": true` when the trigger depends on the store's content (a dropdown needs a menu with child links, the country picker needs more than one country): the state is then listed as skipped instead of failing. States are scanned on their own, so the rest of the page isn't reported twice.
+- **Adding a drawer, modal or menu?** Add a state: `showModal` with the `<dialog>`'s selector, `click` with the trigger and `waitFor` with what appears, or `fill` with an input's selector, the `text` to type into it and `waitFor` (the search suggestions state does this). Add `"optional": true` when the trigger depends on the store's content (a dropdown needs a menu with child links, the country picker needs more than one country): the state is then listed as skipped instead of failing. States are scanned on their own, so the rest of the page isn't reported twice.
 - Don't add to `exclude` to get a PR green. It's for markup Shopify injects (the preview bar, the privacy banner), not the theme's.
 
 **Run it locally** against `npm run dev`: `npm run a11y -- --base-url http://127.0.0.1:9292`. The first run may need `npx playwright install chromium`.

@@ -24,6 +24,9 @@
           "label": "Link"
         }
       }
+    },
+    "predictive_search": {
+      "name": "Predictive search"
     }
   },
   "blocks": {

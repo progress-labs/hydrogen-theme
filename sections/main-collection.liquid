@@ -1,35 +1,116 @@
-<div id="ProductGridContainer" class="grid w-full gap-4 border-none p-6 md:gap-8 md:p-8 lg:p-12">
-  {%- # Standard storefront event for apps: shopify:collection:view (lib/standard-events.ts) -%}
+{%- comment -%}
+  Section: Collection products
+  The collection's product grid with storefront filtering and sorting. Filters
+  come from the Search & Discovery app in the Shopify admin. The facet-filters
+  island updates the grid in place; without it the form still submits.
+
+  Section settings:
+  | Setting          | Type     | Required |
+  |------------------|----------|----------|
+  | enable_filtering | checkbox | No       |
+  | enable_sorting   | checkbox | No       |
+{%- endcomment -%}
+
+{%- liquid
+  assign show_facets = false
+  if section.settings.enable_filtering and collection.filters.size > 0
+    assign show_facets = true
+  elsif section.settings.enable_sorting
+    assign show_facets = true
+  endif
+  assign clear_url = collection.url
+  if collection.sort_by != blank
+    assign clear_url = collection.url | append: '?sort_by=' | append: collection.sort_by
+  endif
+-%}
+
+<facet-filters client:visible data-section-id="{{ section.id }}" class="block">
+  {%- # Standard storefront event for apps: shopify:collection:view (lib/standard-events.ts). Outside data-facets-root so filtering doesn't re-send it. -%}
   <view-event hidden view-event-payload="{{ collection | standard_event_data: 'view' | escape }}"></view-event>
-  {%- paginate collection.products by 12 -%}
-    <div
-      class="grid grid-flow-row grid-cols-2 gap-2 gap-y-6 md:grid-cols-3 md:gap-4 lg:grid-cols-4 lg:gap-6"
-      id="product-grid"
-      data-id="{{ section.id }}"
-    >
-      {%- liquid
-        assign card_sizes = '(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw'
-        for product in collection.products
-          assign lazy_load = false
-          assign fetch_priority = null
-          if forloop.index > 2
-            assign lazy_load = true
-          elsif forloop.first
-            assign fetch_priority = 'high'
-          endif
-          content_for 'block', type: 'product-card', id: 'static-product-card', closest.product: product, lazy_load: lazy_load, sizes: card_sizes, fetchpriority: fetch_priority
-        endfor
+  <div
+    id="ProductGridContainer"
+    class="grid w-full gap-8 border-none p-6 md:p-8 lg:p-12{% if show_facets %} lg:grid-cols-[16rem_minmax(0,1fr)]{% endif %}"
+    data-facets-root
+  >
+    {%- if show_facets -%}
+      {%- render 'facets',
+        results: collection,
+        section_id: section.id,
+        action: collection.url,
+        clear_url: clear_url,
+        enable_filtering: section.settings.enable_filtering,
+        enable_sorting: section.settings.enable_sorting
       -%}
+    {%- endif -%}
+
+    <div class="grid content-start gap-4 md:gap-8" data-facets-results>
+      {%- paginate collection.products by 12 -%}
+        {%- if collection.products.size == 0 -%}
+          <p class="text-copy">
+            <span data-facets-count>{{ 'general.facets.no_matches' | t }}</span>
+            <a href="{{ clear_url }}" class="underline underline-offset-4" data-facets-link>
+              {{- 'general.facets.clear_all' | t -}}
+            </a>
+          </p>
+        {%- else -%}
+          <p class="text-fine opacity-60" data-facets-count>
+            {{- 'general.facets.product_count' | t: count: collection.products_count -}}
+          </p>
+        {%- endif -%}
+
+        <div
+          class="grid grid-flow-row grid-cols-2 gap-2 gap-y-6 md:grid-cols-3 md:gap-4 lg:gap-6{% unless show_facets %} lg:grid-cols-4{% endunless %}"
+          id="product-grid"
+          data-id="{{ section.id }}"
+        >
+          {%- liquid
+            assign card_sizes = '(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw'
+            for product in collection.products
+              assign lazy_load = false
+              assign fetch_priority = null
+              if forloop.index > 2
+                assign lazy_load = true
+              elsif forloop.first
+                assign fetch_priority = 'high'
+              endif
+              content_for 'block', type: 'product-card', id: 'static-product-card', closest.product: product, lazy_load: lazy_load, sizes: card_sizes, fetchpriority: fetch_priority
+            endfor
+          -%}
+        </div>
+        {%- render 'pagination', paginate: paginate, anchor: '#product-grid' -%}
+      {%- endpaginate -%}
     </div>
-    {%- render 'pagination', paginate: paginate, anchor: '#product-grid' -%}
-  {%- endpaginate -%}
-</div>
+  </div>
+  <p class="sr-only" role="status" data-facets-status></p>
+</facet-filters>
 
 {% schema %}
 {
   "name": "Collection products",
   "enabled_on": {
     "templates": ["collection"]
-  }
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "Filtering and sorting"
+    },
+    {
+      "type": "paragraph",
+      "content": "Choose which filters show in the Search & Discovery app in your Shopify admin."
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_filtering",
+      "label": "Show filters",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_sorting",
+      "label": "Show sorting",
+      "default": true
+    }
+  ]
 }
 {% endschema %}

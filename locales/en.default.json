@@ -34,7 +34,23 @@
       "submit": "Go",
       "no_results_html": "Your search for \"{{ terms }}\" did not yield any results."
     },
-    "continue_shopping": "Continue shopping"
+    "continue_shopping": "Continue shopping",
+    "facets": {
+      "filter_and_sort": "Filter and sort",
+      "sort_by": "Sort by",
+      "apply": "Apply",
+      "active_filters": "Active filters",
+      "clear_all": "Clear all",
+      "remove_filter": "Remove filter {{ filter }}: {{ value }}",
+      "price_from": "From",
+      "price_to": "To",
+      "price_range": "{{ min }} to {{ max }}",
+      "product_count": {
+        "one": "{{ count }} product",
+        "other": "{{ count }} products"
+      },
+      "no_matches": "No products match these filters."
+    }
   },
   "newsletter": {
     "label": "Email",
@@ -90,6 +106,20 @@
     },
     "collection_template": {
       "title": "Collection"
+    },
+    "predictive_search": {
+      "label": "Search suggestions",
+      "suggestions": "Suggestions",
+      "products": "Products",
+      "collections": "Collections",
+      "articles": "Articles",
+      "pages": "Pages",
+      "search_for": "Search for “{{ terms }}”",
+      "results_count": {
+        "one": "{{ count }} suggestion. Use the arrow keys to browse.",
+        "other": "{{ count }} suggestions. Use the arrow keys to browse."
+      },
+      "no_results": "No suggestions for “{{ terms }}”. Press Enter to search."
     }
   },
   "onboarding": {
