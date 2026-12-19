@@ -1,16 +1,17 @@
 {%- liquid
   assign container_class = 'bg-contrast/80 text-primary'
   assign input_class = 'focus:border-primary/20'
-
-  assign header_tag = 'div'
-  if section.settings.enable_sticky_header
-    assign header_tag = 'sticky-header'
-  endif
 -%}
 
-<{{ header_tag }}
-  {% if header_tag == 'sticky-header' %}
-    client:idle
+{%- comment -%}
+  The sticky header is CSS only (`.sticky-header` in frontend/styles/components.css):
+  the section sticks to the top, hides while the shopper scrolls down and comes
+  back when they scroll up, in browsers with scroll-state container queries.
+  Elsewhere it simply stays stuck to the top.
+{%- endcomment -%}
+<div
+  {% if section.settings.enable_sticky_header %}
+    class="sticky-header"
   {% endif %}
 >
   <header
@@ -88,7 +89,7 @@
       </a>
     </div>
   </header>
-</{{ header_tag }}>
+</div>
 
 {%- liquid
   # Logo and social profiles come from Settings > Brand in the Shopify admin.

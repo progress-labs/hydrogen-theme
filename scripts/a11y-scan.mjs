@@ -337,7 +337,15 @@ async function main() {
           throw new Error(`${state.name}: ${state.showModal} not found`)
         }
       } else {
-        await page.locator(state.click).first().click()
+        const trigger = page.locator(state.click).first()
+        if ((await trigger.count()) === 0) {
+          if (state.optional) {
+            skipped.push({ name: state.name, reason: 'not on the page' })
+            continue
+          }
+          throw new Error(`${state.name}: ${state.click} not found`)
+        }
+        await trigger.click()
       }
       await page.waitForSelector(state.waitFor ?? `${state.showModal}[open]`)
       await settle(page)

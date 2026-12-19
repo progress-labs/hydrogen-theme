@@ -116,6 +116,22 @@
       "viewport": "mobile",
       "click": "[commandfor='menu-drawer'][command='show-modal']",
       "waitFor": "#menu-drawer[open]"
+    },
+    {
+      "name": "header dropdown menu",
+      "path": "/",
+      "viewport": "desktop",
+      "click": "[popovertarget^='HeaderMenu-']",
+      "waitFor": "[id^='HeaderMenu-']:popover-open",
+      "optional": true
+    },
+    {
+      "name": "country picker",
+      "path": "/",
+      "viewport": "desktop",
+      "click": "[popovertarget^='CountryList-']",
+      "waitFor": "[id^='CountryList-']:popover-open",
+      "optional": true
     }
   ]
 }

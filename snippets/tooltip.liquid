@@ -1,0 +1,45 @@
+{%- doc -%}
+  Renders an info button that shows a short note (a "toggletip"). The note is
+  a native popover, opened by the button through `popovertarget` and placed
+  beside it with CSS anchor positioning (`.anchored-popover` in
+  frontend/styles/components.css). No JavaScript: the browser handles opening,
+  Escape, clicking outside, focus order and the button's expanded state.
+
+  It opens on click or tap, not hover, so it works the same with a mouse, a
+  finger and a keyboard, and stays open until dismissed (WCAG 1.4.13).
+
+  Render it next to, not inside, a <label>: a button inside a label is
+  confusing to screen readers.
+
+  @param {string} id - Unique on the page, letters, digits, - and _ only. Also names the anchor.
+  @param {string} text - The note, plain text. Escaped here.
+  @param {string} [label] - The button's accessible name. Defaults to "More information".
+
+  @example
+  {% render 'tooltip', id: 'PlanInfo-123', text: plan.description %}
+{%- enddoc -%}
+
+{%- liquid
+  assign button_label = label
+  if button_label == blank
+    assign button_label = 'accessibility.more_information' | t
+  endif
+-%}
+
+<button
+  type="button"
+  class="inline-flex size-6 shrink-0 items-center justify-center rounded-full text-primary/70 hover:text-primary"
+  popovertarget="{{ id }}"
+  style="anchor-name: --{{ id }}"
+  aria-label="{{ button_label | escape }}"
+>
+  {%- render 'icon-info' -%}
+</button>
+<div
+  id="{{ id }}"
+  class="anchored-popover anchored-popover-tooltip max-w-xs rounded bg-primary px-3 py-2 text-fine text-contrast"
+  style="position-anchor: --{{ id }}"
+  popover
+>
+  {{- text | escape -}}
+</div>

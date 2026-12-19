@@ -45,6 +45,7 @@
   "accessibility": {
     "skip_to_text": "Skip to content",
     "close": "Close",
+    "more_information": "More information",
     "unit_price_separator": "per",
     "link_messages": {
       "new_window": "Opens in a new window."
