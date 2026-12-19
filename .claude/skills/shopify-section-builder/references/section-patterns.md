@@ -155,7 +155,7 @@ Look in `sections/` before building one of these: several already exist.
 | Testimonials / reviews | `testimonials`, `reviews-simple`        | Section blocks with `limit`                                                                  |
 | Feature grid           | `four-column-grid`, `content-spotlight` |                                                                                              |
 | Newsletter             | `email-signup`, `email-signup-banner`   | `email-signup` uses the `newsletter-form` island                                             |
-| FAQ / accordion        | (use the `details` block)               | Native `<details>`; `details-disclosure` island for extras                                   |
+| FAQ / accordion        | (use the `details` block)               | Native `<details>`, no island                                                                |
 | Slideshow / carousel   | (none yet)                              | Prefer CSS scroll-snap; add an island only for autoplay or dots                              |
 
 ---
