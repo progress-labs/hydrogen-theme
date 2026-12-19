@@ -332,16 +332,11 @@ Automated checks catch roughly a third of WCAG failures. They don't replace a ke
 
 Build output is never committed on a feature branch or to `main`. That covers `assets/*.min.*`, `assets/.vite/` and the generated `snippets/vite-tag.liquid` and `snippets/island-preload.liquid`, all of which are gitignored. `npm run dev` and `npm run build` write them locally, and the Verify job fails if any of them is committed.
 
-When a PR merges, the **Theme build branch** CI job (`scripts/build-theme-branch.sh`) builds `main` and commits the result to the `theme-build` branch. Shopify's GitHub integration tracks `theme-build`, not `main`, so a store only ever gets a build of reviewed, green code.
+When a PR merges, the **Production build branch** CI job (`scripts/build-theme-branch.sh`) builds `main` and commits the result to the `production-build` branch. Shopify's GitHub integration tracks `production-build`, not `main`, so a store only ever gets a build of reviewed, green code.
 
-Shopify commits to `theme-build` too, whenever someone edits the connected theme in the theme editor or the code editor. The build job merges `main` into the branch and never force-pushes, so those edits are kept. Where `main` changed the same lines, `main` wins. The **Theme editor sync** workflow (`.github/workflows/theme-editor-sync.yml`) opens a "Sync theme edits from Shopify" PR into `main` for every such edit, and later edits are added to that PR while it's open. Merge it promptly to keep `main` and the live theme in step. Never commit to `theme-build` by hand, and never point a store at `main`: it has no built assets.
+Shopify commits to `production-build` too, whenever someone edits the connected theme in the theme editor or the code editor. The build job merges `main` into the branch and never force-pushes, so those edits are kept. Where `main` changed the same lines, `main` wins. The **Theme editor sync** workflow (`.github/workflows/theme-editor-sync.yml`) opens a "Sync theme edits from Shopify" PR into `main` for every such edit, and later edits are added to that PR while it's open. Merge it promptly to keep `main` and the live theme in step. Never commit to `production-build` by hand, and never point a store at `main`: it has no built assets.
 
-Setup, once per repo:
-
-1. In GitHub, turn on **Settings > Actions > General > Allow GitHub Actions to create and approve pull requests**, so the sync workflow can open its PR.
-2. Merge a PR to `main` so CI creates `theme-build`.
-3. In Shopify admin, go to **Online Store > Themes > Add theme > Connect from GitHub** and pick this repo's `theme-build` branch. Shopify adds it as a new theme; a theme already connected to `main` can't be switched to another branch.
-4. Copy over any theme editor content that only lives on the old theme, check the new one in preview, then publish it and disconnect or delete the old one.
+To connect a store, follow [Connecting a store](../README.md#connecting-a-store) in the README.
 
 ## Before you open a PR
 

@@ -4,13 +4,13 @@
  * - git tracks build output: built assets (assets/*.min.*), the Vite
  *   manifest, or the generated snippets (vite-tag, island-preload). They
  *   are gitignored and built in CI on merge to main, then committed to the
- *   theme-build branch that Shopify's GitHub integration tracks. Committing
+ *   production-build branch that Shopify's GitHub integration tracks. Committing
  *   them on feature branches is what made every parallel PR conflict.
  * - the manifest names a file that isn't in assets/, or assets/ holds a
  *   built file the manifest doesn't name (an orphan from an earlier build
  *   that the clean plugin missed; it would ship to Shopify).
  *
- * CI runs it in the Verify job and in the theme-build job, before that job
+ * CI runs it in the Verify job and in the production-build job, before that job
  * commits the fresh build. See docs/conventions.md#built-assets.
  */
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
