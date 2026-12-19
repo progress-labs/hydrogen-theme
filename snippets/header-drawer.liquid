@@ -17,7 +17,7 @@
     aria-haspopup="dialog"
     aria-label="{{ 'sections.header.menu' | t }}"
   >
-    {% render 'icon-menu' %}
+    {% render 'icon', name: 'menu' %}
   </button>
   <dialog id="menu-drawer" class="dialog drawer drawer-start z-20" aria-labelledby="menu-drawer-heading">
     <div class="flex h-nav items-center justify-between px-6 sm:px-8 md:px-12">
@@ -31,7 +31,7 @@
         command="close"
         aria-label="{{ 'accessibility.close' | t }}"
       >
-        {%- render 'icon-close' -%}
+        {%- render 'icon', name: 'close' -%}
       </button>
     </div>
     <nav class="grid gap-4 px-6 py-6 text-copy after:block after:h-nav after:content-[''] sm:gap-6 sm:px-12 sm:py-8">
@@ -42,7 +42,7 @@
             <summary class="flex cursor-pointer list-none items-center justify-between [&::-webkit-details-marker]:hidden">
               {{- link.title | escape -}}
               <span class="transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden="true">
-                {%- render 'icon-caret' -%}
+                {%- render 'icon', name: 'caret' -%}
               </span>
             </summary>
             <ul class="mt-4 grid gap-4 ps-4" role="list">

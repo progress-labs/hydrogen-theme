@@ -22,7 +22,7 @@
             style="anchor-name: --{{ menu_id }}"
           >
             {{- link.title | escape -}}
-            {%- render 'icon-caret' -%}
+            {%- render 'icon', name: 'caret' -%}
           </button>
           <div
             id="{{ menu_id }}"

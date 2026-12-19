@@ -4,7 +4,7 @@
       <h2 class="flex justify-between text-lead font-body-weight-bold">
         {{ block.settings.title | default: block.settings.page.title }}
         <span class="h-5 w-5 [details[open]_&]:rotate-180">
-          {% render 'icon-caret' %}
+          {% render 'icon', name: 'caret' %}
         </span>
       </h2>
     </summary>

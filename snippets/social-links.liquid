@@ -36,23 +36,23 @@
             {%- # render needs a static snippet name, so the icon is picked with case -%}
             {%- case platform -%}
               {%- when 'twitter' -%}
-                {%- render 'icon-twitter' -%}
+                {%- render 'icon', name: 'twitter' -%}
               {%- when 'facebook' -%}
-                {%- render 'icon-facebook' -%}
+                {%- render 'icon', name: 'facebook' -%}
               {%- when 'pinterest' -%}
-                {%- render 'icon-pinterest' -%}
+                {%- render 'icon', name: 'pinterest' -%}
               {%- when 'instagram' -%}
-                {%- render 'icon-instagram' -%}
+                {%- render 'icon', name: 'instagram' -%}
               {%- when 'tiktok' -%}
-                {%- render 'icon-tiktok' -%}
+                {%- render 'icon', name: 'tiktok' -%}
               {%- when 'tumblr' -%}
-                {%- render 'icon-tumblr' -%}
+                {%- render 'icon', name: 'tumblr' -%}
               {%- when 'snapchat' -%}
-                {%- render 'icon-snapchat' -%}
+                {%- render 'icon', name: 'snapchat' -%}
               {%- when 'youtube' -%}
-                {%- render 'icon-youtube' -%}
+                {%- render 'icon', name: 'youtube' -%}
               {%- when 'vimeo' -%}
-                {%- render 'icon-vimeo' -%}
+                {%- render 'icon', name: 'vimeo' -%}
             {%- endcase -%}
             {%- assign social_label_key = 'general.social.links.' | append: platform -%}
             <span class="sr-only">{{ social_label_key | t }}</span>
