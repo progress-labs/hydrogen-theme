@@ -1,15 +1,16 @@
 {%- liquid
   assign container_class = 'bg-contrast/80 text-primary'
-
-  assign header_tag = 'div'
-  if section.settings.enable_sticky_header
-    assign header_tag = 'sticky-header'
-  endif
 -%}
 
-<{{ header_tag }}
-  {% if header_tag == 'sticky-header' %}
-    client:idle
+{%- comment -%}
+  The sticky header is CSS only (`.sticky-header` in frontend/styles/components.css):
+  the section sticks to the top, hides while the shopper scrolls down and comes
+  back when they scroll up, in browsers with scroll-state container queries.
+  Elsewhere it simply stays stuck to the top.
+{%- endcomment -%}
+<div
+  {% if section.settings.enable_sticky_header %}
+    class="sticky-header"
   {% endif %}
 >
   <header
@@ -33,22 +34,23 @@
     <div class="flex w-full items-center justify-end gap-4 lg:w-auto lg:gap-1">
       {%- render 'header-search', variant: 'desktop' -%}
 
+      {%- comment -%}
+        Shopify's account component: a sign-in avatar for signed-out shoppers and
+        an account sheet (orders, profile, the menu below) for signed-in ones. It
+        replaces a hand-rolled account link, and is a Theme Store requirement for
+        customer accounts. Shops still on legacy accounts get an avatar that links
+        straight to sign-in. https://shopify.dev/docs/storefronts/themes/customer-engagement/account-component
+      {%- endcomment -%}
       {%- if shop.customer_accounts_enabled -%}
-        <a
-          href="{%- if customer -%}{{ routes.account_url }}{%- else -%}{{ routes.account_login_url }}{%- endif -%}"
+        <shopify-account
+          menu="{{ section.settings.customer_account_menu | default: 'customer-account-main-menu' }}"
           class="flex h-8 w-8 items-center justify-center"
         >
-          {% render 'icon-account' %}
-          <span class="sr-only">
-            {%- liquid
-              if customer
-                echo 'customer.account_fallback' | t
-              else
-                echo 'customer.log_in' | t
-              endif
-            -%}
+          <span slot="signed-out-avatar" class="flex h-8 w-8 items-center justify-center">
+            {% render 'icon-account' %}
+            <span class="sr-only">{{ 'customer.log_in' | t }}</span>
           </span>
-        </a>
+        </shopify-account>
       {%- endif -%}
 
       <a href="{{ routes.cart_url }}" class="relative flex h-8 w-8 items-center justify-center" id="cart-icon-bubble">
@@ -56,7 +58,7 @@
       </a>
     </div>
   </header>
-</{{ header_tag }}>
+</div>
 
 {%- liquid
   # Logo and social profiles come from Settings > Brand in the Shopify admin.
@@ -123,6 +125,13 @@
     {
       "type": "paragraph",
       "content": "Your logo and social links come from the Shopify admin under Settings > Brand."
+    },
+    {
+      "type": "link_list",
+      "id": "customer_account_menu",
+      "label": "Customer account menu",
+      "default": "customer-account-main-menu",
+      "info": "Links in the account sheet shoppers open from the account icon. Use the same menu as your customer account pages."
     }
   ]
 }

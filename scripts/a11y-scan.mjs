@@ -339,13 +339,22 @@ async function main() {
           }
           throw new Error(`${state.name}: ${state.showModal} not found`)
         }
-      } else if (state.click) {
-        await page.locator(state.click).first().click()
       } else {
-        // Type like a shopper, so input listeners (predictive search) fire.
-        const field = page.locator(state.fill).first()
-        await field.click()
-        await field.pressSequentially(state.text)
+        const trigger = page.locator(state.click ?? state.fill).first()
+        if ((await trigger.count()) === 0) {
+          if (state.optional) {
+            skipped.push({ name: state.name, reason: 'not on the page' })
+            continue
+          }
+          throw new Error(
+            `${state.name}: ${state.click ?? state.fill} not found`
+          )
+        }
+        await trigger.click()
+        if (state.fill) {
+          // Type like a shopper, so input listeners (predictive search) fire.
+          await trigger.pressSequentially(state.text)
+        }
       }
       await page.waitForSelector(state.waitFor ?? `${state.showModal}[open]`)
       await settle(page)

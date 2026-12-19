@@ -81,6 +81,7 @@
     </script>
 
     {% render 'theme-global-object' %}
+    {% render 'view-transitions' %}
 
     {%- liquid
       render 'vite-tag' with 'theme.css', preload_stylesheet: true
@@ -98,6 +99,16 @@
         render 'island-preload', island: 'cart-drawer-items'
       endif
     -%}
+
+    {%- comment -%}
+      Shopify's standard actions (Shopify.actions.updateCart / openCart) take
+      the first configuration they're given, so register ours here, above
+      content_for_header, before any app script can. The theme entrypoint
+      (a module, run before DOMContentLoaded) defines the function.
+    {%- endcomment -%}
+    <script>
+      document.addEventListener('DOMContentLoaded', () => window.__configureStandardActions?.())
+    </script>
 
     {{ content_for_header }}
 
@@ -141,7 +152,7 @@
     </script>
   </head>
 
-  <body class="flex min-h-full flex-col font-body font-body-weight">
+  <body class="flex min-h-full flex-col font-body font-body-weight{% if settings.animations_reveal_sections %} reveal-sections{% endif %}">
     <a
       href="#MainContent"
       class="button sr-only bg-primary text-contrast focus:not-sr-only focus:absolute focus:z-50 focus:px-6 focus:py-3"

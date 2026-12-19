@@ -27,9 +27,10 @@ One row per feature:
 
 - **Tag- and metafield-driven behaviour**: badges, size charts, product tabs and upsells driven by product tags or metafields. Search for `product.tags contains`, `metafields.`, `metaobjects.` and record the namespaces and keys: they're content the new theme must read.
 - **Alternate templates**: `product.<suffix>.json`, `page.<suffix>.json`, `collection.<suffix>.json` usually mean a distinct feature (a landing page, a bundle product, a wholesale page). Each needs a home in the port.
-- **Customer and account templates**: classic customer account templates (`templates/customers/`) versus new customer accounts. Check which the store uses.
+- **Customer and account templates**: classic customer account templates (`templates/customers/`) versus new customer accounts. Check which the store uses. Legacy accounts are deprecated, and the starter uses new accounts with the `<shopify-account>` component, so a store on legacy accounts moves as part of the port.
 - **Checkout**: `checkout.liquid` customisations, Scripts and checkout apps don't move with the theme. Note them, and note that checkout extensibility replaces them.
 - **Bespoke JavaScript**: custom elements and asset scripts that don't match a known feature. Read them; they're often the hardest thing to port.
+- **Apps loaded by script tag**: apps that inject a script tag show up only in the live page source (the `urls` list in the `asyncLoad` function from `content_for_header`), not in the theme. Script tags stop running on March 1, 2027, so record each as "Powered by: App (name), script tag" and flag it at risk unless the app offers an app embed.
 - **Apps with theme code**: older apps injected snippets into the theme (`snippets/` named after the app, scripts in `layout/theme.liquid`). Modern ones use app blocks and embeds. Leftover injected code from uninstalled apps is common and safe to drop, but confirm with the client.
 
 ## Writing it up

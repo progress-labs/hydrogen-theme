@@ -5,13 +5,14 @@
 
 {%- comment -%}
   Only the fields read by variant-selects.ts / variant-radios.ts are
-  serialized (id, available, options) — `product.variants | json` ships the
-  entire variant object per variant, which is 100s of KB on large products.
+  serialized (id, available, options, and title and price for the
+  shopify:product:select standard event) — `product.variants | json` ships
+  the entire variant object per variant, which is 100s of KB on large products.
 {%- endcomment -%}
 {%- capture variant_json -%}
   [
     {%- for variant in product.variants -%}
-      {"id":{{ variant.id }},"available":{{ variant.available }},"options":{{ variant.options | json }}}
+      {"id":{{ variant.id }},"available":{{ variant.available }},"options":{{ variant.options | json }},"title":{{ variant.title | json }},"price":{{ variant.price }}}
       {%- unless forloop.last -%},{%- endunless -%}
     {%- endfor -%}
   ]
@@ -23,6 +24,11 @@
       class="no-js:hidden mb-10 grid gap-4"
       data-section="{{ section.id }}"
       data-url="{{ product.url }}"
+      data-product-id="{{ product.id }}"
+      data-product-title="{{ product.title | escape }}"
+      data-product-handle="{{ product.handle }}"
+      data-option-names="{{ product.options | json | escape }}"
+      data-currency="{{ cart.currency.iso_code }}"
       {{ block.shopify_attributes }}
       client:idle
     >
@@ -61,6 +67,11 @@
       class="no-js:hidden mb-10 grid gap-4"
       data-section="{{ section.id }}"
       data-url="{{ product.url }}"
+      data-product-id="{{ product.id }}"
+      data-product-title="{{ product.title | escape }}"
+      data-product-handle="{{ product.handle }}"
+      data-option-names="{{ product.options | json | escape }}"
+      data-currency="{{ cart.currency.iso_code }}"
       {{ block.shopify_attributes }}
       client:idle
     >

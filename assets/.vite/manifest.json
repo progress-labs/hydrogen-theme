@@ -11,12 +11,20 @@
     "file": "section-rendering.4gavVuYY.min.js",
     "name": "section-rendering"
   },
+  "_standard-events.DVpZw8Dz.min.js": {
+    "file": "standard-events.DVpZw8Dz.min.js",
+    "name": "standard-events",
+    "imports": [
+      "frontend/entrypoints/theme.ts",
+      "frontend/lib/dialkit-panel.ts"
+    ]
+  },
   "_view-transition.RB9JjfB_.min.js": {
     "file": "view-transition.RB9JjfB_.min.js",
     "name": "view-transition"
   },
   "frontend/entrypoints/theme.css": {
-    "file": "theme.BThetqrW.min.css",
+    "file": "theme.CHgmI_20.min.css",
     "name": "theme",
     "names": [
       "theme.css"
@@ -25,7 +33,7 @@
     "isEntry": true
   },
   "frontend/entrypoints/theme.ts": {
-    "file": "theme.BGR9TpFd.min.js",
+    "file": "theme.BfmqOQgg.min.js",
     "name": "theme",
     "src": "frontend/entrypoints/theme.ts",
     "isEntry": true,
@@ -35,10 +43,8 @@
       "frontend/islands/cart-items.ts",
       "frontend/islands/cart-note.ts",
       "frontend/islands/cart-remove-button.ts",
-      "frontend/islands/details-disclosure.ts",
       "frontend/islands/facet-filters.ts",
       "frontend/islands/header-drawer.ts",
-      "frontend/islands/localization-form.ts",
       "frontend/islands/newsletter-form.ts",
       "frontend/islands/password-modal.ts",
       "frontend/islands/predictive-search.ts",
@@ -46,16 +52,16 @@
       "frontend/islands/product-recommendations.ts",
       "frontend/islands/quantity-input.ts",
       "frontend/islands/selling-plan-picker.ts",
-      "frontend/islands/sticky-header.ts",
       "frontend/islands/variant-radios.ts",
       "frontend/islands/variant-selects.ts",
       "frontend/islands/video-player.ts",
       "frontend/lib/dialkit-panel.ts",
+      "_standard-events.DVpZw8Dz.min.js",
       "frontend/lib/sentry.ts"
     ]
   },
   "frontend/islands/cart-drawer-items.ts": {
-    "file": "cart-drawer-items.gYI40ocs.min.js",
+    "file": "cart-drawer-items.CdodDU4d.min.js",
     "name": "cart-drawer-items",
     "src": "frontend/islands/cart-drawer-items.ts",
     "isDynamicEntry": true,
@@ -64,7 +70,7 @@
     ]
   },
   "frontend/islands/cart-drawer.ts": {
-    "file": "cart-drawer.DYhAfoTY.min.js",
+    "file": "cart-drawer.D8ycs_C2.min.js",
     "name": "cart-drawer",
     "src": "frontend/islands/cart-drawer.ts",
     "isDynamicEntry": true,
@@ -76,7 +82,7 @@
     ]
   },
   "frontend/islands/cart-items.ts": {
-    "file": "cart-items.BDUzQVi6.min.js",
+    "file": "cart-items.DT9o_y77.min.js",
     "name": "cart-items",
     "src": "frontend/islands/cart-items.ts",
     "isDynamicEntry": true,
@@ -87,7 +93,7 @@
     ]
   },
   "frontend/islands/cart-note.ts": {
-    "file": "cart-note.ht1shvEW.min.js",
+    "file": "cart-note.D-UCosAA.min.js",
     "name": "cart-note",
     "src": "frontend/islands/cart-note.ts",
     "isDynamicEntry": true,
@@ -96,22 +102,13 @@
     ]
   },
   "frontend/islands/cart-remove-button.ts": {
-    "file": "cart-remove-button.D6r6zwla.min.js",
+    "file": "cart-remove-button.Bm0DPdTs.min.js",
     "name": "cart-remove-button",
     "src": "frontend/islands/cart-remove-button.ts",
     "isDynamicEntry": true
   },
-  "frontend/islands/details-disclosure.ts": {
-    "file": "details-disclosure.DVkOxh2t.min.js",
-    "name": "details-disclosure",
-    "src": "frontend/islands/details-disclosure.ts",
-    "isDynamicEntry": true,
-    "imports": [
-      "_dom.C9pC9ZWi.min.js"
-    ]
-  },
   "frontend/islands/facet-filters.ts": {
-    "file": "facet-filters.CiSkGy4M.min.js",
+    "file": "facet-filters.Dgad_tj8.min.js",
     "name": "facet-filters",
     "src": "frontend/islands/facet-filters.ts",
     "isDynamicEntry": true,
@@ -129,15 +126,6 @@
     "imports": [
       "_dom.C9pC9ZWi.min.js",
       "_dialog.B0kzQTxE.min.js"
-    ]
-  },
-  "frontend/islands/localization-form.ts": {
-    "file": "localization-form.CB7pp3gV.min.js",
-    "name": "localization-form",
-    "src": "frontend/islands/localization-form.ts",
-    "isDynamicEntry": true,
-    "imports": [
-      "_dom.C9pC9ZWi.min.js"
     ]
   },
   "frontend/islands/newsletter-form.ts": {
@@ -160,7 +148,7 @@
     ]
   },
   "frontend/islands/predictive-search.ts": {
-    "file": "predictive-search.CtyMujFG.min.js",
+    "file": "predictive-search.Dxi4Hf3N.min.js",
     "name": "predictive-search",
     "src": "frontend/islands/predictive-search.ts",
     "isDynamicEntry": true,
@@ -171,7 +159,7 @@
     ]
   },
   "frontend/islands/product-form.ts": {
-    "file": "product-form.CvQGVT92.min.js",
+    "file": "product-form.zw3X02qq.min.js",
     "name": "product-form",
     "src": "frontend/islands/product-form.ts",
     "isDynamicEntry": true,
@@ -181,7 +169,7 @@
     ]
   },
   "frontend/islands/product-recommendations.ts": {
-    "file": "product-recommendations.iCJNWGwh.min.js",
+    "file": "product-recommendations.BtSj_Hab.min.js",
     "name": "product-recommendations",
     "src": "frontend/islands/product-recommendations.ts",
     "isDynamicEntry": true,
@@ -204,14 +192,8 @@
     "src": "frontend/islands/selling-plan-picker.ts",
     "isDynamicEntry": true
   },
-  "frontend/islands/sticky-header.ts": {
-    "file": "sticky-header.B52TpWit.min.js",
-    "name": "sticky-header",
-    "src": "frontend/islands/sticky-header.ts",
-    "isDynamicEntry": true
-  },
   "frontend/islands/variant-radios.ts": {
-    "file": "variant-radios.zzNgex5s.min.js",
+    "file": "variant-radios.-63oBuQ0.min.js",
     "name": "variant-radios",
     "src": "frontend/islands/variant-radios.ts",
     "isDynamicEntry": true,
@@ -221,13 +203,14 @@
     ]
   },
   "frontend/islands/variant-selects.ts": {
-    "file": "variant-selects.C5fSkhbE.min.js",
+    "file": "variant-selects.Df6fXv76.min.js",
     "name": "variant-selects",
     "src": "frontend/islands/variant-selects.ts",
     "isDynamicEntry": true,
     "imports": [
       "frontend/entrypoints/theme.ts",
-      "_dom.C9pC9ZWi.min.js"
+      "_dom.C9pC9ZWi.min.js",
+      "_standard-events.DVpZw8Dz.min.js"
     ]
   },
   "frontend/islands/video-player.ts": {
@@ -240,7 +223,7 @@
     ]
   },
   "frontend/lib/dialkit-panel.ts": {
-    "file": "dialkit-panel.CXtPV-s-.min.js",
+    "file": "dialkit-panel.5wYRtNdW.min.js",
     "name": "dialkit-panel",
     "src": "frontend/lib/dialkit-panel.ts",
     "isDynamicEntry": true,
@@ -249,7 +232,7 @@
     ]
   },
   "frontend/lib/sentry-replay.ts": {
-    "file": "sentry-replay.CVEi2Fy8.min.js",
+    "file": "sentry-replay.DlYxHvqz.min.js",
     "name": "sentry-replay",
     "src": "frontend/lib/sentry-replay.ts",
     "isDynamicEntry": true,
@@ -258,7 +241,7 @@
     ]
   },
   "frontend/lib/sentry.ts": {
-    "file": "sentry.D6xJ-EUr.min.js",
+    "file": "sentry.D7B1WMss.min.js",
     "name": "sentry",
     "src": "frontend/lib/sentry.ts",
     "isDynamicEntry": true,

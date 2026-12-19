@@ -125,3 +125,156 @@ html:has(dialog[open]:modal) {
     }
   }
 }
+
+/* Anchored popovers: dropdown menus, the country picker and tooltips.
+   The trigger is a <button popovertarget="ID" style="anchor-name: --ID">
+   and the panel a <div id="ID" popover style="position-anchor: --ID">.
+   The browser opens and closes it, handles Escape and clicking outside,
+   puts the panel next in the tab order after its button and exposes the
+   button's expanded state, so none of this needs JavaScript.
+   Without anchor positioning the panel keeps the browser's default popover
+   placement, centred in the viewport: still usable, just not attached. */
+.anchored-popover {
+  color: inherit;
+
+  @supports (position-area: block-end) {
+    margin: 0.5rem 0 0;
+    inset: auto;
+    position-area: block-end span-inline-end;
+    position-try-fallbacks:
+      flip-block,
+      flip-inline,
+      flip-block flip-inline;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition-property: opacity, translate, display, overlay;
+    transition-duration: 150ms;
+    transition-behavior: allow-discrete;
+    opacity: 0;
+    translate: 0 -0.25rem;
+
+    &:popover-open {
+      opacity: 1;
+      translate: 0 0;
+    }
+
+    @starting-style {
+      &:popover-open {
+        opacity: 0;
+        translate: 0 -0.25rem;
+      }
+    }
+  }
+}
+
+/* As wide as the button that opens it (the country picker). */
+.anchored-popover-match-width {
+  @supports (position-area: block-end) {
+    min-width: anchor-size(width);
+    position-area: block-end span-all;
+  }
+}
+
+/* Tooltips sit centred above their button, flipping below near the top. */
+.anchored-popover-tooltip {
+  @supports (position-area: block-end) {
+    margin: 0 0 0.5rem;
+    position-area: block-start;
+    position-try-fallbacks: flip-block;
+  }
+}
+
+/* Turn the caret on a button while its popover is open. */
+.dropdown-trigger {
+  & svg {
+    transition: rotate 150ms;
+  }
+
+  &:has(+ :popover-open) svg {
+    rotate: 180deg;
+  }
+}
+
+/* Sticky header (sections/header.liquid, "Enable sticky header").
+   CSS only. The header's section sticks to the top of the page. Where the
+   browser supports scroll-state container queries (Chrome 144+), the header
+   slides away while the shopper scrolls down and returns when they scroll
+   up; elsewhere it just stays stuck. A scroll-driven animation fades in a
+   bottom border once the page has scrolled. */
+html:has(.sticky-header) {
+  container-type: scroll-state;
+}
+
+.shopify-section:has(> .sticky-header) {
+  position: sticky;
+  top: 0;
+}
+
+.sticky-header > header {
+  position: relative;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: translate 200ms ease-out;
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 1px;
+    background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  @supports (animation-timeline: scroll()) {
+    &::after {
+      animation: sticky-header-border linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 4rem;
+    }
+  }
+
+  /* Hide while scrolling down, unless it holds keyboard focus or an open
+     menu: a keyboard user tabbing into it must be able to see it. Mouse focus
+     left on a menu button doesn't count, or the header would never hide. */
+  @container scroll-state((scrolled: bottom) and (scrollable: top)) {
+    &:not(:has(:focus-visible, :popover-open)) {
+      translate: 0 -100%;
+    }
+  }
+}
+
+@keyframes sticky-header-border {
+  to {
+    opacity: 1;
+  }
+}
+
+/* Reveal on scroll. Elements fade and rise into place as they enter the
+   viewport, driven by scroll position (animation-timeline: view()), with no
+   JavaScript and nothing running on the main thread. Add .reveal to an
+   element, or turn on Theme settings > Animations > "Reveal sections on
+   scroll" to apply it to every section in <main>. Anything already on screen
+   when the page loads is past the animation's range, so it shows at once and
+   the largest image isn't held back. Skipped under prefers-reduced-motion
+   and in browsers without scroll-driven animations, where content shows
+   normally. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal,
+    .reveal-sections main > .shopify-section > * {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    translate: 0 2rem;
+  }
+}

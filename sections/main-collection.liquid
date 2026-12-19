@@ -25,6 +25,8 @@
 -%}
 
 <facet-filters client:visible data-section-id="{{ section.id }}" class="block">
+  {%- # Standard storefront event for apps: shopify:collection:view (lib/standard-events.ts). Outside data-facets-root so filtering doesn't re-send it. -%}
+  <view-event hidden view-event-payload="{{ collection | standard_event_data: 'view' | escape }}"></view-event>
   <div
     id="ProductGridContainer"
     class="grid w-full gap-8 border-none p-6 md:p-8 lg:p-12{% if show_facets %} lg:grid-cols-[16rem_minmax(0,1fr)]{% endif %}"

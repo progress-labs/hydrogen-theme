@@ -15,14 +15,6 @@ interface CustomerPrivacy {
   analyticsProcessingAllowed(): boolean
 }
 
-interface ShopifyGlobal {
-  loadFeatures?: (
-    features: Array<{ name: string; version: string }>,
-    callback: (error?: unknown) => void
-  ) => void
-  customerPrivacy?: CustomerPrivacy
-}
-
 export interface VisitorConsent {
   analyticsAllowed: boolean
   marketingAllowed: boolean
@@ -31,6 +23,14 @@ export interface VisitorConsent {
 }
 
 declare global {
+  /** `window.Shopify`. Other modules add the parts they use. */
+  interface ShopifyGlobal {
+    loadFeatures?: (
+      features: Array<{ name: string; version: string }>,
+      callback: (error?: unknown) => void
+    ) => void
+    customerPrivacy?: CustomerPrivacy
+  }
   interface Window {
     Shopify?: ShopifyGlobal
   }

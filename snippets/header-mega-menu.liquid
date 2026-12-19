@@ -1,14 +1,73 @@
 {%- doc -%}
-  Displays a megamenu for the header.
+  Displays the desktop header menu. A top-level link with child links opens a
+  dropdown: a native popover, opened by its button through `popovertarget`
+  and placed under it with CSS anchor positioning (`.anchored-popover` in
+  frontend/styles/components.css). No JavaScript: the browser handles opening,
+  Escape, clicking outside, focus order and the button's expanded state.
 
   @param {string} shopify_attributes
   @param {linklist} linklist
 {%- enddoc -%}
 
-<nav class="hidden gap-8 lg:flex" {{ shopify_attributes }}>
-  {%- for link in linklist.links -%}
-    <a href="{{ link.url }}">
-      {{ link.title }}
-    </a>
-  {%- endfor -%}
+<nav class="hidden lg:flex" aria-label="{{ 'sections.header.menu' | t }}" {{ shopify_attributes }}>
+  <ul class="flex items-center gap-8" role="list">
+    {%- for link in linklist.links -%}
+      <li>
+        {%- if link.links.size > 0 -%}
+          {%- assign menu_id = 'HeaderMenu-' | append: forloop.index -%}
+          <button
+            type="button"
+            class="dropdown-trigger flex items-center gap-1"
+            popovertarget="{{ menu_id }}"
+            style="anchor-name: --{{ menu_id }}"
+          >
+            {{- link.title | escape -}}
+            {%- render 'icon-caret' -%}
+          </button>
+          <div
+            id="{{ menu_id }}"
+            class="anchored-popover min-w-56 rounded bg-contrast p-2 text-primary shadow-border"
+            style="position-anchor: --{{ menu_id }}"
+            popover
+          >
+            <ul class="grid" role="list">
+              <li>
+                <a
+                  href="{{ link.url }}"
+                  class="block rounded px-3 py-2 font-body-weight-bold hover:bg-primary/5 focus-visible:bg-primary/5"
+                  {% if link.current %}
+                    aria-current="page"
+                  {% endif %}
+                >
+                  {{- link.title | escape -}}
+                </a>
+              </li>
+              {%- for child in link.links -%}
+                <li>
+                  <a
+                    href="{{ child.url }}"
+                    class="block rounded px-3 py-2 hover:bg-primary/5 focus-visible:bg-primary/5"
+                    {% if child.current %}
+                      aria-current="page"
+                    {% endif %}
+                  >
+                    {{- child.title | escape -}}
+                  </a>
+                </li>
+              {%- endfor -%}
+            </ul>
+          </div>
+        {%- else -%}
+          <a
+            href="{{ link.url }}"
+            {% if link.current %}
+              aria-current="page"
+            {% endif %}
+          >
+            {{- link.title | escape -}}
+          </a>
+        {%- endif -%}
+      </li>
+    {%- endfor -%}
+  </ul>
 </nav>

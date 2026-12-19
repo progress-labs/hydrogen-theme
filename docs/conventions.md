@@ -122,9 +122,9 @@ Islands are Web Components that add behaviour to markup Liquid has already rende
 
 ### When to write one
 
-Not when CSS can do it. Hover, focus, transitions, `<details>` disclosure, scroll-snap carousels and sticky positioning are CSS. Use JS only for state CSS can't hold: open or closed, the current slide, a form submission.
+Not when the platform can do it. Hover, focus, transitions, `<details>` disclosure, scroll-snap carousels, sticky positioning, dropdowns and tooltips (popover + anchor positioning), layout that depends on a block's width (container queries) and scroll effects (scroll-driven animations) are HTML and CSS: see [Styling](#styling). Use JS only for state the platform can't hold: the current slide, a form submitted without a page load, cart updates.
 
-Check `frontend/islands/` first. `video-player`, `details-disclosure`, `details-modal`, `quantity-input`, `cart-drawer` and `header-drawer` probably already do what you need. For modals and drawers, reuse the existing islands rather than writing a new focus trap.
+Check `frontend/islands/` first. `video-player`, `quantity-input`, `cart-drawer` and `header-drawer` probably already do what you need. For modals and drawers, reuse `<dialog>` with `lib/dialog.ts` rather than writing a new focus trap.
 
 To update part of a page from the server, render it in Liquid and fetch it through the [Section Rendering API](https://shopify.dev/docs/api/section-rendering) with the helpers in `frontend/lib/section-rendering.ts` (`SectionCache`, `swapChildren`, `announce`), as `facet-filters` (collection and search filtering) and `predictive-search` (header suggestions) do. Don't build markup in TypeScript. Keep the page working without the island: a GET form or a plain link the island takes over.
 
@@ -213,6 +213,16 @@ dispatchCartEvent('add', { variantId, quantity: 1 })
 - For cart changes, dispatch `cart:add` and let `frontend/lib/cart-api.ts` call the API. New islands don't call the cart endpoints directly.
 - A new family (`variant:change`, say) gets its own `frontend/lib/<namespace>-events.ts` with the same shape. Don't dispatch untyped events straight from an island.
 
+### Shopify's standard events and actions
+
+Apps and agents don't listen for our `cart:*` events. They use Shopify's [standard storefront events and actions](https://shopify.dev/docs/api/storefront-events-and-actions), the same on every theme. The starter supports both, so apps work without reloading the page:
+
+- **Events.** `frontend/lib/standard-events.ts` mirrors our cart events as `shopify:cart:lines-update`, `shopify:cart:note-update` and `shopify:cart:error`, so islands keep dispatching `cart:*` and get the standard events for free. It also sends `shopify:page:view`, and the variant pickers send `shopify:product:select`. Product, collection and cart views come from a hidden `<view-event>` element with a `standard_event_data` payload (see `sections/main-product.liquid`). A new section that shows a product, collection or cart in a new place adds one, with the matching `context`.
+- **Actions.** `frontend/lib/standard-actions.ts` configures `Shopify.actions.updateCart` to keep Shopify's cart write and then re-render the cart sections, and `openCart` to open the drawer. A new cart section must be added to `cartSectionTargets()` there as well as to its island.
+- Shopify's library loads from its CDN after the page is ready and only once a prerendered page is shown. If it can't load, the theme works without the events.
+- `shopify theme dev` validates every payload and logs problems with a `[Shopify Standard Events]` prefix; `--standard-events-inspector` shows events as they fire.
+- The events fire whether or not the shopper consented to tracking. They're for reacting on the page, never for analytics: that's web pixels.
+
 ## Styling
 
 - Tailwind CSS 4 utilities, written directly in Liquid. v4 is configured in CSS: the tokens are in the `@theme` block of `frontend/styles/theme.css`, and there is no `tailwind.config.js`.
@@ -224,11 +234,56 @@ dispatchCartEvent('add', { variantId, quantity: 1 })
 - States are CSS (`hover:`, `focus-visible:`, `group-hover:`), not JavaScript. Animate `transform` and `opacity`, not layout, and wrap motion in `motion-safe:`.
 - No CSS frameworks beyond what the theme already bundles.
 
+### Dropdowns, menus and tooltips
+
+Use a native popover, placed with CSS anchor positioning. No island, no click-outside or Escape handlers: the browser does all of it, moves focus into the panel next in the tab order, returns it to the button on Escape and exposes the button's expanded state to screen readers.
+
+```liquid
+<button
+  type='button'
+  class='dropdown-trigger'
+  popovertarget='{{ id }}'
+  style='anchor-name: --{{ id }}'
+>
+  {{ label }}
+  {% render 'icon-caret' %}
+</button>
+<div
+  id='{{ id }}'
+  class='anchored-popover …'
+  style='position-anchor: --{{ id }}'
+  popover
+>
+  …
+</div>
+```
+
+- `.anchored-popover` (in `components.css`) puts the panel below its button and flips it when it would leave the screen. Add `.anchored-popover-match-width` to make it as wide as the button, or `.anchored-popover-tooltip` to centre it above. Browsers without anchor positioning centre the panel in the viewport, which still works.
+- The `id` must be unique on the page and only letters, digits, `-` and `_`, because it also names the anchor. Build it from `section.id` or `block.id`.
+- `.dropdown-trigger` turns the caret while the panel is open.
+- For an info note beside a field, render `snippets/tooltip.liquid`. It opens on click or tap, not hover, so it works the same for mouse, touch and keyboard. Render it next to a `<label>`, not inside one.
+- To choose from a list (the footer country picker), make each option a `<button type="submit" name="…" value="…">` inside the form, so picking one submits it with no script.
+
+### Container queries
+
+A reusable block (a card, a media-with-text row) lays itself out by the width of the slot it lands in, not the viewport: put `@container` on its outermost element and use container variants (`@2xs:`, `@sm:`, `@lg:` …) inside it. Keep viewport variants (`md:`, `lg:`) for section-level layout such as grid columns. See `blocks/product-card.liquid`, `blocks/collection-card.liquid` and `blocks/article-card.liquid`.
+
+`@container` stops the element taking its width from its content, so it needs one from its slot: a grid track, a block-level parent, or an explicit width such as the `w-80` swimlane cards get through `wrapper_class`.
+
+### Motion and scroll effects
+
+- Scroll-linked effects use scroll-driven animations (`animation-timeline: scroll()` or `view()`), never a scroll listener. Wrap them in `@supports (animation-timeline: view())` so other browsers show the content unanimated.
+- Anything that moves goes inside `@media (prefers-reduced-motion: no-preference)` or Tailwind's `motion-safe:`.
+- `.reveal` fades an element in as it scrolls into view. Theme settings > Animations > "Reveal sections on scroll" applies it to every section. Content already on screen at load is shown at once.
+- The sticky header is CSS only (`.sticky-header` in `components.css`). It hides while the shopper scrolls down and returns when they scroll up where scroll-state container queries are supported (Chrome 144+), and stays stuck everywhere else. It stays visible while it holds keyboard focus or an open menu.
+
 ## Performance
 
 Speed is part of every section, not a later pass.
 
 **Loading.** Only the first section loads media eagerly (`index: section.index0` on `responsive-image`). Every image gets `widths` (the snippet has a full-bleed default) and a `sizes` that matches its rendered width at each breakpoint, such as `'(min-width: 1024px) 50vw, 100vw'` for a half-width image. Cap video posters at `image_url: width: 1920`. Render Shopify-hosted video with `snippets/video-player.liquid`, never a hand-written `<video autoplay>`: the island starts playback once it hydrates, so the file doesn't load early, and it always has a pause button and stays paused under `prefers-reduced-motion` (WCAG 2.2.2).
+
+**Page transitions.** Navigation between pages cross-fades with cross-document view transitions (`frontend/styles/view-transitions.css`), and a product's image morphs from its card into the product page. Put `data-vt-product="{{ product.handle }}"` on the image wrapper of any new place that shows a product card. `snippets/view-transitions.liquid` cancels a transition on the first click or key press, and skips it for cart, checkout and account pages and under reduced motion.
 
 **Layout stability.** Every image and video reserves its space: `responsive-image` always outputs `width` and `height`; for anything else, set an aspect ratio. Don't insert content above existing content after load without reserving its space. A section looks complete before its island hydrates; islands enhance, they don't render the first view.
 
@@ -254,7 +309,7 @@ The **Accessibility** CI job pushes each PR's theme to a staging store as an unp
 **What it scans** is in `a11y.config.json`: one entry per template, at desktop (1280px) and mobile (375px), plus opened states (the cart drawer and the mobile menu). Pages whose URL depends on the store's content, such as a product or an article, use `from` and `link`: the scanner opens `from` and follows the first link matching the `link` selector. Before scanning, it adds a product to the cart so the cart page and drawer show line items.
 
 - **Adding a template?** Add a page for it to `a11y.config.json`, with `template` set to the file's name. A test fails until every file in `templates/` has a page or a reason in `skipTemplates`.
-- **Adding a drawer, modal or menu?** Add a state: `showModal` with the `<dialog>`'s selector, `click` with the trigger and `waitFor` with what appears, or `fill` with an input's selector, the `text` to type into it and `waitFor` (the search suggestions state does this). States are scanned on their own, so the rest of the page isn't reported twice.
+- **Adding a drawer, modal or menu?** Add a state: `showModal` with the `<dialog>`'s selector, `click` with the trigger and `waitFor` with what appears, or `fill` with an input's selector, the `text` to type into it and `waitFor` (the search suggestions state does this). Add `"optional": true` when the trigger depends on the store's content (a dropdown needs a menu with child links, the country picker needs more than one country): the state is then listed as skipped instead of failing. States are scanned on their own, so the rest of the page isn't reported twice.
 - Don't add to `exclude` to get a PR green. It's for markup Shopify injects (the preview bar, the privacy banner), not the theme's.
 
 **Run it locally** against `npm run dev`: `npm run a11y -- --base-url http://127.0.0.1:9292`. The first run may need `npx playwright install chromium`.
