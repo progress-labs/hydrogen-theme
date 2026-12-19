@@ -4,7 +4,7 @@
 
 {%- assign article = closest.article -%}
 
-<div class="relative">
+<div class="relative" {{ block.shopify_attributes }}>
   <a class="absolute inset-0 overflow-hidden" href="{{ article.url }}">
     <span class="sr-only">{{- article.title -}}</span>
   </a>
@@ -17,6 +17,7 @@
 
 {% schema %}
 {
-  "name": "Article card"
+  "name": "Article card",
+  "tag": null
 }
 {% endschema %}

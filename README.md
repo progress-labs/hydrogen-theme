@@ -37,6 +37,8 @@ This theme leverages the [default Shopify theme folder structure](https://shopif
 
 How we build sections, blocks, islands and styles (schema, translations, typed events, Tailwind tokens, performance rules, and what to check before a PR) is written up once in [docs/conventions.md](docs/conventions.md). Read it before adding to the theme.
 
+For the people who edit the store (no code), [docs/partner-guide.md](docs/partner-guide.md) covers brand settings, colors, sections, images, templates and apps. Keep it current when you change what editors see.
+
 ## 🧞 Commands
 
 | Command          | Action                                                                            |

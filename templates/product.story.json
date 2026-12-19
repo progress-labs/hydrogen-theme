@@ -1,0 +1,205 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-product",
+      "blocks": {
+        "product-details": {
+          "static": true,
+          "type": "product-details",
+          "blocks": {
+            "title": {
+              "type": "heading",
+              "settings": {
+                "heading": "{{ closest.product.title }}",
+                "heading_level": "h1",
+                "heading_size": "lg"
+              }
+            },
+            "vendor": {
+              "type": "text",
+              "settings": {
+                "text": "<p>{{ closest.product.vendor }}</p>"
+              }
+            },
+            "price": {
+              "type": "price",
+              "settings": {
+                "product": "{{ closest.product }}",
+                "use_variant": true
+              }
+            },
+            "variant_picker": {
+              "type": "variant-picker",
+              "settings": {
+                "product": "{{ closest.product }}"
+              }
+            },
+            "selling_plan_picker": {
+              "type": "selling-plan-picker",
+              "settings": {
+                "product": "{{ closest.product }}"
+              }
+            },
+            "buy_buttons": {
+              "type": "buy-buttons",
+              "settings": {
+                "product": "{{ closest.product }}"
+              }
+            },
+            "tab": {
+              "type": "tab"
+            }
+          },
+          "block_order": [
+            "title",
+            "vendor",
+            "price",
+            "variant_picker",
+            "selling_plan_picker",
+            "buy_buttons",
+            "tab"
+          ]
+        }
+      }
+    },
+    "product-recommendations": {
+      "type": "product-recommendations",
+      "settings": {},
+      "blocks": {
+        "heading": {
+          "type": "heading",
+          "static": true,
+          "settings": {
+            "heading": "You may also like",
+            "heading_level": "h2",
+            "heading_size": "md"
+          }
+        },
+        "static-product-card": {
+          "type": "product-card",
+          "static": true,
+          "settings": {
+            "product": "{{ closest.product }}"
+          },
+          "blocks": {
+            "heading": {
+              "type": "text",
+              "static": true,
+              "settings": {
+                "text": "<p>{{ closest.product.title }}</p>"
+              }
+            },
+            "price": {
+              "type": "price",
+              "static": true,
+              "id": "price",
+              "settings": {
+                "product": "{{ closest.product }}"
+              }
+            },
+            "image": {
+              "type": "image",
+              "static": true,
+              "id": "image",
+              "settings": {
+                "image": "{{ closest.product.featured_image }}"
+              }
+            }
+          }
+        }
+      }
+    },
+    "story": {
+      "type": "fifty-fifty-content",
+      "settings": {
+        "image_position": "left",
+        "color_tone": "muted",
+        "section_height": "md"
+      },
+      "blocks": {
+        "subtitle": {
+          "type": "subtitle",
+          "settings": {
+            "text": "THE DETAILS"
+          }
+        },
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "heading": "What goes into it",
+            "heading_size": "xl",
+            "heading_level": "h2"
+          }
+        },
+        "text": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Go deeper than the product description: materials, process, and how to get the most out of it.</p>"
+          }
+        }
+      },
+      "block_order": ["subtitle", "heading", "text"]
+    },
+    "reviews": {
+      "type": "reviews-simple",
+      "settings": {
+        "heading": "What customers say"
+      },
+      "blocks": {
+        "review_1": {
+          "type": "review",
+          "settings": {
+            "rating": 5,
+            "title": "Results seen!",
+            "body": "I am amazed that after just 2 months I've already seen huge results in my nail growth and skin texture. It is absolutely working, and I really wasn't expecting to see it sooner than 3 months...",
+            "attribution": "Lara S. – Verified Buyer"
+          }
+        },
+        "review_2": {
+          "type": "review",
+          "settings": {
+            "rating": 5,
+            "title": "3 months into relationship with Primal Greens",
+            "body": "I've enjoyed making Primal Greens part of my daily routine. It feels like I have more energy to get through busy days and evenings and workouts.",
+            "attribution": "Michael G. – Verified Buyer"
+          }
+        },
+        "review_3": {
+          "type": "review",
+          "settings": {
+            "rating": 5,
+            "title": "Primal Probiotics saved my life",
+            "body": "Since I've been taking this probiotic my stomach issues have resolved and I feel much better. Primal Probiotics helped clear up my stomach issues that I suffered with for over 2 years.",
+            "attribution": "Erin J. – Verified Buyer"
+          }
+        },
+        "review_4": {
+          "type": "review",
+          "settings": {
+            "rating": 5,
+            "title": "Best sleep ever!",
+            "body": "I am so pleased with how well rested I have been and how easy it has been to fall asleep. I sleep straight through! Highly recommend this product.",
+            "attribution": "Priscilla – Verified Buyer"
+          }
+        },
+        "review_5": {
+          "type": "review",
+          "settings": {
+            "rating": 5,
+            "title": "Converted skeptic",
+            "body": "Leaves me feeling energized and is half the price of competitive products.",
+            "attribution": "Paul A. – Verified Buyer"
+          }
+        }
+      },
+      "block_order": [
+        "review_1",
+        "review_2",
+        "review_3",
+        "review_4",
+        "review_5"
+      ]
+    }
+  },
+  "order": ["main", "story", "reviews", "product-recommendations"]
+}

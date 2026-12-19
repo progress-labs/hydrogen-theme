@@ -1,4 +1,5 @@
 <cart-items
+  {{ block.shopify_attributes }}
   {% if cart == empty %}
     class="is-empty"
   {% endif %}
@@ -77,6 +78,7 @@
 
 {% schema %}
 {
-  "name": "Cart products"
+  "name": "Cart products",
+  "tag": null
 }
 {% endschema %}

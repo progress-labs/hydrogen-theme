@@ -1,0 +1,24 @@
+{
+  "type": "footer",
+  "name": "Footer group",
+  "sections": {
+    "footer": {
+      "type": "footer",
+      "blocks": {
+        "menu": {
+          "type": "_footer-menu",
+          "settings": {
+            "heading": "Quick links",
+            "menu": "footer"
+          }
+        },
+        "social": {
+          "type": "_footer-social-links",
+          "settings": {}
+        }
+      },
+      "block_order": ["menu", "social"]
+    }
+  },
+  "order": ["footer"]
+}

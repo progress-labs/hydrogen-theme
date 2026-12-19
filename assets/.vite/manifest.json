@@ -12,7 +12,7 @@
     "name": "view-transition"
   },
   "frontend/entrypoints/theme.css": {
-    "file": "theme.u9ZDcVqG.min.css",
+    "file": "theme.b-kN4fd2.min.css",
     "name": "theme",
     "names": [
       "theme.css"
@@ -21,7 +21,7 @@
     "isEntry": true
   },
   "frontend/entrypoints/theme.ts": {
-    "file": "theme.BBnFARWQ.min.js",
+    "file": "theme.21Vrrpjx.min.js",
     "name": "theme",
     "src": "frontend/entrypoints/theme.ts",
     "isEntry": true,
@@ -49,7 +49,7 @@
     ]
   },
   "frontend/islands/cart-drawer-items.ts": {
-    "file": "cart-drawer-items.CAAxGEq-.min.js",
+    "file": "cart-drawer-items.BJXanVp-.min.js",
     "name": "cart-drawer-items",
     "src": "frontend/islands/cart-drawer-items.ts",
     "isDynamicEntry": true,
@@ -58,7 +58,7 @@
     ]
   },
   "frontend/islands/cart-drawer.ts": {
-    "file": "cart-drawer.CIP-5lWc.min.js",
+    "file": "cart-drawer.D0XdI0qw.min.js",
     "name": "cart-drawer",
     "src": "frontend/islands/cart-drawer.ts",
     "isDynamicEntry": true,
@@ -70,7 +70,7 @@
     ]
   },
   "frontend/islands/cart-items.ts": {
-    "file": "cart-items.DiSCuwxm.min.js",
+    "file": "cart-items.DPn4jMuj.min.js",
     "name": "cart-items",
     "src": "frontend/islands/cart-items.ts",
     "isDynamicEntry": true,
@@ -81,7 +81,7 @@
     ]
   },
   "frontend/islands/cart-note.ts": {
-    "file": "cart-note.69l6cH7G.min.js",
+    "file": "cart-note.CC_fee4k.min.js",
     "name": "cart-note",
     "src": "frontend/islands/cart-note.ts",
     "isDynamicEntry": true,
@@ -143,7 +143,7 @@
     ]
   },
   "frontend/islands/product-form.ts": {
-    "file": "product-form.b_xTSUkw.min.js",
+    "file": "product-form.CcBWyTzm.min.js",
     "name": "product-form",
     "src": "frontend/islands/product-form.ts",
     "isDynamicEntry": true,
@@ -153,7 +153,7 @@
     ]
   },
   "frontend/islands/product-recommendations.ts": {
-    "file": "product-recommendations.DNJf3GhP.min.js",
+    "file": "product-recommendations.CIYu8IZa.min.js",
     "name": "product-recommendations",
     "src": "frontend/islands/product-recommendations.ts",
     "isDynamicEntry": true,
@@ -177,16 +177,13 @@
     "isDynamicEntry": true
   },
   "frontend/islands/sticky-header.ts": {
-    "file": "sticky-header.oLqPp3Fh.min.js",
+    "file": "sticky-header.B52TpWit.min.js",
     "name": "sticky-header",
     "src": "frontend/islands/sticky-header.ts",
-    "isDynamicEntry": true,
-    "imports": [
-      "_dom.C9pC9ZWi.min.js"
-    ]
+    "isDynamicEntry": true
   },
   "frontend/islands/variant-radios.ts": {
-    "file": "variant-radios.tE5HAm-o.min.js",
+    "file": "variant-radios.CP81EWX-.min.js",
     "name": "variant-radios",
     "src": "frontend/islands/variant-radios.ts",
     "isDynamicEntry": true,
@@ -196,7 +193,7 @@
     ]
   },
   "frontend/islands/variant-selects.ts": {
-    "file": "variant-selects.643XLTzy.min.js",
+    "file": "variant-selects.HyQpGAdo.min.js",
     "name": "variant-selects",
     "src": "frontend/islands/variant-selects.ts",
     "isDynamicEntry": true,
@@ -224,7 +221,7 @@
     ]
   },
   "frontend/lib/sentry-replay.ts": {
-    "file": "sentry-replay.BwCtWbvI.min.js",
+    "file": "sentry-replay.Bx5VwSRi.min.js",
     "name": "sentry-replay",
     "src": "frontend/lib/sentry-replay.ts",
     "isDynamicEntry": true,
@@ -233,7 +230,7 @@
     ]
   },
   "frontend/lib/sentry.ts": {
-    "file": "sentry.C2KLqn1w.min.js",
+    "file": "sentry.72NrKePm.min.js",
     "name": "sentry",
     "src": "frontend/lib/sentry.ts",
     "isDynamicEntry": true,

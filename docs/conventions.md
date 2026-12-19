@@ -68,11 +68,13 @@ Every section starts with a comment that says what it does and lists its setting
 {% endschema %}
 ```
 
-Render images with `snippets/responsive-image.liquid` and pass `index: section.index0`, so only the first section on the page (usually above the fold) loads eagerly, is preloaded and gets `fetchpriority="high"`. Never hard-code `loading: 'eager'` or call `image_tag` directly.
+Render images with `snippets/responsive-image.liquid` and pass `index: section.index0`, so only the first section on the page (usually above the fold) loads eagerly, is preloaded and gets `fetchpriority="high"`. Never hard-code `loading: 'eager'` or call `image_tag` directly. The snippet also applies the image's focal point (`image.presentation.focal_point`) as `object-position`, so `object-cover` crops keep the subject in frame; don't add a separate mobile image setting for cropping.
 
 ### Schema
 
-- Group settings under `header` settings (Content, Media, Layout, Colors, Button…). Use `paragraph` settings and `info` to explain anything a merchant might not get.
+- Group settings under `header` settings (Content, Media, Layout, Colors, Button…). Use `paragraph` settings and `info` to explain anything a merchant might not get, and always add `info` to a setting with a format rule (image size, video length, "leave blank to hide").
+- Hide settings that only matter when another is set with `visible_if`: `"visible_if": "{{ section.settings.button_label != blank }}"`. Typical cases: a button's link and color until it has a label, video options until a video is chosen, overlay opacity until the overlay is on. Theme Check 4.9.6 (CI) rejects `visible_if` on `select` and `product` settings inside section-specific blocks, so leave those visible.
+- Headings are `inline_richtext`, so editors can add bold, italics and links. Output them without `escape`.
 - Give every setting a sensible `default`. A section should look right with nothing configured, and show a `placeholder_svg_tag` when no image is set.
 - Always add `presets`, or the section can't be added from the theme editor.
 - No separate alt text settings: `image_picker` images carry `image.alt`, which merchants edit in the media library.
@@ -81,18 +83,28 @@ Render images with `snippets/responsive-image.liquid` and pass `index: section.i
 - Layout settings are optional. Most sections hard-code width and spacing with Tailwind because the design sets them. When a design calls for merchant control, copy `sections/section.liquid`: `section_width` as a `select` (`page-width` / `full-width`) and padding as `range` settings in px, passed to the markup as CSS custom properties.
 - Shopify adds setting types over time. Check the [input settings docs](https://shopify.dev/docs/storefronts/themes/architecture/settings/input-settings) rather than working around a type you think is missing.
 
+### Header, footer and brand
+
+- The header and footer are section groups (`sections/header-group.json`, `sections/footer-group.json`), rendered in `layout/theme.liquid` with `{% sections %}`. A section meant for one of them sets `"enabled_on": { "groups": ["header"] }`. Group section wrappers get generated ids, so islands find their section with `this.closest('.shopify-section')`, never `#shopify-section-header`.
+- The logo, square logo (favicon fallback) and social links come from the Shopify admin's Settings > Brand, through `shop.brand`. Don't add theme settings for them. Render social links with `snippets/social-links.liquid`.
+
+### Templates and presets
+
+- Ship presets with their blocks filled in, so a section added from "Add section" already looks finished. A generic container can offer several presets (see `sections/section.liquid`: Rich text, Call to action).
+- Alternate templates (`page.about.json`, `page.landing.json`, `product.story.json`) are ready-made layouts editors assign in the admin. When you rename or remove a section setting, update these templates and the section groups too.
+
 ### Blocks
 
 - For composable content, accept theme blocks: declare `{ "type": "@theme" }` and `{ "type": "@app" }` in `blocks` and render them with `{% content_for 'blocks' %}`.
 - For a block fixed in place that merchants can edit but not move, use `{% content_for 'block', type: 'heading', id: 'heading' %}` (see `sections/featured-collection.liquid`).
 - Use section-specific block types only for content no other section will use. A section uses either `@theme` blocks or its own types, not both.
-- Put `{{ block.shopify_attributes }}` on every block's outermost element.
+- Give every theme block `"tag": null` and put `{{ block.shopify_attributes }}` on its outermost element, so the editor can select it without an extra wrapper `<div>`.
 - Leave room for apps where merchants expect them: any section with `{% content_for 'blocks' %}` should list `{ "type": "@app" }`. See [Apps](#apps).
 
 ### Liquid style
 
 - `{%- -%}` (whitespace-trimmed) tags for logic, `{%- liquid -%}` for runs of assignments.
-- Escape plain text settings: `{{ section.settings.heading | escape }}`. `richtext` already returns HTML.
+- Escape plain text settings: `{{ section.settings.eyebrow | escape }}`. `richtext` and `inline_richtext` already return HTML.
 - Check for blank before rendering optional content: `{%- if block.settings.heading != blank -%}`.
 
 ## Translations
@@ -204,8 +216,8 @@ dispatchCartEvent('add', { variantId, quantity: 1 })
 - Tailwind CSS 4 utilities, written directly in Liquid. v4 is configured in CSS: the tokens are in the `@theme` block of `frontend/styles/theme.css`, and there is no `tailwind.config.js`.
 - Theme tokens before Tailwind defaults: `text-display`, `text-heading`, `text-lead`, `text-copy`, `text-fine`, `font-body`, `font-heading`, `text-primary`, `bg-contrast`, `shadow-border`. Projects built on the starter change these, so read `theme.css` for the current list.
 - **Never build a class name from Liquid output** (`class="gap-{{ gap }}"`). Tailwind finds classes by scanning source for complete names, so an interpolated class is never generated. Map values to complete class names with `case`/`when`, or pass the value through a CSS custom property.
-- Merchant-chosen values go through custom properties: `style="--section-bg: {{ section.settings.background_color }}"` with `class="bg-(--section-bg)"`.
-- **No color schemes.** A section that needs merchant colors uses plain `color` settings under a Colors header, with a `paragraph` saying "Leave blank to use the theme's colors", and falls back to the theme tokens when they're blank.
+- Merchant-chosen values (sizes, opacity) go through custom properties: `style="--overlay-opacity: 0.3"` with `class="opacity-(--overlay-opacity)"`.
+- **No color pickers in sections, and no color schemes.** Merchants set four colors once in Theme settings > Colors (Light, Dark, Muted, Accent). A section that needs a background offers a `color_tone` select (Page background / Light / Dark / Muted / Accent), and buttons or badges a Light / Dark / Accent select, rendered with `{% render 'color-tone', tone: section.settings.color_tone %}` in the class list. Each tone pairs a `bg-*` token with a `text-on-*` token that `snippets/color-tokens.liquid` checks for 4.5:1 contrast, falling back to black or white, so editors can't publish unreadable text. Copy the select from `sections/four-column-grid.liquid`, or use the `t:general.color_tone.*` keys in new sections. Don't hard-code text colors (`text-[#221F1B]`) inside a section that has a tone: inherit, or use opacity.
 - No `<style>` blocks and no new stylesheets. The rare rule utilities can't express goes in `frontend/styles/components.css`.
 - States are CSS (`hover:`, `focus-visible:`, `group-hover:`), not JavaScript. Animate `transform` and `opacity`, not layout, and wrap motion in `motion-safe:`.
 - No CSS frameworks beyond what the theme already bundles.
