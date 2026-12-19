@@ -44,7 +44,7 @@ shopify.theme.toml
 assets/*.map
 
 # Build output: CI builds it on merge to main and commits it to the
-# theme-build branch that Shopify tracks (docs/conventions.md#built-assets)
+# production-build branch that Shopify tracks (docs/conventions.md#built-assets)
 assets/*.min.*
 assets/.vite/
 snippets/vite-tag.liquid

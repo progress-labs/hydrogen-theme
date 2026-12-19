@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Builds main and commits the result to the theme-build branch, the branch
+# Builds main and commits the result to the production-build branch, the branch
 # Shopify's GitHub integration tracks. CI runs it on every push to main
-# (.github/workflows/ci.yml, "Theme build branch" job).
+# (.github/workflows/ci.yml, "Production build branch" job).
 #
 # The branch is main plus the build output (assets/*.min.*, vite-tag and
 # island-preload snippets), which main gitignores. Shopify also commits to
@@ -12,10 +12,10 @@
 # each edit back to main so that rarely happens.
 #
 # Usage: scripts/build-theme-branch.sh [<main-sha>]
-# Env: THEME_BRANCH (default theme-build), PUSH=0 to skip the push.
+# Env: THEME_BRANCH (default production-build), PUSH=0 to skip the push.
 set -euo pipefail
 
-BRANCH="${THEME_BRANCH:-theme-build}"
+BRANCH="${THEME_BRANCH:-production-build}"
 SHA="$(git rev-parse "${1:-HEAD}")"
 SHORT="${SHA:0:7}"
 GENERATED=(snippets/vite-tag.liquid snippets/island-preload.liquid)
@@ -80,5 +80,5 @@ for attempt in 1 2 3; do
   sleep $((attempt * 5))
 done
 
-echo "::error title=Theme build branch not updated::Could not push $BRANCH after 3 attempts."
+echo "::error title=Production build branch not updated::Could not push $BRANCH after 3 attempts."
 exit 1

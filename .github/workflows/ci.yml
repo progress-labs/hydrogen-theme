@@ -162,14 +162,14 @@ jobs:
           shopify theme delete --theme "$THEME_NAME" --force \
             || echo "::warning title=Preview theme not deleted::Delete $THEME_NAME from the store's themes page."
 
-  # Theme build branch: on every push to main, once the checks pass, build
-  # the theme and commit it to the theme-build branch, which Shopify's GitHub
+  # Production build branch: on every push to main, once the checks pass, build
+  # the theme and commit it to the production-build branch, which Shopify's GitHub
   # integration tracks. Feature branches never commit build output, so it
-  # can't conflict between PRs. Shopify's own commits to theme-build are
+  # can't conflict between PRs. Shopify's own commits to production-build are
   # merged with, never overwritten, and brought back to main by
   # theme-editor-sync.yml. See docs/conventions.md#built-assets.
-  theme-build:
-    name: Theme build branch
+  production-build:
+    name: Production build branch
     needs: [verify, theme-check]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
@@ -177,7 +177,7 @@ jobs:
       contents: write
     # One build at a time, in order: a later merge waits for the earlier one.
     concurrency:
-      group: theme-build
+      group: production-build
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
@@ -193,7 +193,7 @@ jobs:
       - name: Install
         run: npm ci
 
-      - name: Build and push theme-build
+      - name: Build and push production-build
         run: scripts/build-theme-branch.sh "$GITHUB_SHA"
 
   # Lighthouse CI — enable once the four secrets below exist in the repo

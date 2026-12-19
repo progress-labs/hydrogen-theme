@@ -1,11 +1,11 @@
 name: Theme editor sync
 
-# Shopify's GitHub integration commits to the theme-build branch whenever
+# Shopify's GitHub integration commits to the production-build branch whenever
 # someone edits the connected theme (theme editor content, or the code
 # editor). This brings those edits back to main as a pull request, so main
 # stays the source of truth and the next build doesn't fight them.
 #
-# CI's own pushes to theme-build use GITHUB_TOKEN, which never triggers
+# CI's own pushes to production-build use GITHUB_TOKEN, which never triggers
 # workflows, so only outside commits (Shopify's, or a person's) land here.
 # Needs "Allow GitHub Actions to create and approve pull requests" on
 # (Settings > Actions > General). See docs/conventions.md#built-assets.
@@ -13,7 +13,7 @@ name: Theme editor sync
 on:
   push:
     branches:
-      - theme-build
+      - production-build
 
 concurrency:
   group: theme-editor-sync
@@ -74,7 +74,7 @@ jobs:
             git checkout -B "$SYNC_BRANCH" origin/main
           fi
           if ! git apply --3way --index "$RUNNER_TEMP/edits.patch"; then
-            echo "::error title=Theme edits need a hand merge::Could not apply ${BEFORE:0:7}..${AFTER:0:7} from theme-build onto $SYNC_BRANCH. Copy the changed files from theme-build into a branch off main by hand."
+            echo "::error title=Theme edits need a hand merge::Could not apply ${BEFORE:0:7}..${AFTER:0:7} from production-build onto $SYNC_BRANCH. Copy the changed files from production-build into a branch off main by hand."
             exit 1
           fi
           if git diff --cached --quiet; then
@@ -83,7 +83,7 @@ jobs:
             exit 0
           fi
           git commit -m "Sync theme edits from Shopify" \
-            -m "From theme-build ${BEFORE:0:7}..${AFTER:0:7}: $(git log --format=%s -1 "$AFTER")"
+            -m "From production-build ${BEFORE:0:7}..${AFTER:0:7}: $(git log --format=%s -1 "$AFTER")"
           if [ "$open" != "0" ]; then
             git push origin "$SYNC_BRANCH"
           else
@@ -98,4 +98,4 @@ jobs:
             -f title="Sync theme edits from Shopify" \
             -f head="$SYNC_BRANCH" \
             -f base=main \
-            -f body="Edits made to the connected theme in Shopify (theme editor or code editor), committed to \`theme-build\` by Shopify's GitHub integration. Merge to keep \`main\` in step with the live theme. Review template and settings JSON like any other change."
+            -f body="Edits made to the connected theme in Shopify (theme editor or code editor), committed to \`production-build\` by Shopify's GitHub integration. Merge to keep \`main\` in step with the live theme. Review template and settings JSON like any other change."
