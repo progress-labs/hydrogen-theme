@@ -33,7 +33,7 @@
             {%- endfor -%}
           </select>
           <span class="absolute top-1/2 right-4 -translate-y-1/2">
-            {% render 'icon-caret' %}
+            {{ 'icon-caret.svg' | inline_asset_content }}
           </span>
         </div>
         <button class="mt-4 block w-full text-center">{{ 'localization.update_country' | t }}</button>
@@ -50,7 +50,7 @@
         >
           {{ localization.country.name }} ({{ localization.country.currency.iso_code }}
           {{ localization.country.currency.symbol }})
-          {%- render 'icon-caret' -%}
+          {{- 'icon-caret.svg' | inline_asset_content -}}
         </button>
         <ul
           id="CountryList"
@@ -72,7 +72,7 @@
                 {{ country.currency.symbol }})
                 {%- if country.iso_code == localization.country.iso_code -%}
                   <span class="ml-2">
-                    {%- render 'icon-check' -%}
+                    {{- 'icon-check.svg' | inline_asset_content -}}
                   </span>
                 {%- endif -%}
               </a>

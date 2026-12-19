@@ -5,6 +5,8 @@
 @source '../../blocks';
 @source '../../templates';
 @source '../../layout';
+/* Icons carry utility classes (animate-spin, size utilities) */
+@source '../../assets/icon-*.svg';
 @source '../';
 @import '../styles/theme.css';
 @import '../styles/base.css' layer(base);

@@ -27,7 +27,7 @@
         command="close"
         aria-label="{{ 'accessibility.close' | t }}"
       >
-        {%- render 'icon-close' -%}
+        {{- 'icon-close.svg' | inline_asset_content -}}
       </button>
     </div>
     {%- if cart == empty -%}

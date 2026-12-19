@@ -108,7 +108,7 @@
                   {{- block.settings.badge_label | escape -}}
                 </span>
                 <span class="size-6 {% if block.settings.badge_text_dark %}text-[#221F1B]{% else %}text-white{% endif %}">
-                  {%- render 'icon-arrow' -%}
+                  {{- 'icon-arrow.svg' | inline_asset_content -}}
                 </span>
               </a>
             {%- endif -%}

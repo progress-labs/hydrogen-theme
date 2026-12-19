@@ -119,7 +119,7 @@
           <button class="gift-card__copy-link mt-4 text-lead underline">{{ 'gift_cards.issued.copy_code' | t }}</button>
           <span class="gift-card__copy-success mt-2 flex items-center justify-center gap-2" role="status"></span>
           <template>
-            {%- render 'icon-success' -%}
+            {{- 'icon-success.svg' | inline_asset_content -}}
             {{ 'gift_cards.issued.copy_code_success' | t }}
           </template>
         </div>
