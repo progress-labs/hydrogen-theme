@@ -21,7 +21,6 @@ import { islands, revive } from '@/lib/revive.js'
 import { initDisclosureWidgets } from '@/lib/a11y'
 import { loadDialKit } from '@/lib/dialkit'
 import { configureStandardActions } from '@/lib/standard-actions'
-import { dispatchPageView, initStandardCartEvents } from '@/lib/standard-events'
 
 const summaries = document.querySelectorAll<HTMLElement>(
   '[id^="Details-"] summary'
@@ -34,10 +33,15 @@ initDisclosureWidgets(summaries)
 // registers above content_for_header, so the theme configures the actions
 // before any app does.
 window.__configureStandardActions = configureStandardActions
-initStandardCartEvents()
-// Also loads the events library (async, after DOMContentLoaded), which
-// defines <view-event> for the product, collection and cart views.
-dispatchPageView()
+// The standard events bridge is its own chunk (shared with variant-selects),
+// which keeps the entry script within its size budget. It resolves well
+// before a shopper can touch the cart. dispatchPageView also loads Shopify's
+// events library (after DOMContentLoaded), which defines <view-event> for
+// the product, collection and cart views.
+void import('@/lib/standard-events').then((m) => {
+  m.initStandardCartEvents()
+  m.dispatchPageView()
+})
 
 // Sentry loads as its own deferred chunk so the SDK stays off the critical
 // path. captureException calls made before it resolves are buffered by
