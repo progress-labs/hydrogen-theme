@@ -105,6 +105,15 @@
       "viewport": "mobile",
       "click": "[commandfor='menu-drawer'][command='show-modal']",
       "waitFor": "#menu-drawer[open]"
+    },
+    {
+      "name": "search suggestions",
+      "path": "/",
+      "viewport": "desktop",
+      "fill": "input[aria-controls='PredictiveSearch-desktop']",
+      "text": "a",
+      "waitFor": "#PredictiveSearch-desktop:not([hidden])",
+      "scope": "predictive-search:has(#PredictiveSearch-desktop)"
     }
   ]
 }

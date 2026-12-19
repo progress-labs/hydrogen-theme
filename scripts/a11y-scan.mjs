@@ -60,11 +60,14 @@ export function validateConfig(config) {
   }
   for (const state of config.states ?? []) {
     if (!state.path) errors.push(`${state.name}: path is required`)
-    if (!state.showModal && !state.click) {
-      errors.push(`${state.name}: give showModal or click`)
+    if (!state.showModal && !state.click && !state.fill) {
+      errors.push(`${state.name}: give showModal, click or fill`)
     }
-    if (state.click && !state.waitFor) {
-      errors.push(`${state.name}: click needs waitFor`)
+    if ((state.click || state.fill) && !state.waitFor) {
+      errors.push(`${state.name}: click and fill need waitFor`)
+    }
+    if (state.fill && typeof state.text !== 'string') {
+      errors.push(`${state.name}: fill needs text`)
     }
     if (state.viewport && !viewports.includes(state.viewport)) {
       errors.push(`${state.name}: unknown viewport "${state.viewport}"`)
@@ -336,8 +339,13 @@ async function main() {
           }
           throw new Error(`${state.name}: ${state.showModal} not found`)
         }
-      } else {
+      } else if (state.click) {
         await page.locator(state.click).first().click()
+      } else {
+        // Type like a shopper, so input listeners (predictive search) fire.
+        const field = page.locator(state.fill).first()
+        await field.click()
+        await field.pressSequentially(state.text)
       }
       await page.waitForSelector(state.waitFor ?? `${state.showModal}[open]`)
       await settle(page)
