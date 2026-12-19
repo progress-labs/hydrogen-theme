@@ -1,6 +1,5 @@
 {%- liquid
   assign container_class = 'bg-contrast/80 text-primary'
-  assign input_class = 'focus:border-primary/20'
 -%}
 
 {%- comment -%}
@@ -21,26 +20,7 @@
     <div class="flex w-full items-center justify-start gap-4 lg:hidden">
       {%- content_for 'block', type: 'header-menu', id: 'header-menu', variant: 'mobile' -%}
 
-      <form
-        action="{{ routes.search_url }}"
-        method="get"
-        role="search"
-        class="w-full max-w-[335px] items-center gap-2 sm:flex"
-      >
-        <input type="hidden" name="type" value="product">
-
-        <button type="submit" class="flex h-8 w-8 items-center justify-center">
-          {% render 'icon-search' %}
-          <span class="sr-only">{{ 'general.search.search' | t }}</span>
-        </button>
-
-        <input
-          class="{{ input_class }} -mb-px hidden appearance-none border-x-0 border-t-0 border-b border-transparent bg-transparent px-0 py-1 text-left transition placeholder:text-inherit placeholder:opacity-20 focus:ring-transparent md:inline-block lg:text-right"
-          type="search"
-          name="q"
-          placeholder="{{ 'general.search.search' | t }}"
-        >
-      </form>
+      {%- render 'header-search', variant: 'mobile' -%}
     </div>
 
     <div class="flex w-full items-center gap-12 lg:w-auto">
@@ -52,36 +32,25 @@
     </div>
 
     <div class="flex w-full items-center justify-end gap-4 lg:w-auto lg:gap-1">
-      <form action="{{ routes.search_url }}" method="get" role="search" class="hidden items-center gap-2 lg:flex">
-        <input
-          class="{{ input_class }} -mb-px hidden appearance-none border-x-0 border-t-0 border-b border-transparent bg-transparent px-0 py-1 text-left transition placeholder:text-inherit placeholder:opacity-20 focus:ring-transparent md:inline-block lg:text-right"
-          type="search"
-          name="q"
-          placeholder="{{ 'general.search.search' | t }}"
-        >
+      {%- render 'header-search', variant: 'desktop' -%}
 
-        <button type="submit" class="flex h-8 w-8 items-center justify-center">
-          {% render 'icon-search' %}
-          <span class="sr-only">{{ 'general.search.search' | t }}</span>
-        </button>
-      </form>
-
+      {%- comment -%}
+        Shopify's account component: a sign-in avatar for signed-out shoppers and
+        an account sheet (orders, profile, the menu below) for signed-in ones. It
+        replaces a hand-rolled account link, and is a Theme Store requirement for
+        customer accounts. Shops still on legacy accounts get an avatar that links
+        straight to sign-in. https://shopify.dev/docs/storefronts/themes/customer-engagement/account-component
+      {%- endcomment -%}
       {%- if shop.customer_accounts_enabled -%}
-        <a
-          href="{%- if customer -%}{{ routes.account_url }}{%- else -%}{{ routes.account_login_url }}{%- endif -%}"
+        <shopify-account
+          menu="{{ section.settings.customer_account_menu | default: 'customer-account-main-menu' }}"
           class="flex h-8 w-8 items-center justify-center"
         >
-          {% render 'icon-account' %}
-          <span class="sr-only">
-            {%- liquid
-              if customer
-                echo 'customer.account_fallback' | t
-              else
-                echo 'customer.log_in' | t
-              endif
-            -%}
+          <span slot="signed-out-avatar" class="flex h-8 w-8 items-center justify-center">
+            {% render 'icon-account' %}
+            <span class="sr-only">{{ 'customer.log_in' | t }}</span>
           </span>
-        </a>
+        </shopify-account>
       {%- endif -%}
 
       <a href="{{ routes.cart_url }}" class="relative flex h-8 w-8 items-center justify-center" id="cart-icon-bubble">
@@ -156,6 +125,13 @@
     {
       "type": "paragraph",
       "content": "Your logo and social links come from the Shopify admin under Settings > Brand."
+    },
+    {
+      "type": "link_list",
+      "id": "customer_account_menu",
+      "label": "Customer account menu",
+      "default": "customer-account-main-menu",
+      "info": "Links in the account sheet shoppers open from the account icon. Use the same menu as your customer account pages."
     }
   ]
 }

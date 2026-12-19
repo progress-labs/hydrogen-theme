@@ -1,0 +1,131 @@
+{%- comment -%}
+  Section: Predictive search
+  Suggestions for the header search box. Never placed on a page: the
+  predictive-search island fetches it from routes.predictive_search_url with
+  section_id=predictive-search and shows it in the header's listbox. Each
+  [role="option"] holds one link; the island gives options their ids.
+
+  Section settings: none.
+{%- endcomment -%}
+
+{%- liquid
+  assign terms = predictive_search.terms | escape
+  assign queries = predictive_search.resources.queries
+  assign products = predictive_search.resources.products
+  assign collections = predictive_search.resources.collections
+  assign pages = predictive_search.resources.pages
+  assign articles = predictive_search.resources.articles
+  assign suggestion_count = queries.size | plus: products.size | plus: collections.size | plus: pages.size | plus: articles.size
+  assign encoded_terms = predictive_search.terms | url_encode
+  assign search_url = routes.search_url | append: '?q=' | append: encoded_terms | append: '&type=product&options%5Bprefix%5D=last'
+
+  assign option_class = 'block rounded px-3 py-2 aria-selected:bg-primary/10 hover:bg-primary/5'
+  assign group_heading_class = 'px-3 pt-3 pb-1 text-fine font-bold uppercase opacity-60'
+-%}
+
+{%- if predictive_search.performed -%}
+  <div data-predictive-results>
+    {%- if queries.size > 0 -%}
+      {%- assign label = 'sections.predictive_search.suggestions' | t -%}
+      <div role="group" aria-label="{{ label }}">
+        <p class="{{ group_heading_class }}" aria-hidden="true">{{ label }}</p>
+        {%- for query in queries -%}
+          <div role="option" class="{{ option_class }}">
+            <a href="{{ query.url }}" class="block [&_mark]:bg-transparent [&_mark]:font-bold">
+              {{- query.styled_text -}}
+            </a>
+          </div>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+
+    {%- if products.size > 0 -%}
+      {%- assign label = 'sections.predictive_search.products' | t -%}
+      <div role="group" aria-label="{{ label }}">
+        <p class="{{ group_heading_class }}" aria-hidden="true">{{ label }}</p>
+        {%- for product in products -%}
+          <div role="option" class="{{ option_class }}">
+            <a href="{{ product.url }}" class="flex items-center gap-3">
+              <span class="size-12 shrink-0 overflow-hidden rounded bg-primary/5" aria-hidden="true">
+                {%- if product.featured_image -%}
+                  {%- render 'responsive-image',
+                    image: product.featured_image,
+                    sizes: '48px',
+                    widths: '48, 96, 144',
+                    class: 'size-full object-cover'
+                  -%}
+                {%- endif -%}
+              </span>
+              <span class="grid">
+                <span>{{ product.title | escape }}</span>
+                <span class="text-fine opacity-60">
+                  {%- if product.price_varies -%}
+                    {{- 'products.product.price.from_price_html' | t: min_price: product.price_min | money -}}
+                  {%- else -%}
+                    {{- product.price | money -}}
+                  {%- endif -%}
+                </span>
+              </span>
+            </a>
+          </div>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+
+    {%- if collections.size > 0 -%}
+      {%- assign label = 'sections.predictive_search.collections' | t -%}
+      <div role="group" aria-label="{{ label }}">
+        <p class="{{ group_heading_class }}" aria-hidden="true">{{ label }}</p>
+        {%- for collection in collections -%}
+          <div role="option" class="{{ option_class }}">
+            <a href="{{ collection.url }}" class="block">{{ collection.title | escape }}</a>
+          </div>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+
+    {%- if articles.size > 0 -%}
+      {%- assign label = 'sections.predictive_search.articles' | t -%}
+      <div role="group" aria-label="{{ label }}">
+        <p class="{{ group_heading_class }}" aria-hidden="true">{{ label }}</p>
+        {%- for article in articles -%}
+          <div role="option" class="{{ option_class }}">
+            <a href="{{ article.url }}" class="block">{{ article.title | escape }}</a>
+          </div>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+
+    {%- if pages.size > 0 -%}
+      {%- assign label = 'sections.predictive_search.pages' | t -%}
+      <div role="group" aria-label="{{ label }}">
+        <p class="{{ group_heading_class }}" aria-hidden="true">{{ label }}</p>
+        {%- for page in pages -%}
+          <div role="option" class="{{ option_class }}">
+            <a href="{{ page.url }}" class="block">{{ page.title | escape }}</a>
+          </div>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+
+    <div role="option" class="{{ option_class }} mt-1 border-t border-primary/10">
+      <a href="{{ search_url }}" class="block">
+        {{- 'sections.predictive_search.search_for' | t: terms: terms -}}
+      </a>
+    </div>
+
+    <p hidden data-predictive-count>
+      {%- if suggestion_count == 0 -%}
+        {{- 'sections.predictive_search.no_results' | t: terms: terms -}}
+      {%- else -%}
+        {{- 'sections.predictive_search.results_count' | t: count: suggestion_count -}}
+      {%- endif -%}
+    </p>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:sections.predictive_search.name"
+}
+{% endschema %}

@@ -21,7 +21,8 @@ describe('product-form double-submit guard', () => {
       cart_add_url: '',
       cart_change_url: '',
       cart_update_url: '',
-      cart_url: ''
+      cart_url: '',
+      predictive_search_url: ''
     }
   })
   afterEach(() => {

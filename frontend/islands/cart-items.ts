@@ -83,7 +83,8 @@ export default class CartItems extends window.HTMLElement {
     void this.updateQuantity(
       target.dataset.index as string,
       target.value,
-      document.activeElement!.getAttribute('name')
+      document.activeElement!.getAttribute('name'),
+      target.dataset.key
     )
   }
 
@@ -117,11 +118,13 @@ export default class CartItems extends window.HTMLElement {
    * @param line - 1-based line item index
    * @param quantity - New quantity (0 = remove)
    * @param name - Input name used to restore focus after DOM swap
+   * @param key - The line item's key, for Shopify's standard cart events
    */
   async updateQuantity(
     line: string,
     quantity: string | number,
-    name?: string | null
+    name?: string | null,
+    key?: string
   ) {
     this.enableLoading(line)
     this.pendingUpdate = { line, name }
@@ -129,7 +132,7 @@ export default class CartItems extends window.HTMLElement {
     const sections = this.getSectionsToRender().map(
       (section) => section.section
     )
-    const result = await updateCartItem({ line, quantity, sections })
+    const result = await updateCartItem({ line, quantity, sections, key })
 
     if (result) {
       this.onCartUpdated(result as CartState)
