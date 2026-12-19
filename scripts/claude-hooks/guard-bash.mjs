@@ -23,6 +23,14 @@ const RULES = [
     'Deleting a theme cannot be undone. Ask a person to do it.'
   ],
   [
+    /\bgit\b[^\n;&|]*\bpush\b[^\n;&|]*(?:\s--force(?:-with-lease)?\b|\s-[A-Za-z]*f[A-Za-z]*\b|\s\+\S)/,
+    'Force-pushing rewrites shared history. Push normally, or ask a person.'
+  ],
+  [
+    /(?:^|[\s/"'=:])\.env(?:\.[\w.-]+)?(?=$|[\s"';&|)])/,
+    'Env files hold credentials. Ask a person for what you need instead of reading them.'
+  ],
+  [
     /\bshopify\s+theme\s+push\b[^\n;&|]*\s(--live|--allow-live|--publish|-l|-a)\b/,
     'This would change the live theme. Push to the development theme with `npm run deploy` instead.'
   ]
@@ -44,10 +52,11 @@ export function expandScripts(command, scripts, depth = 0) {
   })
 }
 
-// A live-theme flag as its own word, quoted or not, or a short-flag cluster
-// that includes -l or -a (e.g. `-la`).
+// A live-theme flag anywhere (with or without `=value` or quotes), the Shopify
+// CLI's environment-variable form of it, or a short-flag cluster that
+// includes -l or -a (e.g. `-la`).
 const LIVE_FLAG =
-  /(?:^|[\s"'=])(?:--live|--allow-live|--publish|-[A-Za-z]*[la][A-Za-z]*)(?=$|[\s"'])/
+  /--live|--allow-live|--publish|SHOPIFY_FLAG_(?:LIVE|ALLOW_LIVE|PUBLISH)|(?:^|[\s"'=])-[A-Za-z]*[la][A-Za-z]*(?=$|[\s"'=])/i
 
 const PUSH = /\bshopify\s+theme\s+push\b/
 

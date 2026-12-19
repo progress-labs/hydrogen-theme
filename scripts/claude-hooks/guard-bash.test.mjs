@@ -51,7 +51,10 @@ describe('npm scripts', () => {
     'npm run "deploy" -- --live',
     "npm run 'deploy' -- '--live'",
     'npm --prefix . run deploy -- --allow-live',
-    'npm run deploy -- -la'
+    'npm run deploy -- -la',
+    'npm run -s deploy -- --live=true --allow-live=true',
+    "npm run deploy -- '--live=true'",
+    'SHOPIFY_FLAG_LIVE=1 npm run deploy'
   ])('blocks %s', (command) => {
     expect(blockedReason(command, scripts)).not.toBeNull()
   })
@@ -79,5 +82,32 @@ describe('npm scripts', () => {
       blockedReason('npm run deploy -- --live', pkg.scripts)
     ).not.toBeNull()
     expect(blockedReason('npm run deploy', pkg.scripts)).toBeNull()
+  })
+})
+
+describe('git and env files', () => {
+  it.each([
+    'git push --force',
+    'git push origin --force',
+    'git push --force-with-lease',
+    'git -C . push --force',
+    'git push -f origin main',
+    'git push origin +main',
+    'git show HEAD:.env',
+    'git add -f .env',
+    'git diff -- .env.local',
+    'cat .env'
+  ])('blocks %s', (command) => {
+    expect(blockedReason(command)).not.toBeNull()
+  })
+
+  it.each([
+    'git push -u origin feature',
+    'git push origin feature',
+    'git diff',
+    'cat example.shopify.theme.toml',
+    'grep -r environment docs'
+  ])('allows %s', (command) => {
+    expect(blockedReason(command)).toBeNull()
   })
 })
