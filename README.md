@@ -45,6 +45,7 @@ How we build sections, blocks, islands and styles (schema, translations, typed e
 | `npm run dev`    | Launch the Shopify and Vite servers in parallel (store from `shopify.theme.toml`) |
 | `npm run build`  | Typecheck, test, and bundle assets                                                |
 | `npm run deploy` | Lint, build, and push to Shopify (`development` environment, `--nodelete`)        |
+| `npm run check`  | Everything CI checks before a PR: types, tests, lint, format, Theme Check         |
 
 ### New sections
 
