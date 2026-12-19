@@ -2,7 +2,7 @@
   "name": "pl-shopify-starter",
   "private": true,
   "type": "module",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "scripts": {
     "dev": "concurrently --kill-others --names vite,shopify \"vite\" \"shopify theme dev -e development\"",
     "build": "npm run typecheck && vitest run && vite build",
@@ -48,8 +48,7 @@
   },
   "dependencies": {
     "@sentry/browser": "^11.28.0",
-    "dialkit": "^3.0.1",
-    "klaviyo-subscribe": "^1.0.0"
+    "dialkit": "^3.0.1"
   },
   "overrides": {
     "liquidjs": "^10.28.0",
