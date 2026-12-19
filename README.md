@@ -47,6 +47,7 @@ For the people who edit the store (no code), [docs/partner-guide.md](docs/partne
 | `npm run dev`    | Launch the Shopify and Vite servers in parallel (store from `shopify.theme.toml`) |
 | `npm run build`  | Typecheck, test, and bundle assets                                                |
 | `npm run deploy` | Lint, build, and push to Shopify (`development` environment, `--nodelete`)        |
+| `npm run check`  | Everything CI checks before a PR: types, tests, lint, format, Theme Check         |
 
 ### New sections
 
@@ -169,8 +170,11 @@ A full theme audit (2026-08) was implemented across PRs #17–#21. Completed wor
 
 - [ ] Leak-regression tests (island `disconnectedCallback` cleanup); raise the global coverage floor as islands get tests
 - [ ] Icon migration: `snippets/icon-*.liquid` → `assets/*.svg` + `inline_asset_content` (visual-regression-prone; preview open)
-- [ ] Consolidate `hero-banner` into `image-banner` (check template references first)
-- [ ] Small fry: replace `klaviyo-subscribe` with a plain `fetch`; bump `theme_version` on releases; fill placeholder URLs in `settings_schema.json`; move/delete root demo HTML files; `initDisclosureWidgets` modernization; newsletter-form error path
+- [x] Consolidate `hero-banner` into `image-banner` (now a "Hero banner" preset with a frosted-card content style and an H1 option; no templates referenced it)
+- [x] Replace `klaviyo-subscribe` with a plain `fetch` to Klaviyo's Client API (needs the new "Klaviyo public API key" theme setting); newsletter-form error path; delete root demo HTML files
+- [x] `theme_version` set to 1.0.0 and tied to `package.json` `version` by a test: bump both on each release
+- [x] Bundle-size budget in CI (`bundle-budget.json`, gzipped) as a credential-free stand-in until Lighthouse CI runs
+- [ ] Small fry: fill placeholder URLs in `settings_schema.json`; `initDisclosureWidgets` modernization
 
 **Accepted trade-offs (documented, not planned)**
 

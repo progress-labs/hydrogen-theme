@@ -50,43 +50,14 @@
       {%- endif -%}
       <div class="mb-8">
         {%- if section.settings.video != blank -%}
-          <video-player client:visible class="group relative block" data-state="playing" data-muted="true">
-            <video
-              class="block w-full object-cover"
-              style="aspect-ratio: {{ section.settings.video.aspect_ratio }};"
-              autoplay
-              muted
-              loop
-              playsinline
-              {% if section.settings.image != blank %}
-                poster="{{ section.settings.image | image_url: width: 1200 }}"
-              {% endif %}
-            >
-              {%- for source in section.settings.video.sources -%}
-                <source src="{{ source.url }}" type="{{ source.mime_type }}">
-              {%- endfor -%}
-            </video>
-            <div class="absolute inset-x-0 bottom-0 flex items-center justify-between bg-black/40 px-4 py-3 backdrop-blur-sm">
-              <button
-                type="button"
-                data-play
-                class="cursor-pointer text-white opacity-85 transition-opacity hover:opacity-100"
-                aria-label="Play / Pause"
-              >
-                <span class="block group-data-[state=playing]:hidden">{%- render 'icon-play' -%}</span>
-                <span class="hidden group-data-[state=playing]:block">{%- render 'icon-pause' -%}</span>
-              </button>
-              <button
-                type="button"
-                data-mute
-                class="cursor-pointer text-white opacity-85 transition-opacity hover:opacity-100"
-                aria-label="Mute / Unmute"
-              >
-                <span class="block group-data-[muted=true]:hidden">{%- render 'icon-volume' -%}</span>
-                <span class="hidden group-data-[muted=true]:block">{%- render 'icon-volume-mute' -%}</span>
-              </button>
-            </div>
-          </video-player>
+          {%- render 'video-player',
+            video: section.settings.video,
+            poster: section.settings.image,
+            poster_width: 1200,
+            class: 'relative block',
+            video_class: 'block w-full object-cover',
+            controls_class: 'absolute inset-x-0 bottom-0 flex items-center justify-between bg-black/40 px-4 py-3 backdrop-blur-sm'
+          -%}
         {%- elsif section.settings.image != blank -%}
           {%- render 'responsive-image',
             image: section.settings.image,
@@ -230,7 +201,7 @@
       "type": "video",
       "id": "video",
       "label": "Video",
-      "info": "When set, the video replaces the image. Autoplays muted and loops. Keep it short (under 30 seconds) and small (under 10 MB) so the page stays fast."
+      "info": "When set, the video replaces the image. Plays muted on a loop, with a pause button. It stays paused for visitors who turn on reduced motion. Keep it short (under 30 seconds) and small (under 10 MB) so the page stays fast."
     },
     {
       "type": "header",

@@ -12,7 +12,7 @@
     "name": "view-transition"
   },
   "frontend/entrypoints/theme.css": {
-    "file": "theme.5Yud9TJ9.min.css",
+    "file": "theme.b-kN4fd2.min.css",
     "name": "theme",
     "names": [
       "theme.css"
@@ -21,7 +21,7 @@
     "isEntry": true
   },
   "frontend/entrypoints/theme.ts": {
-    "file": "theme.D62JKNNh.min.js",
+    "file": "theme.21Vrrpjx.min.js",
     "name": "theme",
     "src": "frontend/entrypoints/theme.ts",
     "isEntry": true,
@@ -49,7 +49,7 @@
     ]
   },
   "frontend/islands/cart-drawer-items.ts": {
-    "file": "cart-drawer-items.CUuDBKGV.min.js",
+    "file": "cart-drawer-items.BJXanVp-.min.js",
     "name": "cart-drawer-items",
     "src": "frontend/islands/cart-drawer-items.ts",
     "isDynamicEntry": true,
@@ -58,7 +58,7 @@
     ]
   },
   "frontend/islands/cart-drawer.ts": {
-    "file": "cart-drawer.BwVo-pK0.min.js",
+    "file": "cart-drawer.D0XdI0qw.min.js",
     "name": "cart-drawer",
     "src": "frontend/islands/cart-drawer.ts",
     "isDynamicEntry": true,
@@ -70,7 +70,7 @@
     ]
   },
   "frontend/islands/cart-items.ts": {
-    "file": "cart-items.D8GLe1Xm.min.js",
+    "file": "cart-items.DPn4jMuj.min.js",
     "name": "cart-items",
     "src": "frontend/islands/cart-items.ts",
     "isDynamicEntry": true,
@@ -81,7 +81,7 @@
     ]
   },
   "frontend/islands/cart-note.ts": {
-    "file": "cart-note.n6HZr63e.min.js",
+    "file": "cart-note.CC_fee4k.min.js",
     "name": "cart-note",
     "src": "frontend/islands/cart-note.ts",
     "isDynamicEntry": true,
@@ -124,7 +124,7 @@
     ]
   },
   "frontend/islands/newsletter-form.ts": {
-    "file": "newsletter-form.BIWknbU6.min.js",
+    "file": "newsletter-form.BZfg9QXL.min.js",
     "name": "newsletter-form",
     "src": "frontend/islands/newsletter-form.ts",
     "isDynamicEntry": true,
@@ -143,7 +143,7 @@
     ]
   },
   "frontend/islands/product-form.ts": {
-    "file": "product-form.BictOWYt.min.js",
+    "file": "product-form.CcBWyTzm.min.js",
     "name": "product-form",
     "src": "frontend/islands/product-form.ts",
     "isDynamicEntry": true,
@@ -153,7 +153,7 @@
     ]
   },
   "frontend/islands/product-recommendations.ts": {
-    "file": "product-recommendations.xeSce6It.min.js",
+    "file": "product-recommendations.CIYu8IZa.min.js",
     "name": "product-recommendations",
     "src": "frontend/islands/product-recommendations.ts",
     "isDynamicEntry": true,
@@ -183,7 +183,7 @@
     "isDynamicEntry": true
   },
   "frontend/islands/variant-radios.ts": {
-    "file": "variant-radios.C_hDR9p3.min.js",
+    "file": "variant-radios.CP81EWX-.min.js",
     "name": "variant-radios",
     "src": "frontend/islands/variant-radios.ts",
     "isDynamicEntry": true,
@@ -193,7 +193,7 @@
     ]
   },
   "frontend/islands/variant-selects.ts": {
-    "file": "variant-selects.Ch6fEqZO.min.js",
+    "file": "variant-selects.HyQpGAdo.min.js",
     "name": "variant-selects",
     "src": "frontend/islands/variant-selects.ts",
     "isDynamicEntry": true,
@@ -203,10 +203,13 @@
     ]
   },
   "frontend/islands/video-player.ts": {
-    "file": "video-player.ChPn3uxM.min.js",
+    "file": "video-player.B25_k7kQ.min.js",
     "name": "video-player",
     "src": "frontend/islands/video-player.ts",
-    "isDynamicEntry": true
+    "isDynamicEntry": true,
+    "imports": [
+      "_dom.C9pC9ZWi.min.js"
+    ]
   },
   "frontend/lib/dialkit-panel.ts": {
     "file": "dialkit-panel.CXtPV-s-.min.js",
@@ -217,13 +220,25 @@
       "dialkit-panel.BDrz80bB.min.css"
     ]
   },
+  "frontend/lib/sentry-replay.ts": {
+    "file": "sentry-replay.Bx5VwSRi.min.js",
+    "name": "sentry-replay",
+    "src": "frontend/lib/sentry-replay.ts",
+    "isDynamicEntry": true,
+    "imports": [
+      "frontend/lib/sentry.ts"
+    ]
+  },
   "frontend/lib/sentry.ts": {
-    "file": "sentry.CNTnbVTT.min.js",
+    "file": "sentry.72NrKePm.min.js",
     "name": "sentry",
     "src": "frontend/lib/sentry.ts",
     "isDynamicEntry": true,
     "imports": [
       "frontend/entrypoints/theme.ts"
+    ],
+    "dynamicImports": [
+      "frontend/lib/sentry-replay.ts"
     ]
   }
 }

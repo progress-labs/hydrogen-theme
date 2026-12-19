@@ -2,7 +2,7 @@
   {
     "name": "theme_info",
     "theme_name": "Progress Labs Theme",
-    "theme_version": "0.0.0",
+    "theme_version": "1.0.0",
     "theme_author": "Progress Labs",
     "theme_documentation_url": "https://THEME_DOCUMENTATION_URL.com/",
     "theme_support_url": "https://THEME_SUPPORT_URL.com/"
@@ -123,9 +123,15 @@
     "settings": [
       {
         "type": "text",
+        "id": "klaviyo_public_key",
+        "label": "Klaviyo public API key",
+        "info": "Six characters, found in Klaviyo under Settings > API keys. Never paste a private key here."
+      },
+      {
+        "type": "text",
         "id": "klaviyo_list_id",
         "label": "Klaviyo list ID",
-        "info": "The ID of the Klaviyo list to subscribe to. This is used to track the newsletter signups. If not available, newsletters will not display."
+        "info": "Found in Klaviyo under Lists & segments > your list > Settings. Signup forms stay hidden until both fields are set."
       }
     ]
   },

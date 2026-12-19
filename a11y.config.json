@@ -1,0 +1,121 @@
+{
+  "$comment": "Pages and opened states the accessibility CI job scans with axe-core (scripts/a11y-scan.mjs). Every file in templates/ needs a page here (or a reason in skipTemplates); a test enforces it. Use `path` for a fixed URL; use `from` + `link` when the URL depends on the store's content (the scanner opens `from` and follows the first link matching the `link` selector). See docs/conventions.md#accessibility-checks.",
+  "failOn": ["critical", "serious"],
+  "tags": ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"],
+  "exclude": [
+    "#preview-bar-iframe",
+    "#PBarNextFrameWrapper",
+    "#shopify-pc__banner",
+    "#web-pixels-manager-sandbox-container"
+  ],
+  "viewports": {
+    "desktop": {
+      "width": 1280,
+      "height": 800
+    },
+    "mobile": {
+      "width": 375,
+      "height": 812
+    }
+  },
+  "addToCartFrom": "product",
+  "skipTemplates": {
+    "gift_card": "Needs a real gift card URL, which only exists after a gift card is issued.",
+    "product.story": "Needs a product assigned to this template, and the scanner can't add ?view= to a followed link. Its extra sections (fifty-fifty-content, reviews-simple) are scanned on page.about and page.landing."
+  },
+  "pages": [
+    {
+      "name": "home",
+      "template": "index",
+      "path": "/"
+    },
+    {
+      "name": "collection",
+      "template": "collection",
+      "from": "/collections",
+      "link": "main a[href*='/collections/']:not([href$='/collections'])",
+      "fallback": "/collections/all"
+    },
+    {
+      "name": "collections list",
+      "template": "list-collections",
+      "path": "/collections"
+    },
+    {
+      "name": "product",
+      "template": "product",
+      "from": "/collections/all",
+      "link": "main a[href*='/products/']"
+    },
+    {
+      "name": "search",
+      "template": "search",
+      "path": "/search?q=a"
+    },
+    {
+      "name": "blog",
+      "template": "blog",
+      "path": "/blogs/news"
+    },
+    {
+      "name": "article",
+      "template": "article",
+      "from": "/blogs/news",
+      "link": "main a[href*='/blogs/news/']"
+    },
+    {
+      "name": "page",
+      "template": "page",
+      "from": "/search?q=a&type=page",
+      "link": "main a[href*='/pages/']",
+      "fallback": "/pages/contact"
+    },
+    {
+      "name": "contact",
+      "template": "page.contact",
+      "path": "/pages/contact"
+    },
+    {
+      "name": "about",
+      "template": "page.about",
+      "path": "/pages/contact?view=about"
+    },
+    {
+      "name": "landing",
+      "template": "page.landing",
+      "path": "/pages/contact?view=landing"
+    },
+    {
+      "name": "cart",
+      "template": "cart",
+      "path": "/cart"
+    },
+    {
+      "name": "404",
+      "template": "404",
+      "path": "/pages/a11y-check-missing-page"
+    },
+    {
+      "name": "password",
+      "template": "password",
+      "path": "/password",
+      "whenLocked": true
+    }
+  ],
+  "states": [
+    {
+      "name": "cart drawer",
+      "path": "/",
+      "viewport": "desktop",
+      "showModal": "#CartDrawer",
+      "optional": true
+    },
+    {
+      "name": "mobile menu",
+      "path": "/",
+      "viewport": "mobile",
+      "click": "[commandfor='menu-drawer'][command='show-modal']",
+      "waitFor": "#menu-drawer[open]"
+    }
+  ]
+}

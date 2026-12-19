@@ -27,6 +27,11 @@
   | button_tone         | select       | No       |
   | overlay_enable      | checkbox     | No       |
   | overlay_opacity     | range        | No       |
+  | content_style       | select       | No       |
+  | heading_tag         | select       | No       |
+
+  The "Hero banner" preset uses the frosted-glass card content style and an
+  H1 (it replaced the old hero-banner section).
 {%- endcomment -%}
 
 {%- liquid
@@ -57,6 +62,13 @@
       assign controls_position = 'left-4 md:left-16'
   endcase
 
+  assign content_class = ''
+  if section.settings.content_style == 'card'
+    assign content_class = 'rounded-2xl bg-white/10 p-8 ring-1 ring-white/20 backdrop-blur-xl sm:p-10'
+  endif
+
+  assign heading_tag = section.settings.heading_tag | default: 'h2'
+
   # Text sits on top of the media, so it uses the Light or Dark theme color
   # rather than a free color picker. The overlay setting keeps it readable.
   assign text_class = 'text-primary'
@@ -71,43 +83,15 @@
 >
   {% # Background media %}
   {%- if section.settings.video != blank -%}
-    <video-player client:visible class="group absolute inset-0 z-0" data-state="playing" data-muted="true">
-      <video
-        class="block size-full object-cover"
-        style="aspect-ratio: {{ section.settings.video.aspect_ratio }};"
-        autoplay
-        muted
-        loop
-        playsinline
-        {% if section.settings.image != blank %}
-          poster="{{ section.settings.image | image_url: width: 1920 }}"
-        {% endif %}
-      >
-        {%- for source in section.settings.video.sources -%}
-          <source src="{{ source.url }}" type="{{ source.mime_type }}">
-        {%- endfor -%}
-      </video>
-      <div class="absolute bottom-4 z-20 flex gap-4 {{ controls_position }}">
-        <button
-          type="button"
-          data-play
-          class="cursor-pointer text-white opacity-85 transition-opacity hover:opacity-100"
-          aria-label="Play / Pause"
-        >
-          <span class="block group-data-[state=playing]:hidden">{%- render 'icon-play' -%}</span>
-          <span class="hidden group-data-[state=playing]:block">{%- render 'icon-pause' -%}</span>
-        </button>
-        <button
-          type="button"
-          data-mute
-          class="cursor-pointer text-white opacity-85 transition-opacity hover:opacity-100"
-          aria-label="Mute / Unmute"
-        >
-          <span class="block group-data-[muted=true]:hidden">{%- render 'icon-volume' -%}</span>
-          <span class="hidden group-data-[muted=true]:block">{%- render 'icon-volume-mute' -%}</span>
-        </button>
-      </div>
-    </video-player>
+    {%- assign controls_classes = 'absolute bottom-4 z-20 flex gap-4 ' | append: controls_position -%}
+    {%- render 'video-player',
+      video: section.settings.video,
+      poster: section.settings.image,
+      poster_width: 1920,
+      class: 'absolute inset-0 z-0',
+      video_class: 'block size-full object-cover',
+      controls_class: controls_classes
+    -%}
   {%- else -%}
     <div class="pointer-events-none absolute inset-0 z-0">
       {%- render 'responsive-image',
@@ -129,7 +113,7 @@
   {%- endif -%}
 
   {% # Content %}
-  <div class="z-10 max-w-xl {{ text_align }}">
+  <div class="z-10 max-w-xl {{ text_align }} {{ content_class }}">
     {%- if section.settings.eyebrow != blank -%}
       <p class="mb-4 text-sm font-semibold tracking-widest uppercase md:mb-10 md:text-base">
         {{- section.settings.eyebrow | escape -}}
@@ -137,9 +121,9 @@
     {%- endif -%}
 
     {%- if section.settings.heading != blank -%}
-      <h2 class="mb-2 font-heading text-5xl leading-none md:mb-2 md:text-7xl">
+      <{{ heading_tag }} class="mb-2 font-heading text-5xl leading-none md:mb-2 md:text-7xl">
         {{- section.settings.heading -}}
-      </h2>
+      </{{ heading_tag }}>
     {%- endif -%}
 
     {%- if section.settings.description != blank -%}
@@ -195,7 +179,7 @@
       "type": "video",
       "id": "video",
       "label": "Video",
-      "info": "When set, the video replaces the image. Autoplays muted and loops. Keep it short (under 30 seconds) and small (under 10 MB) so the page stays fast."
+      "info": "When set, the video replaces the image. Plays muted on a loop, with a pause button. It stays paused for visitors who turn on reduced motion. Keep it short (under 30 seconds) and small (under 10 MB) so the page stays fast."
     },
     {
       "type": "header",
@@ -351,6 +335,32 @@
       "default": 20,
       "unit": "%",
       "visible_if": "{{ section.settings.overlay_enable }}"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "content_style",
+      "label": "Content style",
+      "options": [
+        { "value": "plain", "label": "Plain" },
+        { "value": "card", "label": "Frosted card" }
+      ],
+      "default": "plain",
+      "info": "A frosted card keeps text readable over busy images."
+    },
+    {
+      "type": "select",
+      "id": "heading_tag",
+      "label": "Heading level",
+      "options": [
+        { "value": "h1", "label": "H1" },
+        { "value": "h2", "label": "H2" }
+      ],
+      "default": "h2",
+      "info": "Use H1 only when this banner holds the page's main title, usually the first section on the home page."
     }
   ],
   "presets": [
@@ -361,6 +371,20 @@
         "heading": "We turn everyday meals into moments of connection and joy.",
         "description": "Our flavors transform everyday cooking into a shared, meaningful experience, delivering quality and innovation in everything we do.",
         "button_label": "Learn More"
+      }
+    },
+    {
+      "name": "Hero banner",
+      "category": "Banners",
+      "settings": {
+        "heading": "Your headline here",
+        "button_label": "Shop now",
+        "vertical_position": "bottom",
+        "horizontal_position": "left",
+        "content_style": "card",
+        "heading_tag": "h1",
+        "text_tone": "light",
+        "button_tone": "light"
       }
     }
   ]

@@ -10,11 +10,23 @@
 
     {%- render 'favicon' -%}
 
+    {%- liquid
+      # When the heading font is the same face as the body font (same family,
+      # weight and style), it shares the body font's file: skip its second
+      # preload and second @font-face block.
+      assign body_font_url = settings.type_body_font | font_url
+      assign header_font_url = settings.type_header_font | font_url
+      assign header_is_body_font = false
+      if header_font_url == body_font_url
+        assign header_is_body_font = true
+      endif
+    -%}
+
     {%- unless settings.type_body_font.system? -%}
-      <link rel="preload" as="font" href="{{ settings.type_body_font | font_url }}" type="font/woff2" crossorigin>
+      <link rel="preload" as="font" href="{{ body_font_url }}" type="font/woff2" crossorigin>
     {%- endunless -%}
-    {%- unless settings.type_header_font.system? -%}
-      <link rel="preload" as="font" href="{{ settings.type_header_font | font_url }}" type="font/woff2" crossorigin>
+    {%- unless settings.type_header_font.system? or header_is_body_font -%}
+      <link rel="preload" as="font" href="{{ header_font_url }}" type="font/woff2" crossorigin>
     {%- endunless -%}
 
     <title>
@@ -31,6 +43,9 @@
     {% render 'meta-tags' %}
 
     {%- liquid
+      # Bold and italic body faces back the bold UI text (buttons, cart
+      # totals) and <strong>/<em> in rich text, so they stay. Browsers only
+      # download a @font-face file when text on the page uses it.
       assign body_font_bold = settings.type_body_font | font_modify: 'weight', 'bold'
       assign body_font_italic = settings.type_body_font | font_modify: 'style', 'italic'
       assign body_font_bold_italic = body_font_bold | font_modify: 'style', 'italic'
@@ -41,7 +56,9 @@
       {{ body_font_bold | font_face: font_display: 'swap' }}
       {{ body_font_italic | font_face: font_display: 'swap' }}
       {{ body_font_bold_italic | font_face: font_display: 'swap' }}
-      {{ settings.type_header_font | font_face: font_display: 'swap' }}
+      {%- unless header_is_body_font %}
+        {{ settings.type_header_font | font_face: font_display: 'swap' }}
+      {%- endunless %}
 
       :root {
         --font-body-family: {{ settings.type_body_font.family }}, {{ settings.type_body_font.fallback_families }};

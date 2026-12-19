@@ -42,3 +42,13 @@ shopify.theme.toml
 
 # Hidden sourcemaps (Sentry upload only — never pushed or committed)
 assets/*.map
+
+# Theme audit output (npm run audit:theme): client data, never committed
+/theme-audit/
+
+# Accessibility CI job output
+a11y-report.md
+push.json
+
+# Claude Code: personal settings stay local; shared ones are .claude/settings.json
+.claude/settings.local.json
