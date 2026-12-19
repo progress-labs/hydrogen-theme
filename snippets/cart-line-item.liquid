@@ -94,7 +94,7 @@
           <ul role="list" aria-label="{{ 'customer.order.discount' | t }}">
             {%- for discount in item.discounts -%}
               <li class="flex items-center gap-2 text-primary/50">
-                {{- 'icon-discount.svg' | inline_asset_content -}}
+                {%- render 'icon', name: 'discount', class: 'h-3 w-3' -%}
                 {{ discount.title }}
               </li>
             {%- endfor -%}
@@ -147,7 +147,7 @@
               class="flex h-10 w-10 items-center justify-center rounded border"
               aria-label="{{ 'sections.cart.remove_title' | t: title: item.title }}"
             >
-              {{ 'icon-remove.svg' | inline_asset_content }}
+              {% render 'icon', name: 'remove' %}
             </button>
           {%- else -%}
             <a
@@ -155,7 +155,7 @@
               class="flex h-10 w-10 items-center justify-center rounded border"
               aria-label="{{ 'sections.cart.remove_title' | t: title: item.title }}"
             >
-              {{ 'icon-remove.svg' | inline_asset_content }}
+              {% render 'icon', name: 'remove' %}
             </a>
           {%- endif -%}
         </cart-remove-button>
@@ -163,7 +163,7 @@
     </div>
     <div class="relative text-copy">
       <div class="loading-overlay absolute top-0 right-0 hidden">
-        {{ 'icon-spinner.svg' | inline_asset_content }}
+        {% render 'icon', name: 'spinner', class: 'h-5 w-5 animate-spin text-primary' %}
       </div>
       {%- if item.original_line_price != item.final_line_price -%}
         <div class="grid text-right [.loading-overlay:not(.hidden)_+_&]:invisible">

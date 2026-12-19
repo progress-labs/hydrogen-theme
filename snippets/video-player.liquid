@@ -76,8 +76,8 @@
       data-label-play="{{ 'accessibility.video.play' | t }}"
       data-label-pause="{{ 'accessibility.video.pause' | t }}"
     >
-      <span class="block group-data-[state=playing]:hidden">{{- 'icon-play.svg' | inline_asset_content -}}</span>
-      <span class="hidden group-data-[state=playing]:block">{{- 'icon-pause.svg' | inline_asset_content -}}</span>
+      <span class="block group-data-[state=playing]:hidden">{%- render 'icon', name: 'play' -%}</span>
+      <span class="hidden group-data-[state=playing]:block">{%- render 'icon', name: 'pause' -%}</span>
     </button>
     {%- if show_mute -%}
       <button
@@ -88,8 +88,8 @@
         data-label-mute="{{ 'accessibility.video.mute' | t }}"
         data-label-unmute="{{ 'accessibility.video.unmute' | t }}"
       >
-        <span class="block group-data-[muted=true]:hidden">{{- 'icon-volume.svg' | inline_asset_content -}}</span>
-        <span class="hidden group-data-[muted=true]:block">{{- 'icon-volume-mute.svg' | inline_asset_content -}}</span>
+        <span class="block group-data-[muted=true]:hidden">{%- render 'icon', name: 'volume' -%}</span>
+        <span class="hidden group-data-[muted=true]:block">{%- render 'icon', name: 'volume-mute' -%}</span>
       </button>
     {%- endif -%}
   </div>

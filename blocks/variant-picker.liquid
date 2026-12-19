@@ -91,7 +91,7 @@
               {%- endfor -%}
             </select>
             <span class="absolute top-1/2 right-4 -translate-y-1/2">
-              {{ 'icon-caret.svg' | inline_asset_content }}
+              {% render 'icon', name: 'caret' %}
             </span>
           </div>
         </div>
@@ -133,7 +133,7 @@
         {%- endfor -%}
       </select>
       <span class="absolute top-1/2 right-4 -translate-y-1/2">
-        {{ 'icon-caret.svg' | inline_asset_content }}
+        {% render 'icon', name: 'caret' %}
       </span>
     </div>
   </div>

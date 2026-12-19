@@ -28,7 +28,7 @@ The code is the final word. When this page and the code disagree, follow the cod
 
 Start a new section with `npm run new:section <name> [--island] [--block]`. It writes the section, its translation keys and, with the flags, an island with its test and a theme block, all following the rules below.
 
-Reuse existing icons (`assets/icon-*.svg`), snippets (`button`, `price`, `pagination`, `responsive-image`, `video-player`) and blocks (`heading`, `text`, `button`, `image`, …) before writing new markup.
+Reuse existing icons (`{% render 'icon', name: … %}`), snippets (`button`, `price`, `pagination`, `responsive-image`, `video-player`) and blocks (`heading`, `text`, `button`, `image`, …) before writing new markup.
 
 ### Anatomy
 
@@ -180,7 +180,7 @@ window.customElements.define('my-island', MyIsland)
 - Report unexpected failures with `captureException` from `@/lib/error-tracking` and show the shopper a message.
 - Anything that records or profiles visitors (session replay, analytics, marketing pixels) waits for consent from Shopify's cookie banner: start it from `onAnalyticsConsent` in `@/lib/consent`, stop it when consent is withdrawn, and load its code only after consent. `lib/sentry.ts` does this for Session Replay.
 - Text a screen reader announces (`aria-label`, `sr-only` spans, labels an island sets) comes from locale keys, never English in markup or TypeScript. Pass island labels as `data-label-*` attributes rendered with `t`. Icons are `aria-hidden="true"`; the button around them carries the label.
-- Icons are SVG files in `assets/` named `icon-<name>.svg`, inlined with `{{ 'icon-<name>.svg' | inline_asset_content }}` (files must stay under 15 KB). Draw them with `currentColor` so they take the text color, and keep each file valid standalone SVG with `xmlns`.
+- Icons are SVG files in `assets/` named `icon-<name>.svg`. Render them with `{% render 'icon', name: '<name>' %}`, which inlines the file and adds `class` (default `icon`, which is `h-5 w-5`) and `aria-hidden="true"`. Pass `class:` to size or color it, and `label:` (translated) only when the icon stands alone with no text around it; it then gets `role="img"` and that `aria-label`. Keep the files under 15 KB, drawn with `currentColor`, valid standalone SVG with `xmlns`, and with no `class` or ARIA attributes on the `<svg>` tag, since the snippet sets those.
 
 ## Events
 

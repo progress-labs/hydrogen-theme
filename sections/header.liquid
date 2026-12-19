@@ -29,7 +29,7 @@
         <input type="hidden" name="type" value="product">
 
         <button type="submit" class="flex h-8 w-8 items-center justify-center">
-          {{ 'icon-search.svg' | inline_asset_content }}
+          {% render 'icon', name: 'search' %}
           <span class="sr-only">{{ 'general.search.search' | t }}</span>
         </button>
 
@@ -60,7 +60,7 @@
         >
 
         <button type="submit" class="flex h-8 w-8 items-center justify-center">
-          {{ 'icon-search.svg' | inline_asset_content }}
+          {% render 'icon', name: 'search' %}
           <span class="sr-only">{{ 'general.search.search' | t }}</span>
         </button>
       </form>
@@ -70,7 +70,7 @@
           href="{%- if customer -%}{{ routes.account_url }}{%- else -%}{{ routes.account_login_url }}{%- endif -%}"
           class="flex h-8 w-8 items-center justify-center"
         >
-          {{ 'icon-account.svg' | inline_asset_content }}
+          {% render 'icon', name: 'account' %}
           <span class="sr-only">
             {%- liquid
               if customer

@@ -87,7 +87,7 @@ Horizon is built almost entirely from theme blocks, so its sections are thin wra
 - `color_scheme` settings and `color-{{ scheme }}` classes: convert as in Step 3.
 - `section-{{ section.id }}-padding` style tags: as for spacing in Step 3.
 - `animate-on-scroll` / `scroll-trigger` classes: drop unless the design needs scroll animation.
-- `{% render 'icon-arrow' %}` and other Dawn snippets: use our `assets/icon-*.svg` files with `inline_asset_content`, or add a new `icon-<name>.svg`.
+- `{% render 'icon-arrow' %}` and other Dawn snippets: use `{% render 'icon', name: 'arrow' %}` (files in `assets/icon-*.svg`), or add a new `assets/icon-<name>.svg`.
 - Dawn's `global.js` custom elements: rebuild as islands.
 
 ### Marketplace and client themes

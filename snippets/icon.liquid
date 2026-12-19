@@ -1,0 +1,32 @@
+{%- doc -%}
+  Inlines assets/icon-<name>.svg and adds a class and accessibility
+  attributes to its <svg> tag. The SVG files carry no class or ARIA
+  attributes of their own, so this snippet is the one place that sets them.
+
+  Without a label the icon is decorative (aria-hidden): put the text a
+  screen reader should hear on the button or link around it. With a label
+  it becomes an image with that accessible name.
+
+  @param {string} name - Icon file name without the prefix and extension: 'cart' for assets/icon-cart.svg
+  @param {string} [class] - Classes for the <svg>. Defaults to 'icon' (h-5 w-5)
+  @param {string} [label] - Accessible name. Pass translated text, such as 'general.search.search' | t
+
+  @example
+  {% render 'icon', name: 'search' %}
+  {% render 'icon', name: 'spinner', class: 'h-5 w-5 animate-spin text-primary' %}
+{%- enddoc -%}
+
+{%- liquid
+  assign icon_file = 'icon-' | append: name | append: '.svg'
+  assign icon_class = class | default: 'icon' | escape
+
+  if label != blank
+    assign icon_label = label | escape
+    assign icon_attrs = 'class="' | append: icon_class | append: '" role="img" aria-label="' | append: icon_label | append: '"'
+  else
+    assign icon_attrs = 'class="' | append: icon_class | append: '" aria-hidden="true" focusable="false"'
+  endif
+
+  assign svg_open = '<svg ' | append: icon_attrs | append: ' '
+  echo icon_file | inline_asset_content | replace_first: '<svg ', svg_open
+-%}

@@ -18,7 +18,7 @@
         class="flex h-10 min-w-10 items-center justify-center rounded border px-2 transition hover:bg-primary/5"
         aria-label="{{ 'general.pagination.previous' | t }}"
       >
-        <span class="rotate-90">{{ 'icon-caret.svg' | inline_asset_content }}</span>
+        <span class="rotate-90">{% render 'icon', name: 'caret' %}</span>
       </a>
     {%- endif -%}
 
@@ -50,7 +50,7 @@
         class="flex h-10 min-w-10 items-center justify-center rounded border px-2 transition hover:bg-primary/5"
         aria-label="{{ 'general.pagination.next' | t }}"
       >
-        <span class="-rotate-90">{{ 'icon-caret.svg' | inline_asset_content }}</span>
+        <span class="-rotate-90">{% render 'icon', name: 'caret' %}</span>
       </a>
     {%- endif -%}
   </nav>

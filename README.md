@@ -167,7 +167,7 @@ A full theme audit (2026-08) was implemented across PRs #17–#21. Completed wor
 **Backlog**
 
 - [ ] Leak-regression tests (island `disconnectedCallback` cleanup); raise the global coverage floor as islands get tests
-- [x] Icon migration: `snippets/icon-*.liquid` → `assets/icon-*.svg` + `inline_asset_content` (unclosed `<path>` tags fixed so each file is valid standalone SVG)
+- [x] Icon migration: `snippets/icon-*.liquid` → `assets/icon-*.svg`, rendered by `snippets/icon.liquid` (class, `aria-hidden` or label) via `inline_asset_content` (unclosed `<path>` tags fixed so each file is valid standalone SVG)
 - [x] Consolidate `hero-banner` into `image-banner` (now a "Hero banner" preset with a frosted-card content style and an H1 option; no templates referenced it)
 - [x] Replace `klaviyo-subscribe` with a plain `fetch` to Klaviyo's Client API (needs the new "Klaviyo public API key" theme setting); newsletter-form error path; delete root demo HTML files
 - [x] `theme_version` set to 1.0.0 and tied to `package.json` `version` by a test: bump both on each release
