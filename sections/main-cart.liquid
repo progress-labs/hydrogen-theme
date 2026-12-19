@@ -1,4 +1,9 @@
 <div class="mx-auto max-w-7xl">
+  {%- # Standard storefront event for apps: shopify:cart:view (lib/standard-events.ts) -%}
+  <view-event
+    hidden
+    view-event-payload="{{ cart | standard_event_data: 'view', context: 'page' | escape }}"
+  ></view-event>
   <div class="grid w-full justify-items-start gap-8 p-6 py-8 md:p-8 lg:p-12">
     {%- content_for 'block', type: 'heading', id: 'heading' -%}
   </div>

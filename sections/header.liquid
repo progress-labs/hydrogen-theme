@@ -65,22 +65,23 @@
         </button>
       </form>
 
+      {%- comment -%}
+        Shopify's account component: a sign-in avatar for signed-out shoppers and
+        an account sheet (orders, profile, the menu below) for signed-in ones. It
+        replaces a hand-rolled account link, and is a Theme Store requirement for
+        customer accounts. Shops still on legacy accounts get an avatar that links
+        straight to sign-in. https://shopify.dev/docs/storefronts/themes/customer-engagement/account-component
+      {%- endcomment -%}
       {%- if shop.customer_accounts_enabled -%}
-        <a
-          href="{%- if customer -%}{{ routes.account_url }}{%- else -%}{{ routes.account_login_url }}{%- endif -%}"
+        <shopify-account
+          menu="{{ section.settings.customer_account_menu | default: 'customer-account-main-menu' }}"
           class="flex h-8 w-8 items-center justify-center"
         >
-          {% render 'icon-account' %}
-          <span class="sr-only">
-            {%- liquid
-              if customer
-                echo 'customer.account_fallback' | t
-              else
-                echo 'customer.log_in' | t
-              endif
-            -%}
+          <span slot="signed-out-avatar" class="flex h-8 w-8 items-center justify-center">
+            {% render 'icon-account' %}
+            <span class="sr-only">{{ 'customer.log_in' | t }}</span>
           </span>
-        </a>
+        </shopify-account>
       {%- endif -%}
 
       <a href="{{ routes.cart_url }}" class="relative flex h-8 w-8 items-center justify-center" id="cart-icon-bubble">
@@ -153,6 +154,13 @@
       "id": "logo",
       "label": "Logo",
       "info": "Used in search-engine structured data (Organization logo)."
+    },
+    {
+      "type": "link_list",
+      "id": "customer_account_menu",
+      "label": "Customer account menu",
+      "default": "customer-account-main-menu",
+      "info": "Links in the account sheet shoppers open from the account icon. Use the same menu as your customer account pages."
     }
   ]
 }

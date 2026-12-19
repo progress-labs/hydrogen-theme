@@ -38,6 +38,7 @@
   }
 
   window.__theme = {
+    template: {{ template.name | json }},
     klaviyo: {
       listId: {{ settings.klaviyo_list_id | json }}
     },

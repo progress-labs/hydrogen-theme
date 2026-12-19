@@ -9,6 +9,7 @@ import { mountDialKit } from '@/lib/dialkit-panel.js'
 
 function setEnabled(enabled: boolean) {
   window.__theme = {
+    template: 'index',
     klaviyo: { listId: null },
     dialkit: { enabled, position: 'top-left' }
   }

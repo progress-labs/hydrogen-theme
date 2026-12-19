@@ -10,6 +10,8 @@
  *    and keyboard support via `initDisclosureWidgets`.
  * 5. Loads the DialKit tuning panel when it is enabled in Theme settings >
  *    Developer tools (a no-op otherwise).
+ * 6. Hooks up Shopify's standard storefront events and actions, so apps can
+ *    follow and drive the cart without reloading the page.
  */
 import 'vite/modulepreload-polyfill'
 import '@/lib/cart-init.js'
@@ -18,6 +20,8 @@ import { islands, revive } from '@/lib/revive.js'
 
 import { initDisclosureWidgets } from '@/lib/a11y'
 import { loadDialKit } from '@/lib/dialkit'
+import { configureStandardActions } from '@/lib/standard-actions'
+import { dispatchPageView, initStandardCartEvents } from '@/lib/standard-events'
 
 const summaries = document.querySelectorAll<HTMLElement>(
   '[id^="Details-"] summary'
@@ -25,6 +29,15 @@ const summaries = document.querySelectorAll<HTMLElement>(
 
 revive(islands)
 initDisclosureWidgets(summaries)
+
+// layout/theme.liquid calls this on DOMContentLoaded, from a listener it
+// registers above content_for_header, so the theme configures the actions
+// before any app does.
+window.__configureStandardActions = configureStandardActions
+initStandardCartEvents()
+// Also loads the events library (async, after DOMContentLoaded), which
+// defines <view-event> for the product, collection and cart views.
+dispatchPageView()
 
 // Sentry loads as its own deferred chunk so the SDK stays off the critical
 // path. captureException calls made before it resolves are buffered by

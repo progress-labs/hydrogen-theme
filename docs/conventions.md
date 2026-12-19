@@ -198,6 +198,16 @@ dispatchCartEvent('add', { variantId, quantity: 1 })
 - For cart changes, dispatch `cart:add` and let `frontend/lib/cart-api.ts` call the API. New islands don't call the cart endpoints directly.
 - A new family (`variant:change`, say) gets its own `frontend/lib/<namespace>-events.ts` with the same shape. Don't dispatch untyped events straight from an island.
 
+### Shopify's standard events and actions
+
+Apps and agents don't listen for our `cart:*` events. They use Shopify's [standard storefront events and actions](https://shopify.dev/docs/api/storefront-events-and-actions), the same on every theme. The starter supports both, so apps work without reloading the page:
+
+- **Events.** `frontend/lib/standard-events.ts` mirrors our cart events as `shopify:cart:lines-update`, `shopify:cart:note-update` and `shopify:cart:error`, so islands keep dispatching `cart:*` and get the standard events for free. It also sends `shopify:page:view`, and the variant pickers send `shopify:product:select`. Product, collection and cart views come from a hidden `<view-event>` element with a `standard_event_data` payload (see `sections/main-product.liquid`). A new section that shows a product, collection or cart in a new place adds one, with the matching `context`.
+- **Actions.** `frontend/lib/standard-actions.ts` configures `Shopify.actions.updateCart` to keep Shopify's cart write and then re-render the cart sections, and `openCart` to open the drawer. A new cart section must be added to `cartSectionTargets()` there as well as to its island.
+- Shopify's library loads from its CDN after the page is ready and only once a prerendered page is shown. If it can't load, the theme works without the events.
+- `shopify theme dev` validates every payload and logs problems with a `[Shopify Standard Events]` prefix; `--standard-events-inspector` shows events as they fire.
+- The events fire whether or not the shopper consented to tracking. They're for reacting on the page, never for analytics: that's web pixels.
+
 ## Styling
 
 - Tailwind CSS 4 utilities, written directly in Liquid. v4 is configured in CSS: the tokens are in the `@theme` block of `frontend/styles/theme.css`, and there is no `tailwind.config.js`.
@@ -214,6 +224,8 @@ dispatchCartEvent('add', { variantId, quantity: 1 })
 Speed is part of every section, not a later pass.
 
 **Loading.** Only the first section loads media eagerly (`index: section.index0` on `responsive-image`). Every image gets `widths` (the snippet has a full-bleed default) and a `sizes` that matches its rendered width at each breakpoint, such as `'(min-width: 1024px) 50vw, 100vw'` for a half-width image. Cap video posters at `image_url: width: 1920`. Render Shopify-hosted video with `snippets/video-player.liquid`, never a hand-written `<video autoplay>`: the island starts playback once it hydrates, so the file doesn't load early, and it always has a pause button and stays paused under `prefers-reduced-motion` (WCAG 2.2.2).
+
+**Page transitions.** Navigation between pages cross-fades with cross-document view transitions (`frontend/styles/view-transitions.css`), and a product's image morphs from its card into the product page. Put `data-vt-product="{{ product.handle }}"` on the image wrapper of any new place that shows a product card. `snippets/view-transitions.liquid` cancels a transition on the first click or key press, and skips it for cart, checkout and account pages and under reduced motion.
 
 **Layout stability.** Every image and video reserves its space: `responsive-image` always outputs `width` and `height`; for anything else, set an aspect ratio. Don't insert content above existing content after load without reserving its space. A section looks complete before its island hydrates; islands enhance, they don't render the first view.
 

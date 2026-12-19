@@ -1,0 +1,35 @@
+/*
+  Cross-document view transitions: page-to-page navigation cross-fades, and a
+  product's image morphs from its card into the product page (and back).
+
+  Imported unlayered from entrypoints/theme.css: @view-transition is only
+  valid at the top level or inside a conditional rule, not in @layer.
+
+  Both pages must opt in, which every page here does. Browsers without
+  support navigate normally. snippets/view-transitions.liquid names the image
+  that morphs, skips the transition for cart, checkout and account pages, and
+  cancels it as soon as the shopper clicks or presses a key, so a transition
+  never delays input (Shopify's guidance: https://shopify.dev/docs/storefronts/themes/best-practices/performance/cancel-view-transitions-on-interaction).
+*/
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.2s;
+}
+
+::view-transition-group(product-media) {
+  animation-duration: 0.3s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none;
+  }
+}

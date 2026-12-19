@@ -12,7 +12,11 @@
  * - cart:removing  - Before item removal
  * - cart:removed   - After item removed
  * - cart:error     - On any cart API error
+ * - cart:note-updating - Before cart note change
  * - cart:note-updated - After cart note change
+ *
+ * lib/standard-events.ts mirrors these as Shopify's standard storefront
+ * events (shopify:cart:lines-update, …) for apps to listen to.
  */
 
 export interface CartAddDetail {
@@ -41,6 +45,11 @@ export interface CartErrorDetail {
   error: string | Error
   /** Which action failed */
   action: 'add' | 'update' | 'remove' | 'note-update'
+  /** True when the request itself failed (a server error), rather than the
+   *  cart declining the change. Thrown errors are always failures. */
+  failed?: boolean
+  /** 1-based line index, for update and remove */
+  line?: string | number
 }
 
 /** Normalize a CartErrorDetail error for user-facing display. */
@@ -52,7 +61,12 @@ export interface CartEventMap {
   add: CartAddDetail
   adding: { variantId: number | string; quantity: number }
   added: CartAddedDetail
-  updating: { line: string | number; quantity: number | string }
+  updating: {
+    line: string | number
+    quantity: number | string
+    /** The line item's key (`item.key`), when the caller knows it */
+    key?: string
+  }
   updated: {
     line: string | number
     cart: unknown
@@ -64,6 +78,7 @@ export interface CartEventMap {
     cart: unknown
     sections: Record<string, string | null>
   }
+  'note-updating': { note: string }
   'note-updated': { note: string; cart: unknown }
   error: CartErrorDetail
 }

@@ -6,6 +6,9 @@
  *   - data-url {string}               - Product URL (e.g. /products/my-product)
  *   - data-original-section {string}  - Original section ID (for theme editor)
  *   - data-update-url {string}        - "false" to skip URL updates
+ *   - data-product-id, data-product-title, data-product-handle,
+ *     data-option-names (JSON array), data-currency
+ *                                     - for the shopify:product:select event
  *
  * Expects a <script type="application/json"> child containing a trimmed
  * variants array emitted by blocks/variant-picker.liquid — only the fields
@@ -13,11 +16,15 @@
  */
 import { must } from '@/lib/dom'
 import { captureException } from '@/lib/error-tracking'
+import { dispatchProductSelect } from '@/lib/standard-events'
 
 interface VariantData {
   id: number
   available: boolean
   options: string[]
+  title?: string
+  /** In the currency's minor unit (cents) */
+  price?: number
 }
 
 /** Structural type for the sibling `<product-form>` custom element. */
@@ -50,6 +57,41 @@ export default class VariantSelects extends window.HTMLElement {
       this.updateVariantInput()
       void this.renderProductInfo()
     }
+    this.dispatchProductSelect()
+  }
+
+  /** Tells apps which options the shopper picked (standard storefront event). */
+  dispatchProductSelect() {
+    const { productId, productTitle, productHandle, optionNames, currency } =
+      this.dataset
+    if (!productId || !productHandle || !optionNames) return
+
+    const names = JSON.parse(optionNames) as string[]
+    const selectedOptions = names.map((name, index) => ({
+      name,
+      value: this.options[index]
+    }))
+    const variant = this.currentVariant
+    dispatchProductSelect(this, {
+      product: {
+        id: `gid://shopify/Product/${productId}`,
+        title: productTitle ?? '',
+        handle: productHandle
+      },
+      selectedOptions,
+      variant: variant
+        ? {
+            id: `gid://shopify/ProductVariant/${variant.id}`,
+            title: variant.title ?? '',
+            availableForSale: variant.available,
+            price: {
+              amount: ((variant.price ?? 0) / 100).toFixed(2),
+              currencyCode: currency ?? ''
+            },
+            selectedOptions
+          }
+        : null
+    })
   }
 
   updateOptions() {
