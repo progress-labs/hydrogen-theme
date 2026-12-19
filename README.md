@@ -49,6 +49,29 @@ For the people who edit the store (no code), [docs/partner-guide.md](docs/partne
 | `npm run deploy` | Lint, build, and push to Shopify (`development` environment, `--nodelete`)        |
 | `npm run check`  | Everything CI checks before a PR: types, tests, lint, format, Theme Check         |
 
+<a id="connecting-a-store"></a>
+
+## 🛍️ Connecting a store
+
+Connect stores to the **`theme-build`** branch, never to `main`. Built assets (`assets/*.min.*`, `snippets/vite-tag.liquid`, `snippets/island-preload.liquid`) are gitignored. On every merge to `main`, CI builds the theme and commits it to `theme-build`, so a theme connected to `main` has no CSS or JS. How the branch and the sync work: [docs/conventions.md#built-assets](docs/conventions.md#built-assets).
+
+Once per repo:
+
+1. In GitHub, turn on **Settings > Actions > General > Allow GitHub Actions to create and approve pull requests**. The Theme editor sync workflow needs it to open its PR.
+2. Merge a PR to `main`. CI creates `theme-build` on the first merge.
+
+For each store:
+
+1. In Shopify admin, go to **Online Store > Themes > Add theme > Connect from GitHub**, pick this repo and the **`theme-build`** branch. Shopify adds it as a new theme. An existing theme can't be switched to another branch.
+2. If the store's current theme has editor content (settings, templates, section groups) that isn't on `main`, copy it over.
+3. Preview the new theme, then publish it. Disconnect or delete any theme still connected to `main`.
+
+After that:
+
+- Theme editor and code editor changes in Shopify are committed to `theme-build`, and CI opens a **Sync theme edits from Shopify** PR into `main`. Merge it promptly.
+- Never commit to `theme-build` by hand, and never commit build output to a PR.
+- For local work, `npm run dev` and `npm run deploy` push to the development theme named in `shopify.theme.toml`, not through GitHub.
+
 ### New sections
 
 ```sh

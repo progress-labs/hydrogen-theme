@@ -25,7 +25,7 @@ TypeScript runs side by side: `@typescript/native` is TypeScript 7 and owns the 
 
 Linting is split in two. ESLint (`eslint.config.js`) runs the syntax-only rules. Oxlint (`.oxlintrc.json`, run as `oxlint --type-aware`) runs the type-aware rules from typescript-eslint's `recommendedTypeChecked` set on the TypeScript 7 compiler, through `oxlint-tsgolint`. The `oxlint-tsgolint` version tracks TypeScript (7.1.2000 = TS 7.1.2), so bump the two together.
 
-The store is configured in `shopify.theme.toml` under `[environments.development]` (see `example.shopify.theme.toml` when setting up a new store). Both `dev` and `deploy` use the `development` environment.
+The store is configured in `shopify.theme.toml` under `[environments.development]` (see `example.shopify.theme.toml` when setting up a new store). Both `dev` and `deploy` use the `development` environment. Stores connect through Shopify's GitHub integration to the `theme-build` branch, never `main`: see [README: Connecting a store](README.md#connecting-a-store).
 
 ## Claude Code setup
 
