@@ -1,6 +1,15 @@
 @theme {
   --color-primary: rgb(20 20 20);
   --color-contrast: rgb(250 250 249);
+  /* Muted and accent backgrounds, and the contrast-checked text color for
+     each background. theme.liquid sets the real values from Theme settings
+     through snippets/color-tokens.liquid; these are only fallbacks. */
+  --color-muted: rgb(233 231 229);
+  --color-accent: rgb(235 86 40);
+  --color-on-primary: rgb(250 250 249);
+  --color-on-contrast: rgb(20 20 20);
+  --color-on-muted: rgb(20 20 20);
+  --color-on-accent: rgb(0 0 0);
   --color-notice: rgb(191 72 0);
   --color-shop-pay: #5a31f4;
 

@@ -1,16 +1,16 @@
 {%- liquid
   assign container_class = 'bg-contrast/80 text-primary'
-  assign input_class = 'focus:border-primary/20'
-
-  assign header_tag = 'div'
-  if section.settings.enable_sticky_header
-    assign header_tag = 'sticky-header'
-  endif
 -%}
 
-<{{ header_tag }}
-  {% if header_tag == 'sticky-header' %}
-    client:idle
+{%- comment -%}
+  The sticky header is CSS only (`.sticky-header` in frontend/styles/components.css):
+  the section sticks to the top, hides while the shopper scrolls down and comes
+  back when they scroll up, in browsers with scroll-state container queries.
+  Elsewhere it simply stays stuck to the top.
+{%- endcomment -%}
+<div
+  {% if section.settings.enable_sticky_header %}
+    class="sticky-header"
   {% endif %}
 >
   <header
@@ -20,26 +20,7 @@
     <div class="flex w-full items-center justify-start gap-4 lg:hidden">
       {%- content_for 'block', type: 'header-menu', id: 'header-menu', variant: 'mobile' -%}
 
-      <form
-        action="{{ routes.search_url }}"
-        method="get"
-        role="search"
-        class="w-full max-w-[335px] items-center gap-2 sm:flex"
-      >
-        <input type="hidden" name="type" value="product">
-
-        <button type="submit" class="flex h-8 w-8 items-center justify-center">
-          {% render 'icon', name: 'search' %}
-          <span class="sr-only">{{ 'general.search.search' | t }}</span>
-        </button>
-
-        <input
-          class="{{ input_class }} -mb-px hidden appearance-none border-x-0 border-t-0 border-b border-transparent bg-transparent px-0 py-1 text-left transition placeholder:text-inherit placeholder:opacity-20 focus:ring-transparent md:inline-block lg:text-right"
-          type="search"
-          name="q"
-          placeholder="{{ 'general.search.search' | t }}"
-        >
-      </form>
+      {%- render 'header-search', variant: 'mobile' -%}
     </div>
 
     <div class="flex w-full items-center gap-12 lg:w-auto">
@@ -51,36 +32,25 @@
     </div>
 
     <div class="flex w-full items-center justify-end gap-4 lg:w-auto lg:gap-1">
-      <form action="{{ routes.search_url }}" method="get" role="search" class="hidden items-center gap-2 lg:flex">
-        <input
-          class="{{ input_class }} -mb-px hidden appearance-none border-x-0 border-t-0 border-b border-transparent bg-transparent px-0 py-1 text-left transition placeholder:text-inherit placeholder:opacity-20 focus:ring-transparent md:inline-block lg:text-right"
-          type="search"
-          name="q"
-          placeholder="{{ 'general.search.search' | t }}"
-        >
+      {%- render 'header-search', variant: 'desktop' -%}
 
-        <button type="submit" class="flex h-8 w-8 items-center justify-center">
-          {% render 'icon', name: 'search' %}
-          <span class="sr-only">{{ 'general.search.search' | t }}</span>
-        </button>
-      </form>
-
+      {%- comment -%}
+        Shopify's account component: a sign-in avatar for signed-out shoppers and
+        an account sheet (orders, profile, the menu below) for signed-in ones. It
+        replaces a hand-rolled account link, and is a Theme Store requirement for
+        customer accounts. Shops still on legacy accounts get an avatar that links
+        straight to sign-in. https://shopify.dev/docs/storefronts/themes/customer-engagement/account-component
+      {%- endcomment -%}
       {%- if shop.customer_accounts_enabled -%}
-        <a
-          href="{%- if customer -%}{{ routes.account_url }}{%- else -%}{{ routes.account_login_url }}{%- endif -%}"
+        <shopify-account
+          menu="{{ section.settings.customer_account_menu | default: 'customer-account-main-menu' }}"
           class="flex h-8 w-8 items-center justify-center"
         >
-          {% render 'icon', name: 'account' %}
-          <span class="sr-only">
-            {%- liquid
-              if customer
-                echo 'customer.account_fallback' | t
-              else
-                echo 'customer.log_in' | t
-              endif
-            -%}
+          <span slot="signed-out-avatar" class="flex h-8 w-8 items-center justify-center">
+            {% render 'icon', name: 'account' %}
+            <span class="sr-only">{{ 'customer.log_in' | t }}</span>
           </span>
-        </a>
+        </shopify-account>
       {%- endif -%}
 
       <a href="{{ routes.cart_url }}" class="relative flex h-8 w-8 items-center justify-center" id="cart-icon-bubble">
@@ -88,16 +58,17 @@
       </a>
     </div>
   </header>
-</{{ header_tag }}>
+</div>
 
 {%- liquid
-  # Only emit configured social links — blank entries are invalid sameAs values.
-  assign social_handles = 'twitter,facebook,pinterest,instagram,tiktok,tumblr,snapchat,youtube,vimeo' | split: ','
+  # Logo and social profiles come from Settings > Brand in the Shopify admin.
+  # Only emit configured social links: blank entries are invalid sameAs values.
+  assign social_platforms = 'twitter,facebook,pinterest,instagram,tiktok,tumblr,snapchat,youtube,vimeo' | split: ','
   assign same_as_links = ''
-  for handle in social_handles
-    assign social_key = 'social_' | append: handle | append: '_link'
-    if settings[social_key] != blank
-      assign encoded_link = settings[social_key] | json
+  for platform in social_platforms
+    assign social_url = shop.brand.metafields.social_links[platform].value
+    if social_url != blank
+      assign encoded_link = social_url | json
       if same_as_links == ''
         assign same_as_links = encoded_link
       else
@@ -111,8 +82,8 @@
     "@context": "http://schema.org",
     "@type": "Organization",
     "name": {{ shop.name | json }},
-    {% if section.settings.logo %}
-      "logo": {{ section.settings.logo | image_url: width: section.settings.logo.width | prepend: "https:" | json }},
+    {% if shop.brand.logo %}
+      "logo": {{ shop.brand.logo | image_url: width: 600 | prepend: "https:" | json }},
     {% endif %}
     "sameAs": [{{ same_as_links }}],
     "url": {{ shop.url | json }}
@@ -140,6 +111,9 @@
 {
   "name": "Header",
   "class": "z-10",
+  "enabled_on": {
+    "groups": ["header"]
+  },
   "settings": [
     {
       "type": "checkbox",
@@ -149,10 +123,15 @@
       "info": "Header shows on the screen as customers scroll up."
     },
     {
-      "type": "image_picker",
-      "id": "logo",
-      "label": "Logo",
-      "info": "Used in search-engine structured data (Organization logo)."
+      "type": "paragraph",
+      "content": "Your logo and social links come from the Shopify admin under Settings > Brand."
+    },
+    {
+      "type": "link_list",
+      "id": "customer_account_menu",
+      "label": "Customer account menu",
+      "default": "customer-account-main-menu",
+      "info": "Links in the account sheet shoppers open from the account icon. Use the same menu as your customer account pages."
     }
   ]
 }

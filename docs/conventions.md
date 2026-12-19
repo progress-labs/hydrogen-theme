@@ -11,6 +11,7 @@ The code is the final word. When this page and the code disagree, follow the cod
 - [Styling](#styling)
 - [Performance](#performance)
 - [Accessibility checks](#accessibility-checks)
+- [Built assets](#built-assets)
 - [Before you open a PR](#before-you-open-a-pr)
 
 ## Sections
@@ -68,11 +69,13 @@ Every section starts with a comment that says what it does and lists its setting
 {% endschema %}
 ```
 
-Render images with `snippets/responsive-image.liquid` and pass `index: section.index0`, so only the first section on the page (usually above the fold) loads eagerly, is preloaded and gets `fetchpriority="high"`. Never hard-code `loading: 'eager'` or call `image_tag` directly.
+Render images with `snippets/responsive-image.liquid` and pass `index: section.index0`, so only the first section on the page (usually above the fold) loads eagerly, is preloaded and gets `fetchpriority="high"`. Never hard-code `loading: 'eager'` or call `image_tag` directly. The snippet also applies the image's focal point (`image.presentation.focal_point`) as `object-position`, so `object-cover` crops keep the subject in frame; don't add a separate mobile image setting for cropping.
 
 ### Schema
 
-- Group settings under `header` settings (Content, Media, Layout, Colors, Button…). Use `paragraph` settings and `info` to explain anything a merchant might not get.
+- Group settings under `header` settings (Content, Media, Layout, Colors, Button…). Use `paragraph` settings and `info` to explain anything a merchant might not get, and always add `info` to a setting with a format rule (image size, video length, "leave blank to hide").
+- Hide settings that only matter when another is set with `visible_if`: `"visible_if": "{{ section.settings.button_label != blank }}"`. Typical cases: a button's link and color until it has a label, video options until a video is chosen, overlay opacity until the overlay is on. Theme Check 4.9.6 (CI) rejects `visible_if` on `select` and `product` settings inside section-specific blocks, so leave those visible.
+- Headings are `inline_richtext`, so editors can add bold, italics and links. Output them without `escape`.
 - Give every setting a sensible `default`. A section should look right with nothing configured, and show a `placeholder_svg_tag` when no image is set.
 - Always add `presets`, or the section can't be added from the theme editor.
 - No separate alt text settings: `image_picker` images carry `image.alt`, which merchants edit in the media library.
@@ -81,18 +84,28 @@ Render images with `snippets/responsive-image.liquid` and pass `index: section.i
 - Layout settings are optional. Most sections hard-code width and spacing with Tailwind because the design sets them. When a design calls for merchant control, copy `sections/section.liquid`: `section_width` as a `select` (`page-width` / `full-width`) and padding as `range` settings in px, passed to the markup as CSS custom properties.
 - Shopify adds setting types over time. Check the [input settings docs](https://shopify.dev/docs/storefronts/themes/architecture/settings/input-settings) rather than working around a type you think is missing.
 
+### Header, footer and brand
+
+- The header and footer are section groups (`sections/header-group.json`, `sections/footer-group.json`), rendered in `layout/theme.liquid` with `{% sections %}`. A section meant for one of them sets `"enabled_on": { "groups": ["header"] }`. Group section wrappers get generated ids, so islands find their section with `this.closest('.shopify-section')`, never `#shopify-section-header`.
+- The logo, square logo (favicon fallback) and social links come from the Shopify admin's Settings > Brand, through `shop.brand`. Don't add theme settings for them. Render social links with `snippets/social-links.liquid`.
+
+### Templates and presets
+
+- Ship presets with their blocks filled in, so a section added from "Add section" already looks finished. A generic container can offer several presets (see `sections/section.liquid`: Rich text, Call to action).
+- Alternate templates (`page.about.json`, `page.landing.json`, `product.story.json`) are ready-made layouts editors assign in the admin. When you rename or remove a section setting, update these templates and the section groups too.
+
 ### Blocks
 
 - For composable content, accept theme blocks: declare `{ "type": "@theme" }` and `{ "type": "@app" }` in `blocks` and render them with `{% content_for 'blocks' %}`.
 - For a block fixed in place that merchants can edit but not move, use `{% content_for 'block', type: 'heading', id: 'heading' %}` (see `sections/featured-collection.liquid`).
 - Use section-specific block types only for content no other section will use. A section uses either `@theme` blocks or its own types, not both.
-- Put `{{ block.shopify_attributes }}` on every block's outermost element.
+- Give every theme block `"tag": null` and put `{{ block.shopify_attributes }}` on its outermost element, so the editor can select it without an extra wrapper `<div>`.
 - Leave room for apps where merchants expect them: any section with `{% content_for 'blocks' %}` should list `{ "type": "@app" }`. See [Apps](#apps).
 
 ### Liquid style
 
 - `{%- -%}` (whitespace-trimmed) tags for logic, `{%- liquid -%}` for runs of assignments.
-- Escape plain text settings: `{{ section.settings.heading | escape }}`. `richtext` already returns HTML.
+- Escape plain text settings: `{{ section.settings.eyebrow | escape }}`. `richtext` and `inline_richtext` already return HTML.
 - Check for blank before rendering optional content: `{%- if block.settings.heading != blank -%}`.
 
 ## Translations
@@ -110,9 +123,11 @@ Islands are Web Components that add behaviour to markup Liquid has already rende
 
 ### When to write one
 
-Not when CSS can do it. Hover, focus, transitions, `<details>` disclosure, scroll-snap carousels and sticky positioning are CSS. Use JS only for state CSS can't hold: open or closed, the current slide, a form submission.
+Not when the platform can do it. Hover, focus, transitions, `<details>` disclosure, scroll-snap carousels, sticky positioning, dropdowns and tooltips (popover + anchor positioning), layout that depends on a block's width (container queries) and scroll effects (scroll-driven animations) are HTML and CSS: see [Styling](#styling). Use JS only for state the platform can't hold: the current slide, a form submitted without a page load, cart updates.
 
-Check `frontend/islands/` first. `video-player`, `details-disclosure`, `details-modal`, `quantity-input`, `cart-drawer` and `header-drawer` probably already do what you need. For modals and drawers, reuse the existing islands rather than writing a new focus trap.
+Check `frontend/islands/` first. `video-player`, `quantity-input`, `cart-drawer` and `header-drawer` probably already do what you need. For modals and drawers, reuse `<dialog>` with `lib/dialog.ts` rather than writing a new focus trap.
+
+To update part of a page from the server, render it in Liquid and fetch it through the [Section Rendering API](https://shopify.dev/docs/api/section-rendering) with the helpers in `frontend/lib/section-rendering.ts` (`SectionCache`, `swapChildren`, `announce`), as `facet-filters` (collection and search filtering) and `predictive-search` (header suggestions) do. Don't build markup in TypeScript. Keep the page working without the island: a GET form or a plain link the island takes over.
 
 ### Directives
 
@@ -200,22 +215,77 @@ dispatchCartEvent('add', { variantId, quantity: 1 })
 - For cart changes, dispatch `cart:add` and let `frontend/lib/cart-api.ts` call the API. New islands don't call the cart endpoints directly.
 - A new family (`variant:change`, say) gets its own `frontend/lib/<namespace>-events.ts` with the same shape. Don't dispatch untyped events straight from an island.
 
+### Shopify's standard events and actions
+
+Apps and agents don't listen for our `cart:*` events. They use Shopify's [standard storefront events and actions](https://shopify.dev/docs/api/storefront-events-and-actions), the same on every theme. The starter supports both, so apps work without reloading the page:
+
+- **Events.** `frontend/lib/standard-events.ts` mirrors our cart events as `shopify:cart:lines-update`, `shopify:cart:note-update` and `shopify:cart:error`, so islands keep dispatching `cart:*` and get the standard events for free. It also sends `shopify:page:view`, and the variant pickers send `shopify:product:select`. Product, collection and cart views come from a hidden `<view-event>` element with a `standard_event_data` payload (see `sections/main-product.liquid`). A new section that shows a product, collection or cart in a new place adds one, with the matching `context`.
+- **Actions.** `frontend/lib/standard-actions.ts` configures `Shopify.actions.updateCart` to keep Shopify's cart write and then re-render the cart sections, and `openCart` to open the drawer. A new cart section must be added to `cartSectionTargets()` there as well as to its island.
+- Shopify's library loads from its CDN after the page is ready and only once a prerendered page is shown. If it can't load, the theme works without the events.
+- `shopify theme dev` validates every payload and logs problems with a `[Shopify Standard Events]` prefix; `--standard-events-inspector` shows events as they fire.
+- The events fire whether or not the shopper consented to tracking. They're for reacting on the page, never for analytics: that's web pixels.
+
 ## Styling
 
 - Tailwind CSS 4 utilities, written directly in Liquid. v4 is configured in CSS: the tokens are in the `@theme` block of `frontend/styles/theme.css`, and there is no `tailwind.config.js`.
 - Theme tokens before Tailwind defaults: `text-display`, `text-heading`, `text-lead`, `text-copy`, `text-fine`, `font-body`, `font-heading`, `text-primary`, `bg-contrast`, `shadow-border`. Projects built on the starter change these, so read `theme.css` for the current list.
 - **Never build a class name from Liquid output** (`class="gap-{{ gap }}"`). Tailwind finds classes by scanning source for complete names, so an interpolated class is never generated. Map values to complete class names with `case`/`when`, or pass the value through a CSS custom property.
-- Merchant-chosen values go through custom properties: `style="--section-bg: {{ section.settings.background_color }}"` with `class="bg-(--section-bg)"`.
-- **No color schemes.** A section that needs merchant colors uses plain `color` settings under a Colors header, with a `paragraph` saying "Leave blank to use the theme's colors", and falls back to the theme tokens when they're blank.
+- Merchant-chosen values (sizes, opacity) go through custom properties: `style="--overlay-opacity: 0.3"` with `class="opacity-(--overlay-opacity)"`.
+- **No color pickers in sections, and no color schemes.** Merchants set four colors once in Theme settings > Colors (Light, Dark, Muted, Accent). A section that needs a background offers a `color_tone` select (Page background / Light / Dark / Muted / Accent), and buttons or badges a Light / Dark / Accent select, rendered with `{% render 'color-tone', tone: section.settings.color_tone %}` in the class list. Each tone pairs a `bg-*` token with a `text-on-*` token that `snippets/color-tokens.liquid` checks for 4.5:1 contrast, falling back to black or white, so editors can't publish unreadable text. Copy the select from `sections/four-column-grid.liquid`, or use the `t:general.color_tone.*` keys in new sections. Don't hard-code text colors (`text-[#221F1B]`) inside a section that has a tone: inherit, or use opacity.
 - No `<style>` blocks and no new stylesheets. The rare rule utilities can't express goes in `frontend/styles/components.css`.
 - States are CSS (`hover:`, `focus-visible:`, `group-hover:`), not JavaScript. Animate `transform` and `opacity`, not layout, and wrap motion in `motion-safe:`.
 - No CSS frameworks beyond what the theme already bundles.
+
+### Dropdowns, menus and tooltips
+
+Use a native popover, placed with CSS anchor positioning. No island, no click-outside or Escape handlers: the browser does all of it, moves focus into the panel next in the tab order, returns it to the button on Escape and exposes the button's expanded state to screen readers.
+
+```liquid
+<button
+  type='button'
+  class='dropdown-trigger'
+  popovertarget='{{ id }}'
+  style='anchor-name: --{{ id }}'
+>
+  {{ label }}
+  {% render 'icon', name: 'caret' %}
+</button>
+<div
+  id='{{ id }}'
+  class='anchored-popover …'
+  style='position-anchor: --{{ id }}'
+  popover
+>
+  …
+</div>
+```
+
+- `.anchored-popover` (in `components.css`) puts the panel below its button and flips it when it would leave the screen. Add `.anchored-popover-match-width` to make it as wide as the button, or `.anchored-popover-tooltip` to centre it above. Browsers without anchor positioning centre the panel in the viewport, which still works.
+- The `id` must be unique on the page and only letters, digits, `-` and `_`, because it also names the anchor. Build it from `section.id` or `block.id`.
+- `.dropdown-trigger` turns the caret while the panel is open.
+- For an info note beside a field, render `snippets/tooltip.liquid`. It opens on click or tap, not hover, so it works the same for mouse, touch and keyboard. Render it next to a `<label>`, not inside one.
+- To choose from a list (the footer country picker), make each option a `<button type="submit" name="…" value="…">` inside the form, so picking one submits it with no script.
+
+### Container queries
+
+A reusable block (a card, a media-with-text row) lays itself out by the width of the slot it lands in, not the viewport: put `@container` on its outermost element and use container variants (`@2xs:`, `@sm:`, `@lg:` …) inside it. Keep viewport variants (`md:`, `lg:`) for section-level layout such as grid columns. See `blocks/product-card.liquid`, `blocks/collection-card.liquid` and `blocks/article-card.liquid`.
+
+`@container` stops the element taking its width from its content, so it needs one from its slot: a grid track, a block-level parent, or an explicit width such as the `w-80` swimlane cards get through `wrapper_class`.
+
+### Motion and scroll effects
+
+- Scroll-linked effects use scroll-driven animations (`animation-timeline: scroll()` or `view()`), never a scroll listener. Wrap them in `@supports (animation-timeline: view())` so other browsers show the content unanimated.
+- Anything that moves goes inside `@media (prefers-reduced-motion: no-preference)` or Tailwind's `motion-safe:`.
+- `.reveal` fades an element in as it scrolls into view. Theme settings > Animations > "Reveal sections on scroll" applies it to every section. Content already on screen at load is shown at once.
+- The sticky header is CSS only (`.sticky-header` in `components.css`). It hides while the shopper scrolls down and returns when they scroll up where scroll-state container queries are supported (Chrome 144+), and stays stuck everywhere else. It stays visible while it holds keyboard focus or an open menu.
 
 ## Performance
 
 Speed is part of every section, not a later pass.
 
 **Loading.** Only the first section loads media eagerly (`index: section.index0` on `responsive-image`). Every image gets `widths` (the snippet has a full-bleed default) and a `sizes` that matches its rendered width at each breakpoint, such as `'(min-width: 1024px) 50vw, 100vw'` for a half-width image. Cap video posters at `image_url: width: 1920`. Render Shopify-hosted video with `snippets/video-player.liquid`, never a hand-written `<video autoplay>`: the island starts playback once it hydrates, so the file doesn't load early, and it always has a pause button and stays paused under `prefers-reduced-motion` (WCAG 2.2.2).
+
+**Page transitions.** Navigation between pages cross-fades with cross-document view transitions (`frontend/styles/view-transitions.css`), and a product's image morphs from its card into the product page. Put `data-vt-product="{{ product.handle }}"` on the image wrapper of any new place that shows a product card. `snippets/view-transitions.liquid` cancels a transition on the first click or key press, and skips it for cart, checkout and account pages and under reduced motion.
 
 **Layout stability.** Every image and video reserves its space: `responsive-image` always outputs `width` and `height`; for anything else, set an aspect ratio. Don't insert content above existing content after load without reserving its space. A section looks complete before its island hydrates; islands enhance, they don't render the first view.
 
@@ -241,7 +311,7 @@ The **Accessibility** CI job pushes each PR's theme to a staging store as an unp
 **What it scans** is in `a11y.config.json`: one entry per template, at desktop (1280px) and mobile (375px), plus opened states (the cart drawer and the mobile menu). Pages whose URL depends on the store's content, such as a product or an article, use `from` and `link`: the scanner opens `from` and follows the first link matching the `link` selector. Before scanning, it adds a product to the cart so the cart page and drawer show line items.
 
 - **Adding a template?** Add a page for it to `a11y.config.json`, with `template` set to the file's name. A test fails until every file in `templates/` has a page or a reason in `skipTemplates`.
-- **Adding a drawer, modal or menu?** Add a state: `showModal` with the `<dialog>`'s selector, or `click` with the trigger and `waitFor` with what appears. States are scanned on their own, so the rest of the page isn't reported twice.
+- **Adding a drawer, modal or menu?** Add a state: `showModal` with the `<dialog>`'s selector, `click` with the trigger and `waitFor` with what appears, or `fill` with an input's selector, the `text` to type into it and `waitFor` (the search suggestions state does this). Add `"optional": true` when the trigger depends on the store's content (a dropdown needs a menu with child links, the country picker needs more than one country): the state is then listed as skipped instead of failing. States are scanned on their own, so the rest of the page isn't reported twice.
 - Don't add to `exclude` to get a PR green. It's for markup Shopify injects (the preview bar, the privacy banner), not the theme's.
 
 **Run it locally** against `npm run dev`: `npm run a11y -- --base-url http://127.0.0.1:9292`. The first run may need `npx playwright install chromium`.
@@ -258,13 +328,28 @@ Use a staging store, never a client's live store. It needs at least one product,
 
 Automated checks catch roughly a third of WCAG failures. They don't replace a keyboard and screen-reader pass (step 6 below).
 
+## Built assets
+
+Build output is never committed on a feature branch or to `main`. That covers `assets/*.min.*`, `assets/.vite/` and the generated `snippets/vite-tag.liquid` and `snippets/island-preload.liquid`, all of which are gitignored. `npm run dev` and `npm run build` write them locally, and the Verify job fails if any of them is committed.
+
+When a PR merges, the **Theme build branch** CI job (`scripts/build-theme-branch.sh`) builds `main` and commits the result to the `theme-build` branch. Shopify's GitHub integration tracks `theme-build`, not `main`, so a store only ever gets a build of reviewed, green code.
+
+Shopify commits to `theme-build` too, whenever someone edits the connected theme in the theme editor or the code editor. The build job merges `main` into the branch and never force-pushes, so those edits are kept. Where `main` changed the same lines, `main` wins. The **Theme editor sync** workflow (`.github/workflows/theme-editor-sync.yml`) opens a "Sync theme edits from Shopify" PR into `main` for every such edit, and later edits are added to that PR while it's open. Merge it promptly to keep `main` and the live theme in step. Never commit to `theme-build` by hand, and never point a store at `main`: it has no built assets.
+
+Setup, once per repo:
+
+1. In GitHub, turn on **Settings > Actions > General > Allow GitHub Actions to create and approve pull requests**, so the sync workflow can open its PR.
+2. Merge a PR to `main` so CI creates `theme-build`.
+3. In Shopify admin, go to **Online Store > Themes > Add theme > Connect from GitHub** and pick this repo's `theme-build` branch. Shopify adds it as a new theme; a theme already connected to `main` can't be switched to another branch.
+4. Copy over any theme editor content that only lives on the old theme, check the new one in preview, then publish it and disconnect or delete the old one.
+
 ## Before you open a PR
 
 Say in the PR what you ran and what you saw, and say so if you couldn't run a step (for example, no store configured for `npm run dev`).
 
 1. `npm run check`: typecheck, tests with coverage thresholds, lint, format check and Theme Check at `--fail-level error`, the same steps CI runs. Explain any Theme Check warning you leave. Without the Shopify CLI, Theme Check is skipped with a notice: run the Shopify Dev MCP's `validate_theme` on the files you changed instead, and say so in the PR.
 2. Claude Code runs part of this for you (see `.claude/settings.json`): it formats each file it edits and runs the type check and lint before it finishes a turn that changed TypeScript. That doesn't replace step 1.
-3. `npm run build`, and commit the rebuilt `assets/` and generated snippets with the source change. CI fails on stale assets, and on any file over its size budget (`node scripts/check-bundle-size.mjs`).
+3. `npm run build` to check it builds and stays within each file's size budget (`node scripts/check-bundle-size.mjs`, which CI also runs). Don't commit the output: it's gitignored and CI builds it on merge (see [Built assets](#built-assets)).
 4. `npm run dev`, add the section to a template, and look at it at 375px and 1440px wide.
 5. In the theme editor: add the section from "Add section", change every setting, add, remove and reorder blocks, and clear every optional setting.
 6. For islands: check it hydrates when its directive fires with no console errors, works with the keyboard alone, and still works after the editor re-renders the section.

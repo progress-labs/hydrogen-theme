@@ -26,49 +26,61 @@
 
       {%- for group in product.selling_plan_groups -%}
         {%- assign first_selling_plan = group.selling_plans | first -%}
-        <label class="flex cursor-pointer items-center gap-3 rounded border border-white/20 px-4 py-3 has-[:checked]:border-primary/50">
-          <input
-            type="radio"
-            name="purchase_option"
-            value="{{ group.id }}"
-            data-default-plan="{{ first_selling_plan.id }}"
-            class="accent-primary"
-          >
-          <span class="flex flex-col">
-            <span>{{ group.name }}</span>
-            {%- assign first_plan = group.selling_plans | first -%}
-            {%- assign adjustment = first_plan.price_adjustments[0] -%}
-            {%- if adjustment.value > 0 -%}
-              <span class="text-sm text-white/60">
-                {%- case adjustment.value_type -%}
-                  {%- when 'percentage' -%}
-                    Subscribe & Save {{ adjustment.value }}%
-                  {%- when 'fixed_amount' -%}
-                    Subscribe & Save {{ adjustment.value | money }}
-                  {%- when 'price' -%}
-                    {{ adjustment.value | money }} each
-                {%- endcase -%}
-              </span>
-            {%- endif -%}
-          </span>
-        </label>
+        <div class="flex items-center gap-2">
+          <label class="flex grow cursor-pointer items-center gap-3 rounded border border-white/20 px-4 py-3 has-[:checked]:border-primary/50">
+            <input
+              type="radio"
+              name="purchase_option"
+              value="{{ group.id }}"
+              data-default-plan="{{ first_selling_plan.id }}"
+              class="accent-primary"
+            >
+            <span class="flex flex-col">
+              <span>{{ group.name }}</span>
+              {%- assign first_plan = group.selling_plans | first -%}
+              {%- assign adjustment = first_plan.price_adjustments[0] -%}
+              {%- if adjustment.value > 0 -%}
+                <span class="text-sm text-white/60">
+                  {%- case adjustment.value_type -%}
+                    {%- when 'percentage' -%}
+                      Subscribe & Save {{ adjustment.value }}%
+                    {%- when 'fixed_amount' -%}
+                      Subscribe & Save {{ adjustment.value | money }}
+                    {%- when 'price' -%}
+                      {{ adjustment.value | money }} each
+                  {%- endcase -%}
+                </span>
+              {%- endif -%}
+            </span>
+          </label>
+          {%- if group.selling_plans.size == 1 and first_plan.description != blank -%}
+            {%- assign tooltip_id = 'PlanInfo-' | append: section.id | append: '-' | append: first_plan.id -%}
+            {%- render 'tooltip', id: tooltip_id, text: first_plan.description -%}
+          {%- endif -%}
+        </div>
 
         {%- if group.selling_plans.size > 1 -%}
           <fieldset class="ml-8 grid gap-2" data-plan-group="{{ group.id }}" hidden>
             <legend class="sr-only">{{ 'products.product.selling_plan_frequency' | t: plan_group: group.name }}</legend>
             {%- for plan in group.selling_plans -%}
-              <label class="flex cursor-pointer items-center gap-3">
-                <input
-                  type="radio"
-                  name="selling_plan_group_{{ group.id }}"
-                  value="{{ plan.id }}"
-                  {% if forloop.first %}
-                    checked
-                  {% endif %}
-                  class="accent-primary"
-                >
-                <span>{{ plan.name }}</span>
-              </label>
+              <div class="flex items-center gap-2">
+                <label class="flex cursor-pointer items-center gap-3">
+                  <input
+                    type="radio"
+                    name="selling_plan_group_{{ group.id }}"
+                    value="{{ plan.id }}"
+                    {% if forloop.first %}
+                      checked
+                    {% endif %}
+                    class="accent-primary"
+                  >
+                  <span>{{ plan.name }}</span>
+                </label>
+                {%- if plan.description != blank -%}
+                  {%- assign tooltip_id = 'PlanInfo-' | append: section.id | append: '-' | append: plan.id -%}
+                  {%- render 'tooltip', id: tooltip_id, text: plan.description -%}
+                {%- endif -%}
+              </div>
             {%- endfor -%}
           </fieldset>
         {%- endif -%}

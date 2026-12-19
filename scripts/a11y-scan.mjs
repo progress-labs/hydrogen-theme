@@ -60,11 +60,14 @@ export function validateConfig(config) {
   }
   for (const state of config.states ?? []) {
     if (!state.path) errors.push(`${state.name}: path is required`)
-    if (!state.showModal && !state.click) {
-      errors.push(`${state.name}: give showModal or click`)
+    if (!state.showModal && !state.click && !state.fill) {
+      errors.push(`${state.name}: give showModal, click or fill`)
     }
-    if (state.click && !state.waitFor) {
-      errors.push(`${state.name}: click needs waitFor`)
+    if ((state.click || state.fill) && !state.waitFor) {
+      errors.push(`${state.name}: click and fill need waitFor`)
+    }
+    if (state.fill && typeof state.text !== 'string') {
+      errors.push(`${state.name}: fill needs text`)
     }
     if (state.viewport && !viewports.includes(state.viewport)) {
       errors.push(`${state.name}: unknown viewport "${state.viewport}"`)
@@ -337,7 +340,21 @@ async function main() {
           throw new Error(`${state.name}: ${state.showModal} not found`)
         }
       } else {
-        await page.locator(state.click).first().click()
+        const trigger = page.locator(state.click ?? state.fill).first()
+        if ((await trigger.count()) === 0) {
+          if (state.optional) {
+            skipped.push({ name: state.name, reason: 'not on the page' })
+            continue
+          }
+          throw new Error(
+            `${state.name}: ${state.click ?? state.fill} not found`
+          )
+        }
+        await trigger.click()
+        if (state.fill) {
+          // Type like a shopper, so input listeners (predictive search) fire.
+          await trigger.pressSequentially(state.text)
+        }
       }
       await page.waitForSelector(state.waitFor ?? `${state.showModal}[open]`)
       await settle(page)

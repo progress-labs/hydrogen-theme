@@ -16,6 +16,12 @@
     aria-labelledby="CartDrawer-Heading"
     tabindex="-1"
   >
+    {%- # shopify:cart:view for apps, sent each time the drawer opens (lib/standard-events.ts) -%}
+    <view-event
+      hidden
+      view-event-trigger="dialog"
+      view-event-payload="{{ cart | standard_event_data: 'view', context: 'dialog' | escape }}"
+    ></view-event>
     <div class="flex h-nav shrink-0 items-center justify-between px-6 sm:px-8 md:px-12">
       <h2 id="CartDrawer-Heading" class="max-w-prose text-lead font-body-weight-bold whitespace-pre-wrap">
         {{ 'sections.cart.title' | t }}

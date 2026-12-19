@@ -10,9 +10,9 @@
   Section settings:
   | Setting          | Type     | Required |
   |------------------|----------|----------|
-  | heading          | text     | No       |
+  | heading          | inline_richtext | No |
   | subheading       | textarea | No       |
-  | background_color | color    | No       |
+  | color_tone       | select   | No       |
 
   Block settings (testimonial_card):
   | Setting         | Type     | Required |
@@ -21,28 +21,24 @@
   | quote           | textarea | No       |
   | attribution     | text     | No       |
   | badge_label     | text     | No       |
-  | badge_color     | color    | No       |
-  | badge_text_dark | checkbox | No       |
+  | badge_tone      | select   | No       |
   | badge_product   | product  | No       |
 {%- endcomment -%}
 
 <div
   id="Testimonials-{{ section.id }}"
-  class="px-4 py-12 md:px-0 md:py-20"
-  {% if section.settings.background_color != blank %}
-    style="background-color: {{ section.settings.background_color }};"
-  {% endif %}
+  class="{% render 'color-tone', tone: section.settings.color_tone %} px-4 py-12 md:px-0 md:py-20"
 >
   <div class="mx-auto flex max-w-[1280px] flex-col gap-8 md:gap-12">
     {% # Header %}
     <div class="flex flex-col gap-2 md:items-center md:gap-3">
       {%- if section.settings.heading != blank -%}
-        <h2 class="font-heading text-[32px] leading-[1.2] tracking-[0.06em] text-[#221F1B] uppercase md:text-center md:text-[40px] md:leading-none">
-          {{- section.settings.heading | escape -}}
+        <h2 class="font-heading text-[32px] leading-[1.2] tracking-[0.06em] uppercase md:text-center md:text-[40px] md:leading-none">
+          {{- section.settings.heading -}}
         </h2>
       {%- endif -%}
       {%- if section.settings.subheading != blank -%}
-        <p class="max-w-[800px] text-sm leading-[1.35] text-[#534C42] md:text-center md:text-lg">
+        <p class="max-w-[800px] text-sm leading-[1.35] opacity-80 md:text-center md:text-lg">
           {{- section.settings.subheading | escape -}}
         </p>
       {%- endif -%}
@@ -99,15 +95,12 @@
                 {% if block.settings.badge_product != blank %}
                   href="{{ block.settings.badge_product.url }}"
                 {% endif %}
-                class="absolute bottom-6 left-6 inline-flex items-center gap-2 rounded-full px-4 py-1.5 md:bottom-8 md:left-8"
-                {% if block.settings.badge_color != blank %}
-                  style="background-color: {{ block.settings.badge_color }};"
-                {% endif %}
+                class="{% render 'color-tone', tone: block.settings.badge_tone %} absolute bottom-6 left-6 inline-flex items-center gap-2 rounded-full px-4 py-1.5 md:bottom-8 md:left-8"
               >
-                <span class="text-sm leading-[18px] font-semibold md:text-base md:leading-[22px] {% if block.settings.badge_text_dark %}text-[#221F1B]{% else %}text-white{% endif %}">
+                <span class="text-sm leading-[18px] font-semibold md:text-base md:leading-[22px]">
                   {{- block.settings.badge_label | escape -}}
                 </span>
-                <span class="size-6 {% if block.settings.badge_text_dark %}text-[#221F1B]{% else %}text-white{% endif %}">
+                <span class="size-6">
                   {%- render 'icon', name: 'arrow' -%}
                 </span>
               </a>
@@ -125,7 +118,7 @@
   "tag": "section",
   "settings": [
     {
-      "type": "text",
+      "type": "inline_richtext",
       "id": "heading",
       "label": "Heading",
       "default": "Real Routines. Real Results."
@@ -137,10 +130,33 @@
       "default": "Your biology already runs on a rhythm. We built a system to match it."
     },
     {
-      "type": "color",
-      "id": "background_color",
+      "type": "select",
+      "id": "color_tone",
       "label": "Background color",
-      "default": "#E9E7E5"
+      "options": [
+        {
+          "value": "none",
+          "label": "Page background"
+        },
+        {
+          "value": "light",
+          "label": "Light"
+        },
+        {
+          "value": "dark",
+          "label": "Dark"
+        },
+        {
+          "value": "muted",
+          "label": "Muted"
+        },
+        {
+          "value": "accent",
+          "label": "Accent"
+        }
+      ],
+      "default": "muted",
+      "info": "Uses the colors in Theme settings > Colors. Text color is set automatically so it stays readable."
     }
   ],
   "blocks": [
@@ -173,20 +189,33 @@
           "type": "text",
           "id": "badge_label",
           "label": "Badge label",
-          "default": "Morning Energy"
+          "default": "Morning Energy",
+          "info": "Leave blank to hide the badge."
         },
         {
-          "type": "color",
-          "id": "badge_color",
+          "type": "select",
+          "id": "badge_tone",
           "label": "Badge color",
-          "default": "#FBAB18"
-        },
-        {
-          "type": "checkbox",
-          "id": "badge_text_dark",
-          "label": "Dark badge text",
-          "default": true,
-          "info": "Use dark text on light badges. Uncheck for white text on dark badges."
+          "options": [
+            {
+              "value": "light",
+              "label": "Light"
+            },
+            {
+              "value": "dark",
+              "label": "Dark"
+            },
+            {
+              "value": "muted",
+              "label": "Muted"
+            },
+            {
+              "value": "accent",
+              "label": "Accent"
+            }
+          ],
+          "default": "accent",
+          "info": "Uses the colors in Theme settings > Colors."
         },
         {
           "type": "product",
@@ -208,8 +237,7 @@
             "quote": "Lorem ipsum dolor sit amet, consectetur adipiscing elit sed.",
             "attribution": "— Attribution",
             "badge_label": "Morning Energy",
-            "badge_color": "#FBAB18",
-            "badge_text_dark": true
+            "badge_tone": "accent"
           }
         },
         {
@@ -219,8 +247,7 @@
             "quote": "Ut enim ad minim veniam, quis nostrud ullamco laboris nisi ut aliquip.",
             "attribution": "— Attribution",
             "badge_label": "Mid-Day Boost",
-            "badge_color": "#32C5F0",
-            "badge_text_dark": true
+            "badge_tone": "dark"
           }
         },
         {
@@ -230,8 +257,7 @@
             "quote": "Duis aute irure dolor in reprehenderit in voluptate velit esse.",
             "attribution": "— Attribution",
             "badge_label": "P.M. Relax",
-            "badge_color": "#5D479D",
-            "badge_text_dark": false
+            "badge_tone": "muted"
           }
         }
       ]

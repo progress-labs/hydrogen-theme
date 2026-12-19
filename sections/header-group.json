@@ -1,0 +1,22 @@
+{
+  "type": "header",
+  "name": "Header group",
+  "sections": {
+    "announcement_bar": {
+      "type": "announcement-bar",
+      "disabled": true,
+      "settings": {
+        "text": "Free shipping on orders over $50",
+        "link": "shopify://collections/all",
+        "color_tone": "dark"
+      }
+    },
+    "header": {
+      "type": "header",
+      "settings": {
+        "enable_sticky_header": true
+      }
+    }
+  },
+  "order": ["announcement_bar", "header"]
+}

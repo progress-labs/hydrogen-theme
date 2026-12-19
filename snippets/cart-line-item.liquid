@@ -126,6 +126,7 @@
             aria-label="{{ 'products.product.quantity.input_label' | t: product: item.product.title | escape }}"
             id="{{ qty_id }}"
             data-index="{{ line }}"
+            data-key="{{ item.key }}"
           >
           <button
             class="{{ no_js_class }}h-10 w-10 shrink-0 text-primary/50 transition hover:text-primary disabled:cursor-wait"
@@ -140,6 +141,7 @@
         <cart-remove-button
           id="{{ remove_id }}"
           data-index="{{ line }}"
+          data-key="{{ item.key }}"
         >
           {%- if drawer -%}
             <button

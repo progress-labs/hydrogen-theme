@@ -1,0 +1,20 @@
+{%- doc -%}
+  One active filter, as a link that removes it. Used by the facets snippet.
+
+  @param {string} url - the filter value's url_to_remove
+  @param {string} label - what is filtered on, e.g. "Red" or "$10.00 to $50.00"
+  @param {string} filter_label - the filter's name, e.g. "Color"
+{%- enddoc -%}
+{%- liquid
+  assign safe_filter = filter_label | escape
+  assign safe_label = label | escape_once
+-%}
+<a
+  href="{{ url }}"
+  class="inline-flex min-h-8 items-center gap-2 rounded-full border border-primary/20 px-3 text-fine transition hover:border-primary/60"
+  data-facets-link
+>
+  <span class="sr-only">{{ 'general.facets.remove_filter' | t: filter: safe_filter, value: safe_label }}</span>
+  <span aria-hidden="true">{{ safe_label }}</span>
+  <span class="size-3" aria-hidden="true">{% render 'icon', name: 'close' %}</span>
+</a>

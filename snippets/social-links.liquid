@@ -1,0 +1,64 @@
+{%- doc -%}
+  Lists the store's social accounts as icon links. The links come from
+  Settings > Brand > Social links in the Shopify admin, so merchants enter
+  them once for the whole store. Renders nothing when none are set.
+
+  @param {string} [class] - Classes for the <ul>.
+
+  @example
+  {% render 'social-links', class: 'flex gap-4' %}
+{%- enddoc -%}
+
+{%- liquid
+  assign social_platforms = 'instagram,facebook,tiktok,youtube,pinterest,twitter,snapchat,tumblr,vimeo' | split: ','
+  assign has_links = false
+  for platform in social_platforms
+    if shop.brand.metafields.social_links[platform].value != blank
+      assign has_links = true
+      break
+    endif
+  endfor
+-%}
+
+{%- if has_links -%}
+  <ul class="{{ class | default: 'flex flex-wrap gap-4' }}" role="list">
+    {%- for platform in social_platforms -%}
+      {%- assign social_url = shop.brand.metafields.social_links[platform].value -%}
+      {%- if social_url != blank -%}
+        <li>
+          <a
+            href="{{ social_url }}"
+            class="flex size-8 items-center justify-center opacity-85 transition-opacity hover:opacity-100"
+            target="_blank"
+            rel="noopener"
+            aria-describedby="a11y-new-window-message"
+          >
+            {%- # render needs a static snippet name, so the icon is picked with case -%}
+            {%- case platform -%}
+              {%- when 'twitter' -%}
+                {%- render 'icon', name: 'twitter' -%}
+              {%- when 'facebook' -%}
+                {%- render 'icon', name: 'facebook' -%}
+              {%- when 'pinterest' -%}
+                {%- render 'icon', name: 'pinterest' -%}
+              {%- when 'instagram' -%}
+                {%- render 'icon', name: 'instagram' -%}
+              {%- when 'tiktok' -%}
+                {%- render 'icon', name: 'tiktok' -%}
+              {%- when 'tumblr' -%}
+                {%- render 'icon', name: 'tumblr' -%}
+              {%- when 'snapchat' -%}
+                {%- render 'icon', name: 'snapchat' -%}
+              {%- when 'youtube' -%}
+                {%- render 'icon', name: 'youtube' -%}
+              {%- when 'vimeo' -%}
+                {%- render 'icon', name: 'vimeo' -%}
+            {%- endcase -%}
+            {%- assign social_label_key = 'general.social.links.' | append: platform -%}
+            <span class="sr-only">{{ social_label_key | t }}</span>
+          </a>
+        </li>
+      {%- endif -%}
+    {%- endfor -%}
+  </ul>
+{%- endif -%}

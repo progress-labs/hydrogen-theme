@@ -26,7 +26,10 @@
 {% schema %}
 {
   "name": "Footer",
-  "blocks": [{ "type": "_footer-menu" }, { "type": "@app" }],
+  "enabled_on": {
+    "groups": ["footer"]
+  },
+  "blocks": [{ "type": "_footer-menu" }, { "type": "_footer-social-links" }, { "type": "@app" }],
   "default": {
     "blocks": [
       {

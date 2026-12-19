@@ -87,11 +87,12 @@ function sectionLiquid({ name, island, block }) {
   const t = (key) => `t:sections.${snake}.${key}`
 
   const settingsRows = [
-    ['heading', 'text'],
-    ['image', 'image_picker']
+    ['heading', 'inline_richtext'],
+    ['image', 'image_picker'],
+    ['color_tone', 'select']
   ]
   const width = Math.max(...settingsRows.map(([id]) => id.length), 7)
-  const typeWidth = 12
+  const typeWidth = 15
   const row = (a, b, c) =>
     `  | ${a.padEnd(width)} | ${b.padEnd(typeWidth)} | ${c.padEnd(8)} |`
   const table = [
@@ -142,7 +143,7 @@ function sectionLiquid({ name, island, block }) {
     settings: [
       { type: 'header', content: t('settings.content') },
       {
-        type: 'text',
+        type: 'inline_richtext',
         id: 'heading',
         label: t('settings.heading.label'),
         default: toTitle(name)
@@ -153,6 +154,18 @@ function sectionLiquid({ name, island, block }) {
         id: 'image',
         label: t('settings.image.label'),
         info: t('settings.image.info')
+      },
+      { type: 'header', content: t('settings.colors') },
+      {
+        type: 'select',
+        id: 'color_tone',
+        label: 't:general.color_tone.label',
+        info: 't:general.color_tone.info',
+        options: ['none', 'light', 'dark', 'muted', 'accent'].map((value) => ({
+          value,
+          label: `t:general.color_tone.options.${value}`
+        })),
+        default: 'none'
       }
     ],
     presets: [
@@ -183,10 +196,13 @@ ${notes.length ? `\n${notes.join('\n')}\n` : ''}
 ${table}
 {%- endcomment -%}
 
-<div id="${toPascal(name)}-{{ section.id }}" class="grid gap-12 px-4 py-20 md:px-16">
+<div
+  id="${toPascal(name)}-{{ section.id }}"
+  class="{% render 'color-tone', tone: section.settings.color_tone %} grid gap-12 px-4 py-20 md:px-16"
+>
   {%- if section.settings.heading != blank -%}
     <h2 class="font-heading text-[32px] leading-[1.1] md:text-5xl md:leading-[1.2]">
-      {{- section.settings.heading | escape -}}
+      {{- section.settings.heading -}}
     </h2>
   {%- endif -%}
 
@@ -213,7 +229,7 @@ function blockLiquid({ name }) {
     tag: null,
     settings: [
       {
-        type: 'text',
+        type: 'inline_richtext',
         id: 'heading',
         label: t('settings.heading.label'),
         default: 'Item heading'
@@ -234,7 +250,7 @@ function blockLiquid({ name }) {
 
 <div class="grid gap-2" {{ block.shopify_attributes }}>
   {%- if block.settings.heading != blank -%}
-    <h3 class="font-heading text-2xl">{{ block.settings.heading | escape }}</h3>
+    <h3 class="font-heading text-2xl">{{ block.settings.heading }}</h3>
   {%- endif -%}
   {%- if block.settings.text != blank -%}
     <div class="prose">{{ block.settings.text }}</div>
@@ -354,11 +370,25 @@ function localeEntries({ name, island, block }) {
         settings: {
           content: 'Content',
           media: 'Media',
+          colors: 'Colors',
           heading: { label: 'Heading' },
           image: {
             label: 'Image',
-            info: 'Loads eagerly when this is the first section on the page.'
+            info: 'Set a focal point on the image to choose what stays in frame on phones.'
           }
+        }
+      }
+    },
+    general: {
+      color_tone: {
+        label: 'Color',
+        info: 'Colors come from Theme settings > Colors. Text color is picked automatically so it stays readable.',
+        options: {
+          none: 'Page background',
+          light: 'Light',
+          dark: 'Dark',
+          muted: 'Muted',
+          accent: 'Accent'
         }
       }
     },

@@ -49,7 +49,7 @@ A section isn't done until it has been seen working. Run every step in [conventi
 
 1. `npm run lint`, `npm run typecheck`, `npm run format-check`
 2. `shopify theme check --fail-level error`
-3. `npm run build`, committing the rebuilt `assets/` and generated snippets
+3. `npm run build` to check it builds (don't commit the output: CI builds it on merge)
 4. `npm run dev`, looking at the section at 375px and 1440px wide. Screenshot both if you can drive a browser, and for a Figma build compare them with the design.
 5. The theme editor: add from "Add section", change every setting, add, remove and reorder blocks, clear every optional setting
 6. Islands: hydrate on their directive without console errors, work with the keyboard alone, survive an editor re-render

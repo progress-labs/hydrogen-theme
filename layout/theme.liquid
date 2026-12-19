@@ -8,9 +8,7 @@
     <link rel="preconnect" href="https://fonts.shopifycdn.com" crossorigin>
     <link rel="canonical" href="{{ canonical_url }}">
 
-    {%- if settings.favicon != blank -%}
-      <link rel="icon" type="image/png" href="{{ settings.favicon | image_url: width: 32, height: 32 }}">
-    {%- endif -%}
+    {%- render 'favicon' -%}
 
     {%- liquid
       # When the heading font is the same face as the body font (same family,
@@ -70,11 +68,10 @@
         --font-heading-family: {{ settings.type_header_font.family }}, {{ settings.type_header_font.fallback_families }};
         --font-heading-weight: {{ settings.type_header_font.weight }};
 
-        --color-primary: {{ settings.colors_primary }};
-        --color-contrast: {{ settings.colors_contrast }};
-        --color-accent: {{ settings.colors_accent }};
       }
     {% endstyle %}
+
+    {% render 'color-tokens' %}
 
     <script>
       {%- if settings.sentry_dsn != blank -%}
@@ -84,6 +81,7 @@
     </script>
 
     {% render 'theme-global-object' %}
+    {% render 'view-transitions' %}
 
     {%- liquid
       render 'vite-tag' with 'theme.css', preload_stylesheet: true
@@ -101,6 +99,16 @@
         render 'island-preload', island: 'cart-drawer-items'
       endif
     -%}
+
+    {%- comment -%}
+      Shopify's standard actions (Shopify.actions.updateCart / openCart) take
+      the first configuration they're given, so register ours here, above
+      content_for_header, before any app script can. The theme entrypoint
+      (a module, run before DOMContentLoaded) defines the function.
+    {%- endcomment -%}
+    <script>
+      document.addEventListener('DOMContentLoaded', () => window.__configureStandardActions?.())
+    </script>
 
     {{ content_for_header }}
 
@@ -144,7 +152,7 @@
     </script>
   </head>
 
-  <body class="grid min-h-full grid-cols-[100%] grid-rows-[auto_1fr_auto] font-body font-body-weight">
+  <body class="flex min-h-full flex-col font-body font-body-weight{% if settings.animations_reveal_sections %} reveal-sections{% endif %}">
     <a
       href="#MainContent"
       class="button sr-only bg-primary text-contrast focus:not-sr-only focus:absolute focus:z-50 focus:px-6 focus:py-3"
@@ -156,12 +164,12 @@
       {%- render 'cart-drawer' -%}
     {%- endif -%}
 
-    {% section 'header' %}
-    <main role="main" id="MainContent" tabindex="-1">
+    {% sections 'header-group' %}
+    <main role="main" id="MainContent" class="min-w-0 flex-1" tabindex="-1">
       {{ content_for_layout }}
     </main>
 
-    {% section 'footer' %}
+    {% sections 'footer-group' %}
 
     <ul hidden>
       <li id="a11y-new-window-message">{{ 'accessibility.link_messages.new_window' | t }}</li>

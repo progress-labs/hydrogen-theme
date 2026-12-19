@@ -1,0 +1,65 @@
+{%- doc -%}
+  The header's search form, with search suggestions as you type (the
+  predictive-search island and sections/predictive-search.liquid). The form
+  still submits to the search page before the island hydrates, or if
+  suggestions fail to load.
+
+  @param {string} variant - 'mobile' (icon button first, shown below lg) or 'desktop' (input first, shown from lg)
+{%- enddoc -%}
+
+{%- liquid
+  assign input_class = 'focus:border-primary/20 -mb-px hidden appearance-none border-x-0 border-t-0 border-b border-transparent bg-transparent px-0 py-1 text-left transition placeholder:text-inherit placeholder:opacity-20 focus:ring-transparent md:inline-block lg:text-right'
+  assign panel_id = 'PredictiveSearch-' | append: variant
+  if variant == 'mobile'
+    assign form_class = 'relative w-full max-w-[335px] items-center gap-2 sm:flex'
+    assign panel_class = 'left-0'
+  else
+    assign form_class = 'relative hidden items-center gap-2 lg:flex'
+    assign panel_class = 'right-0'
+  endif
+-%}
+
+<predictive-search client:idle data-section-id="predictive-search" class="contents">
+  <form action="{{ routes.search_url }}" method="get" role="search" class="{{ form_class }}">
+    <input type="hidden" name="type" value="product">
+    <input type="hidden" name="options[prefix]" value="last">
+
+    {%- capture search_button -%}
+      <button type="submit" class="flex h-8 w-8 shrink-0 items-center justify-center">
+        {% render 'icon', name: 'search' %}
+        <span class="sr-only">{{ 'general.search.search' | t }}</span>
+      </button>
+    {%- endcapture -%}
+
+    {%- if variant == 'mobile' -%}
+      {{ search_button }}
+    {%- endif -%}
+
+    <input
+      class="{{ input_class }}"
+      type="search"
+      name="q"
+      placeholder="{{ 'general.search.search' | t }}"
+      aria-label="{{ 'general.search.search' | t }}"
+      role="combobox"
+      aria-expanded="false"
+      aria-controls="{{ panel_id }}"
+      aria-autocomplete="list"
+      autocomplete="off"
+    >
+
+    {%- if variant != 'mobile' -%}
+      {{ search_button }}
+    {%- endif -%}
+
+    <div
+      id="{{ panel_id }}"
+      role="listbox"
+      aria-label="{{ 'sections.predictive_search.label' | t }}"
+      class="{{ panel_class }} absolute top-full z-20 mt-2 max-h-[70vh] w-[min(24rem,calc(100vw-2rem))] overflow-y-auto rounded bg-contrast p-2 text-left text-copy text-primary shadow-border motion-safe:transition-opacity motion-safe:starting:opacity-0"
+      data-predictive-panel
+      hidden
+    ></div>
+  </form>
+  <p class="sr-only" role="status" data-predictive-status></p>
+</predictive-search>

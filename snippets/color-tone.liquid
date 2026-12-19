@@ -1,0 +1,24 @@
+{%- doc -%}
+  Outputs the background and text classes for a color tone chosen in a
+  section or block setting. Use it instead of free color pickers: every tone
+  maps to a theme color with a contrast-checked text color (see color-tokens).
+
+  Tones: 'light', 'dark', 'muted', 'accent'. Blank or 'none' outputs nothing,
+  so the section keeps the page background.
+
+  @param {string} tone - The tone setting value.
+
+  @example
+  <div class="{% render 'color-tone', tone: section.settings.color_tone %} py-12">
+{%- enddoc -%}
+
+{%- case tone -%}
+  {%- when 'light' -%}
+    bg-primary text-on-primary
+  {%- when 'dark' -%}
+    bg-contrast text-on-contrast
+  {%- when 'muted' -%}
+    bg-muted text-on-muted
+  {%- when 'accent' -%}
+    bg-accent text-on-accent
+{%- endcase -%}

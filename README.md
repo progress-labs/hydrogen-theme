@@ -37,6 +37,8 @@ This theme leverages the [default Shopify theme folder structure](https://shopif
 
 How we build sections, blocks, islands and styles (schema, translations, typed events, Tailwind tokens, performance rules, and what to check before a PR) is written up once in [docs/conventions.md](docs/conventions.md). Read it before adding to the theme.
 
+For the people who edit the store (no code), [docs/partner-guide.md](docs/partner-guide.md) covers brand settings, colors, sections, images, templates and apps. Keep it current when you change what editors see.
+
 ## 🧞 Commands
 
 | Command          | Action                                                                            |
@@ -142,6 +144,7 @@ A full theme audit (2026-08) was implemented across PRs #17–#21. Completed wor
 - [x] `content-visibility: auto` on below-fold sections
 - [x] `prefers-reduced-motion` respected globally
 - [x] Island `modulepreload` (build-generated snippet, inert in dev) + hover/focus intent prefetch
+- [x] Built assets gitignored; CI builds `main` on merge to the `theme-build` branch Shopify tracks, and syncs theme editor edits back as a PR ([conventions](docs/conventions.md#built-assets))
 
 ### Tests for the riskiest code
 
@@ -157,7 +160,6 @@ A full theme audit (2026-08) was implemented across PRs #17–#21. Completed wor
 
 - [ ] Lighthouse CI — add `SHOP_ACCESS_TOKEN`/`SHOP_STORE`/`SHOP_PASSWORD`/`LHCI_GITHUB_APP_TOKEN` secrets, uncomment the job in `ci.yml`, add a `budget.json`
 - [ ] Sentry sourcemap upload — wire `@sentry/vite-plugin` with org/project/auth token
-- [ ] Decide: gitignore built assets (CI stale-asset guard covers the failure mode meanwhile)
 - [ ] Preview & decide: cross-document View Transitions (`@view-transition { navigation: auto }`)
 
 **Own project**

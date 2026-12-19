@@ -1,0 +1,78 @@
+{% doc %}
+  Cross-document view transitions: picks the product image that morphs between
+  a product card and its product page, skips the transition where it doesn't
+  belong, and cancels it on the shopper's first click or key press.
+
+  Inline and render-blocking on purpose: `pagereveal` fires before the first
+  render of the new page, before any module script has run. The opt-in itself
+  is CSS, in frontend/styles/view-transitions.css. Mark the image wrapper to
+  morph with `data-vt-product="{{ product.handle }}"` (product cards and the
+  first image of the product media gallery do).
+
+  Follows https://shopify.dev/docs/storefronts/themes/best-practices/performance/cancel-view-transitions-on-interaction
+{% enddoc %}
+<script>
+  ;(() => {
+    if (!('onpagereveal' in window)) return
+
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    // State-changing or third-party-heavy pages, with or without a locale prefix.
+    const skipPath = /^(\/[a-z]{2}(-[a-z]{2})?)?\/(cart|checkouts?|account|password|challenge)(\/|$)/i
+
+    const productHandle = (url) => {
+      if (!url) return null
+      const match = new URL(url, location.href).pathname.match(/\/products\/([^/]+)/)
+      return match ? decodeURIComponent(match[1]) : null
+    }
+
+    const nameProductMedia = (handle, transition) => {
+      if (!handle) return
+      const media = document.querySelector('[data-vt-product="' + CSS.escape(handle) + '"]')
+      if (!media) return
+      media.style.viewTransitionName = 'product-media'
+      transition.finished.finally(() => {
+        media.style.viewTransitionName = ''
+      })
+    }
+
+    // A transition holds rendering until it finishes. Let the shopper's first
+    // input end it instead of waiting, so it never shows up as slow INP.
+    const cancelOnInteraction = (transition) => {
+      const skip = () => transition.skipTransition()
+      document.addEventListener('pointerdown', skip, { once: true })
+      document.addEventListener('keydown', skip, { once: true })
+      transition.finished.finally(() => {
+        document.removeEventListener('pointerdown', skip)
+        document.removeEventListener('keydown', skip)
+      })
+    }
+
+    // Outgoing page.
+    window.addEventListener('pageswap', (event) => {
+      const transition = event.viewTransition
+      if (!transition) return
+      const destination = event.activation && event.activation.entry && event.activation.entry.url
+      if (reduceMotion.matches || !destination || skipPath.test(new URL(destination).pathname)) {
+        transition.skipTransition()
+        return
+      }
+      // Card -> product page names the card; product page -> anywhere names its own image.
+      nameProductMedia(productHandle(destination) || productHandle(location.href), transition)
+      cancelOnInteraction(transition)
+    })
+
+    // Incoming page.
+    window.addEventListener('pagereveal', (event) => {
+      const transition = event.viewTransition
+      if (!transition) return
+      if (reduceMotion.matches) {
+        transition.skipTransition()
+        return
+      }
+      const activation = window.navigation && window.navigation.activation
+      const from = activation && activation.from && activation.from.url
+      nameProductMedia(productHandle(location.href) || productHandle(from), transition)
+      cancelOnInteraction(transition)
+    })
+  })()
+</script>

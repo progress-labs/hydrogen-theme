@@ -1,72 +1,59 @@
 {%- doc -%}
   Displays a country selector in the footer.
+
+  The list is a native popover, opened by its button through `popovertarget`
+  and placed against it with CSS anchor positioning (`.anchored-popover` in
+  frontend/styles/components.css). Each country is a submit button carrying
+  `country_code`, so choosing one posts the localization form. No JavaScript:
+  the browser handles opening, Escape, clicking outside and focus order.
 {%- enddoc -%}
+
+{%- liquid
+  assign list_id = 'CountryList-' | append: block.id
+  assign label_id = 'CountryListLabel-' | append: block.id
+-%}
 
 <section class="grid w-full gap-4 pt-10 md:max-w-[335px] md:pt-0" {{ block.shopify_attributes }}>
   {%- if block.settings.heading != blank -%}
     <h3
-      id="CountryListLabel"
+      id="{{ label_id }}"
       class="max-w-prose font-heading text-lead font-heading-weight whitespace-pre-wrap"
     >
       {{- block.settings.heading | escape -}}
     </h3>
   {%- endif -%}
   {%- if localization.available_countries.size > 1 -%}
-    <noscript>
-      {%- form 'localization', id: 'FooterCountryFormNoScript', class: 'localization-form' -%}
-        <div class="relative">
-          <select
-            class="block w-full appearance-none rounded border border-white bg-transparent bg-none px-4 py-3"
-            name="country_code"
-            aria-labelledby="CountryListLabel"
-          >
-            {%- for country in localization.available_countries -%}
-              <option
+    {%- form 'localization' -%}
+      <button
+        type="button"
+        class="dropdown-trigger flex w-full items-center justify-between rounded border border-white px-4 py-3"
+        popovertarget="{{ list_id }}"
+        style="anchor-name: --{{ list_id }}"
+        {% if block.settings.heading != blank %}
+          aria-describedby="{{ label_id }}"
+        {% endif %}
+      >
+        {{ localization.country.name }} ({{ localization.country.currency.iso_code }}
+        {{ localization.country.currency.symbol }})
+        {%- render 'icon', name: 'caret' -%}
+      </button>
+      <div
+        id="{{ list_id }}"
+        class="anchored-popover anchored-popover-match-width max-h-48 overflow-y-auto rounded border border-white bg-contrast p-2"
+        style="position-anchor: --{{ list_id }}"
+        popover
+      >
+        <ul role="list">
+          {%- for country in localization.available_countries -%}
+            <li>
+              <button
+                type="submit"
+                name="country_code"
                 value="{{ country.iso_code }}"
-                {%- if country.iso_code == localization.country.iso_code %}
-                  selected
-                {% endif %}
-              >
-                {{ country.name }} ({{ country.currency.iso_code }}
-                {{ country.currency.symbol }})
-              </option>
-            {%- endfor -%}
-          </select>
-          <span class="absolute top-1/2 right-4 -translate-y-1/2">
-            {% render 'icon', name: 'caret' %}
-          </span>
-        </div>
-        <button class="mt-4 block w-full text-center">{{ 'localization.update_country' | t }}</button>
-      {%- endform -%}
-    </noscript>
-    <localization-form class="no-js:hidden" client:visible>
-      {% form 'localization', class: 'relative' %}
-        <button
-          type="button"
-          class="flex w-full items-center justify-between rounded border border-white px-4 py-3"
-          aria-expanded="false"
-          aria-controls="CountryList"
-          aria-describedby="CountryListLabel"
-        >
-          {{ localization.country.name }} ({{ localization.country.currency.iso_code }}
-          {{ localization.country.currency.symbol }})
-          {%- render 'icon', name: 'caret' -%}
-        </button>
-        <ul
-          id="CountryList"
-          role="list"
-          class="absolute bottom-12 z-10 max-h-48 w-full overflow-y-auto rounded-t border border-white border-t-contrast/30 bg-contrast px-2 py-2 sm:bottom-auto md:rounded-t-none md:rounded-b md:border-t-0 md:border-b"
-          hidden
-        >
-          {% for country in localization.available_countries %}
-            <li tabindex="-1">
-              <a
-                class="flex w-full cursor-pointer items-center justify-start rounded bg-contrast p-2 text-left text-primary"
-                href="#"
+                class="flex w-full cursor-pointer items-center justify-start rounded p-2 text-left text-primary hover:bg-primary/5 focus-visible:bg-primary/5"
                 {% if country.iso_code == localization.country.iso_code %}
                   aria-current="true"
                 {% endif %}
-                data-value="{{ country.iso_code }}"
               >
                 {{ country.name }} ({{ country.currency.iso_code }}
                 {{ country.currency.symbol }})
@@ -75,13 +62,12 @@
                     {%- render 'icon', name: 'check' -%}
                   </span>
                 {%- endif -%}
-              </a>
+              </button>
             </li>
-          {% endfor %}
+          {%- endfor -%}
         </ul>
-        <input type="hidden" name="country_code" value="{{ localization.country.iso_code }}">
-      {% endform %}
-    </localization-form>
+      </div>
+    {%- endform -%}
   {%- endif -%}
 </section>
 
