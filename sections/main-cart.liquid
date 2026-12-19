@@ -4,12 +4,15 @@
   </div>
   <div class="grid w-full gap-4 border-none p-6 md:gap-8 md:p-8 lg:p-12">
     {%- content_for 'block', type: 'cart-products', id: 'cart-products' -%}
+    {% # App blocks: upsells, gift options, shipping estimators %}
+    {%- content_for 'blocks' -%}
   </div>
 </div>
 
 {% schema %}
 {
   "name": "Cart page",
+  "blocks": [{ "type": "@app" }],
   "enabled_on": {
     "templates": ["cart"]
   }

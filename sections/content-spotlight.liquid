@@ -21,22 +21,18 @@
   | video             | video        | No       |
   | full_bleed_image  | checkbox     | No       |
   | eyebrow           | text         | No       |
-  | heading           | text         | No       |
+  | heading           | inline_richtext | No    |
   | description       | textarea     | No       |
   | button_label      | text         | No       |
   | button_link       | url          | No       |
-  | button_color      | color        | No       |
-  | button_text_color | color        | No       |
+  | button_tone       | select       | No       |
   | text_position     | select       | No       |
-  | background_color  | color        | No       |
+  | color_tone        | select       | No       |
 {%- endcomment -%}
 
 <div
   id="ContentSpotlight-{{ section.id }}"
-  class="grid gap-12 py-20 md:gap-16 md:py-[100px] {% unless section.settings.full_bleed_image %}px-4 md:px-16{% endunless %}"
-  {% if section.settings.background_color != blank %}
-    style="background-color: {{ section.settings.background_color }};"
-  {% endif %}
+  class="{% render 'color-tone', tone: section.settings.color_tone %} grid gap-12 py-20 md:gap-16 md:py-[100px] {% unless section.settings.full_bleed_image %}px-4 md:px-16{% endunless %}"
 >
   {%- capture media_block -%}
     <div>
@@ -76,7 +72,7 @@
       <div class="grid gap-4 md:col-span-9">
         {%- if section.settings.heading != blank -%}
           <h2 class="font-heading text-[32px] leading-[1.1] md:text-5xl md:leading-[1.2]">
-            {{- section.settings.heading | escape -}}
+            {{- section.settings.heading -}}
           </h2>
         {%- endif -%}
         {%- if section.settings.description != blank -%}
@@ -90,10 +86,7 @@
         <div class="md:col-span-2 md:col-start-11">
           <a
             {% if section.settings.button_link != blank %}href="{{ section.settings.button_link }}"{% endif %}
-            class="inline-flex w-fit items-center justify-center rounded-full px-6 py-3 text-base font-normal transition hover:opacity-90"
-            {% if section.settings.button_color != blank and section.settings.button_text_color != blank %}
-              style="background-color: {{ section.settings.button_color }}; color: {{ section.settings.button_text_color }};"
-            {% endif %}
+            class="{% render 'color-tone', tone: section.settings.button_tone %} inline-flex w-fit items-center justify-center rounded-full px-6 py-3 text-base font-normal transition hover:opacity-90"
           >
             {{- section.settings.button_label | escape -}}
           </a>
@@ -125,13 +118,13 @@
       "type": "image_picker",
       "id": "image",
       "label": "Image",
-      "info": "Also used as the video poster frame when a video is set."
+      "info": "Use a landscape image at least 2000px wide. Also used as the video poster frame when a video is set. Set a focal point on the image to choose what stays in frame on phones."
     },
     {
       "type": "video",
       "id": "video",
       "label": "Video",
-      "info": "When set, the video replaces the image. Plays muted on a loop, with a pause button. It stays paused for visitors who turn on reduced motion."
+      "info": "When set, the video replaces the image. Plays muted on a loop, with a pause button. It stays paused for visitors who turn on reduced motion. Keep it short (under 30 seconds) and small (under 10 MB) so the page stays fast."
     },
     {
       "type": "checkbox",
@@ -151,7 +144,7 @@
       "default": "Lorem ipsum"
     },
     {
-      "type": "text",
+      "type": "inline_richtext",
       "id": "heading",
       "label": "Heading",
       "default": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor."
@@ -170,24 +163,35 @@
       "type": "text",
       "id": "button_label",
       "label": "Button label",
-      "default": "Learn More"
+      "default": "Learn More",
+      "info": "Leave blank to hide the button."
     },
     {
       "type": "url",
       "id": "button_link",
-      "label": "Button link"
+      "label": "Button link",
+      "visible_if": "{{ section.settings.button_label != blank }}"
     },
     {
-      "type": "color",
-      "id": "button_color",
+      "type": "select",
+      "id": "button_tone",
       "label": "Button color",
-      "default": "#D8DF6D"
-    },
-    {
-      "type": "color",
-      "id": "button_text_color",
-      "label": "Button text color",
-      "default": "#001B00"
+      "options": [
+        {
+          "value": "light",
+          "label": "Light"
+        },
+        {
+          "value": "dark",
+          "label": "Dark"
+        },
+        {
+          "value": "accent",
+          "label": "Accent"
+        }
+      ],
+      "default": "accent",
+      "visible_if": "{{ section.settings.button_label != blank }}"
     },
     {
       "type": "header",
@@ -210,9 +214,33 @@
       "label": "Text position"
     },
     {
-      "type": "color",
-      "id": "background_color",
-      "label": "Background color"
+      "type": "select",
+      "id": "color_tone",
+      "label": "Background color",
+      "options": [
+        {
+          "value": "none",
+          "label": "Page background"
+        },
+        {
+          "value": "light",
+          "label": "Light"
+        },
+        {
+          "value": "dark",
+          "label": "Dark"
+        },
+        {
+          "value": "muted",
+          "label": "Muted"
+        },
+        {
+          "value": "accent",
+          "label": "Accent"
+        }
+      ],
+      "default": "none",
+      "info": "Uses the colors in Theme settings > Colors. Text color is set automatically so it stays readable."
     }
   ],
   "presets": [

@@ -20,7 +20,8 @@
   },
   "addToCartFrom": "product",
   "skipTemplates": {
-    "gift_card": "Needs a real gift card URL, which only exists after a gift card is issued."
+    "gift_card": "Needs a real gift card URL, which only exists after a gift card is issued.",
+    "product.story": "Needs a product assigned to this template, and the scanner can't add ?view= to a followed link. Its extra sections (fifty-fifty-content, reviews-simple) are scanned on page.about and page.landing."
   },
   "pages": [
     {
@@ -73,6 +74,16 @@
       "name": "contact",
       "template": "page.contact",
       "path": "/pages/contact"
+    },
+    {
+      "name": "about",
+      "template": "page.about",
+      "path": "/pages/contact?view=about"
+    },
+    {
+      "name": "landing",
+      "template": "page.landing",
+      "path": "/pages/contact?view=landing"
     },
     {
       "name": "cart",

@@ -1,0 +1,35 @@
+{
+  "$comment": "Gzipped size limits for built assets, checked in CI by scripts/check-bundle-size.mjs. The first rule whose pattern matches a file wins. Raise a limit only with a reason in the PR; see docs/conventions.md (Performance).",
+  "budgets": [
+    {
+      "pattern": "theme.*.min.css",
+      "maxKb": 16,
+      "why": "Render-blocking stylesheet on every page"
+    },
+    {
+      "pattern": "theme.*.min.js",
+      "maxKb": 5,
+      "why": "Entry script on every page: hydration engine and globals only"
+    },
+    {
+      "pattern": "sentry.*.min.js",
+      "maxKb": 40,
+      "why": "Deferred error tracking, loaded only when a DSN is set (Replay is its own chunk)"
+    },
+    {
+      "pattern": "sentry-replay.*.min.js",
+      "maxKb": 50,
+      "why": "Session Replay, loaded only after the visitor consents to analytics"
+    },
+    {
+      "pattern": "dialkit-panel.*",
+      "maxKb": 95,
+      "why": "Design-tuning panel, loaded only when enabled in theme settings"
+    },
+    {
+      "pattern": "*.min.js",
+      "maxKb": 2,
+      "why": "Each island and shared chunk; split anything bigger"
+    }
+  ]
+}
