@@ -35,7 +35,7 @@
       >
         {{ localization.country.name }} ({{ localization.country.currency.iso_code }}
         {{ localization.country.currency.symbol }})
-        {%- render 'icon-caret' -%}
+        {%- render 'icon', name: 'caret' -%}
       </button>
       <div
         id="{{ list_id }}"
@@ -59,7 +59,7 @@
                 {{ country.currency.symbol }})
                 {%- if country.iso_code == localization.country.iso_code -%}
                   <span class="ml-2">
-                    {%- render 'icon-check' -%}
+                    {%- render 'icon', name: 'check' -%}
                   </span>
                 {%- endif -%}
               </button>

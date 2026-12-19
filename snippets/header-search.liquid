@@ -26,7 +26,7 @@
 
     {%- capture search_button -%}
       <button type="submit" class="flex h-8 w-8 shrink-0 items-center justify-center">
-        {% render 'icon-search' %}
+        {% render 'icon', name: 'search' %}
         <span class="sr-only">{{ 'general.search.search' | t }}</span>
       </button>
     {%- endcapture -%}

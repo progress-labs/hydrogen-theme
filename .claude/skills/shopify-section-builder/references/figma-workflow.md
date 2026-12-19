@@ -73,6 +73,6 @@ Follow the anatomy in `docs/conventions.md#sections`:
 ## General Principles
 
 - Translate the design intent into the theme's tokens and patterns; don't chase every pixel.
-- If a Figma component matches an existing snippet or block (`button`, `price`, `icon-*`, `product-card`), use it with `{% render %}` or as a theme block.
+- If a Figma component matches an existing snippet or block (`button`, `price`, `product-card`), use it with `{% render %}` or as a theme block. Icons: `{% render 'icon', name: '<name>' %}`, with the SVG in `assets/icon-<name>.svg`.
 - When unsure whether something should be a setting or fixed, make it a setting: merchants appreciate flexibility.
 - Check the empty state: with no content filled in the section should still look reasonable, using `placeholder_svg_tag` for missing images as `image-banner.liquid` does through the `responsive-image` snippet's `placeholder`.
