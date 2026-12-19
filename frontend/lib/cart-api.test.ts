@@ -212,6 +212,36 @@ describe('updateCartItem', () => {
     })
   })
 
+  it('passes the line item key on with the updating event', async () => {
+    await updateCartItem({ line: '1', quantity: 2, key: '123:abc' })
+
+    expect(cartEvents.dispatchCartEvent).toHaveBeenCalledWith('updating', {
+      line: '1',
+      quantity: 2,
+      key: '123:abc'
+    })
+  })
+
+  it('marks a non-JSON server error as a failed request', async () => {
+    fetchMock = vi.fn(() =>
+      Promise.resolve({
+        ok: false,
+        headers: new Headers({ 'content-type': 'text/html' })
+      })
+    ) as unknown as Mock<typeof fetch>
+    globalThis.fetch = fetchMock
+    window.cartStrings = { error: 'Something went wrong' }
+
+    await updateCartItem({ line: '2', quantity: 1 })
+
+    expect(cartEvents.dispatchCartEvent).toHaveBeenCalledWith('error', {
+      error: 'Something went wrong',
+      failed: true,
+      action: 'update',
+      line: '2'
+    })
+  })
+
   it('dispatches removing event when quantity is 0', async () => {
     await updateCartItem({ line: '1', quantity: 0, sections: [] })
 
@@ -275,7 +305,8 @@ describe('updateCartItem', () => {
 
     expect(cartEvents.dispatchCartEvent).toHaveBeenCalledWith('error', {
       error: 'Quantity unavailable',
-      action: 'update'
+      action: 'update',
+      line: '1'
     })
   })
 
@@ -287,7 +318,8 @@ describe('updateCartItem', () => {
 
     expect(cartEvents.dispatchCartEvent).toHaveBeenCalledWith('error', {
       error: new Error('Network error'),
-      action: 'remove'
+      action: 'remove',
+      line: '1'
     })
   })
 
@@ -354,6 +386,16 @@ describe('updateCartNote', () => {
       body: JSON.stringify({ note: 'Please gift wrap' }),
       signal: expect.any(AbortSignal)
     })
+  })
+
+  it('dispatches note-updating before the request', async () => {
+    await updateCartNote({ note: 'Please gift wrap' })
+
+    expect(cartEvents.dispatchCartEvent).toHaveBeenNthCalledWith(
+      1,
+      'note-updating',
+      { note: 'Please gift wrap' }
+    )
   })
 
   it('dispatches note-updated event on success', async () => {

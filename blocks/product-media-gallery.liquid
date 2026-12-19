@@ -34,7 +34,12 @@
         assign media_wrapper_class = media_wrapper_class | append: ' md:aspect-[4/5]'
       endunless
     -%}
-    <div class="aspect-square w-mobileGallery snap-center overflow-hidden rounded bg-contrast/10 md:w-full {{ media_wrapper_class }}">
+    <div
+      class="aspect-square w-mobileGallery snap-center overflow-hidden rounded bg-contrast/10 md:w-full {{ media_wrapper_class }}"
+      {%- if is_first %}
+        data-vt-product="{{ selected_product.handle }}"
+      {% endif -%}
+    >
       {%- render 'responsive-image',
         image: media.preview_image,
         sizes: sizes,

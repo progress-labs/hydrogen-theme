@@ -12,7 +12,7 @@
  *   - cart:adding/added       - Add to cart lifecycle
  *   - cart:updating/updated   - Update quantity lifecycle
  *   - cart:removing/removed   - Remove item lifecycle (quantity = 0)
- *   - cart:note-updated       - Cart note updated
+ *   - cart:note-updating/updated - Cart note lifecycle
  *   - cart:error              - Any API error
  */
 
@@ -47,6 +47,8 @@ interface CartUpdateDetail {
   quantity: number | string
   /** Section IDs to re-render */
   sections?: string[]
+  /** The line item's key (`item.key`), passed on to cart:updating */
+  key?: string
 }
 
 /**
@@ -134,6 +136,7 @@ export async function addToCart({
     ) {
       dispatchCartEvent('error', {
         error: window.cartStrings.error,
+        failed: true,
         action: 'add'
       })
       return
@@ -172,7 +175,8 @@ export async function addToCart({
 export async function updateCartItem({
   line,
   quantity,
-  sections = []
+  sections = [],
+  key
 }: CartUpdateDetail): Promise<unknown> {
   if (!line) {
     dispatchCartEvent('error', {
@@ -184,7 +188,7 @@ export async function updateCartItem({
 
   const isRemoving = parseInt(String(quantity), 10) === 0
 
-  dispatchCartEvent('updating', { line, quantity })
+  dispatchCartEvent('updating', { line, quantity, ...(key ? { key } : {}) })
 
   if (isRemoving) {
     dispatchCartEvent('removing', { line })
@@ -210,7 +214,9 @@ export async function updateCartItem({
     ) {
       dispatchCartEvent('error', {
         error: window.cartStrings.error,
-        action: isRemoving ? 'remove' : 'update'
+        failed: true,
+        action: isRemoving ? 'remove' : 'update',
+        line
       })
       return
     }
@@ -220,7 +226,8 @@ export async function updateCartItem({
     if (data.status) {
       dispatchCartEvent('error', {
         error: data.description ?? window.cartStrings.error,
-        action: isRemoving ? 'remove' : 'update'
+        action: isRemoving ? 'remove' : 'update',
+        line
       })
       return
     }
@@ -244,7 +251,8 @@ export async function updateCartItem({
     if (isAbortError(e)) return
     dispatchCartEvent('error', {
       error: e instanceof Error ? e : String(e),
-      action: isRemoving ? 'remove' : 'update'
+      action: isRemoving ? 'remove' : 'update',
+      line
     })
   }
 }
@@ -258,6 +266,8 @@ export async function updateCartNote({
 }: {
   note: string
 }): Promise<unknown> {
+  dispatchCartEvent('note-updating', { note })
+
   try {
     const response = await fetch(window.routes.cart_update_url, {
       ...fetchConfig(),
@@ -271,6 +281,7 @@ export async function updateCartNote({
     ) {
       dispatchCartEvent('error', {
         error: window.cartStrings.error,
+        failed: true,
         action: 'note-update'
       })
       return

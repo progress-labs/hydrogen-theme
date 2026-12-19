@@ -7,7 +7,11 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['frontend/**/*.ts'],
-      exclude: ['frontend/**/*.test.ts', 'frontend/**/*.d.ts'],
+      exclude: [
+        'frontend/**/*.test.ts',
+        'frontend/**/*.d.ts',
+        'frontend/test/**'
+      ],
       reporter: ['text-summary', 'text'],
       // Ratchet: CI fails if coverage drops below these. Raise them as tests
       // are added; never lower them to get a PR green.
@@ -43,6 +47,11 @@ export default defineConfig({
   },
   resolve: {
     alias: {
+      // Shopify's standard events library loads from its CDN in the browser.
+      'https://cdn.shopify.com/storefront/standard-events.js': resolve(
+        __dirname,
+        'frontend/test/standard-events-stub.ts'
+      ),
       '@': resolve(__dirname, 'frontend'),
       '~': resolve(__dirname, 'frontend')
     }
