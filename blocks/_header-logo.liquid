@@ -1,16 +1,41 @@
 {%- doc -%}
-  Displays a logo in the header.
+  Displays the store logo in the header. The logo comes from Settings > Brand
+  in the Shopify admin; when none is set, the store name shows instead.
 {%- enddoc -%}
+
+{%- liquid
+  assign logo = shop.brand.logo
+  assign logo_height = block.settings.logo_height | default: 32
+-%}
 
 {%- if request.page_type == 'index' -%}
   <h1 class="w-full lg:w-auto">
 {%- endif %}
 <a
   href="{{ routes.root_url }}"
-  class="flex h-full w-full flex-grow items-center justify-center self-stretch font-heading leading-[3rem] font-heading-weight md:leading-[4rem] lg:inline lg:h-auto lg:w-auto lg:leading-none"
+  class="flex h-full w-full flex-grow items-center justify-center self-stretch font-heading leading-[3rem] font-heading-weight md:leading-[4rem] lg:inline-flex lg:h-auto lg:w-auto lg:leading-none"
+  style="--logo-height: {{ logo_height }}px;"
   {{ block.shopify_attributes }}
 >
-  {{ shop.name }}
+  {%- if logo != blank -%}
+    {%- liquid
+      assign logo_width = logo_height | times: logo.aspect_ratio | round
+      assign logo_width_2x = logo_width | times: 2
+    -%}
+    {{
+      logo
+      | image_url: width: logo_width_2x
+      | image_tag:
+        width: logo_width,
+        height: logo_height,
+        alt: shop.name,
+        widths: logo_width_2x,
+        loading: 'eager',
+        class: 'block h-(--logo-height) w-auto object-contain'
+    }}
+  {%- else -%}
+    {{ shop.name }}
+  {%- endif -%}
 </a>
 {%- if request.page_type == 'index' -%}
   </h1>
@@ -19,6 +44,22 @@
 {% schema %}
 {
   "name": "Logo",
-  "tag": null
+  "tag": null,
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Upload your logo in the Shopify admin under Settings > Brand. When no logo is set, the store name shows instead."
+    },
+    {
+      "type": "range",
+      "id": "logo_height",
+      "label": "Logo height",
+      "min": 16,
+      "max": 96,
+      "step": 4,
+      "unit": "px",
+      "default": 32
+    }
+  ]
 }
 {% endschema %}

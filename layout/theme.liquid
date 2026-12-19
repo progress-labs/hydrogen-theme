@@ -8,15 +8,25 @@
     <link rel="preconnect" href="https://fonts.shopifycdn.com" crossorigin>
     <link rel="canonical" href="{{ canonical_url }}">
 
-    {%- if settings.favicon != blank -%}
-      <link rel="icon" type="image/png" href="{{ settings.favicon | image_url: width: 32, height: 32 }}">
-    {%- endif -%}
+    {%- render 'favicon' -%}
+
+    {%- liquid
+      # When the heading font is the same face as the body font (same family,
+      # weight and style), it shares the body font's file: skip its second
+      # preload and second @font-face block.
+      assign body_font_url = settings.type_body_font | font_url
+      assign header_font_url = settings.type_header_font | font_url
+      assign header_is_body_font = false
+      if header_font_url == body_font_url
+        assign header_is_body_font = true
+      endif
+    -%}
 
     {%- unless settings.type_body_font.system? -%}
-      <link rel="preload" as="font" href="{{ settings.type_body_font | font_url }}" type="font/woff2" crossorigin>
+      <link rel="preload" as="font" href="{{ body_font_url }}" type="font/woff2" crossorigin>
     {%- endunless -%}
-    {%- unless settings.type_header_font.system? -%}
-      <link rel="preload" as="font" href="{{ settings.type_header_font | font_url }}" type="font/woff2" crossorigin>
+    {%- unless settings.type_header_font.system? or header_is_body_font -%}
+      <link rel="preload" as="font" href="{{ header_font_url }}" type="font/woff2" crossorigin>
     {%- endunless -%}
 
     <title>
@@ -33,6 +43,9 @@
     {% render 'meta-tags' %}
 
     {%- liquid
+      # Bold and italic body faces back the bold UI text (buttons, cart
+      # totals) and <strong>/<em> in rich text, so they stay. Browsers only
+      # download a @font-face file when text on the page uses it.
       assign body_font_bold = settings.type_body_font | font_modify: 'weight', 'bold'
       assign body_font_italic = settings.type_body_font | font_modify: 'style', 'italic'
       assign body_font_bold_italic = body_font_bold | font_modify: 'style', 'italic'
@@ -43,7 +56,9 @@
       {{ body_font_bold | font_face: font_display: 'swap' }}
       {{ body_font_italic | font_face: font_display: 'swap' }}
       {{ body_font_bold_italic | font_face: font_display: 'swap' }}
-      {{ settings.type_header_font | font_face: font_display: 'swap' }}
+      {%- unless header_is_body_font %}
+        {{ settings.type_header_font | font_face: font_display: 'swap' }}
+      {%- endunless %}
 
       :root {
         --font-body-family: {{ settings.type_body_font.family }}, {{ settings.type_body_font.fallback_families }};
@@ -53,11 +68,10 @@
         --font-heading-family: {{ settings.type_header_font.family }}, {{ settings.type_header_font.fallback_families }};
         --font-heading-weight: {{ settings.type_header_font.weight }};
 
-        --color-primary: {{ settings.colors_primary }};
-        --color-contrast: {{ settings.colors_contrast }};
-        --color-accent: {{ settings.colors_accent }};
       }
     {% endstyle %}
+
+    {% render 'color-tokens' %}
 
     <script>
       {%- if settings.sentry_dsn != blank -%}
@@ -127,7 +141,7 @@
     </script>
   </head>
 
-  <body class="grid min-h-full grid-cols-[100%] grid-rows-[auto_1fr_auto] font-body font-body-weight">
+  <body class="flex min-h-full flex-col font-body font-body-weight{% if settings.animations_reveal_sections %} reveal-sections{% endif %}">
     <a
       href="#MainContent"
       class="button sr-only bg-primary text-contrast focus:not-sr-only focus:absolute focus:z-50 focus:px-6 focus:py-3"
@@ -139,12 +153,12 @@
       {%- render 'cart-drawer' -%}
     {%- endif -%}
 
-    {% section 'header' %}
-    <main role="main" id="MainContent" tabindex="-1">
+    {% sections 'header-group' %}
+    <main role="main" id="MainContent" class="min-w-0 flex-1" tabindex="-1">
       {{ content_for_layout }}
     </main>
 
-    {% section 'footer' %}
+    {% sections 'footer-group' %}
 
     <ul hidden>
       <li id="a11y-new-window-message">{{ 'accessibility.link_messages.new_window' | t }}</li>

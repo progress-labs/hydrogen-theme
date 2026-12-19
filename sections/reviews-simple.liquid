@@ -11,18 +11,16 @@
   Section settings:
   | Setting                    | Type         | Required |
   |----------------------------|--------------|----------|
-  | heading                    | text         | No       |
+  | heading                    | inline_richtext | No    |
   | description                | textarea     | No       |
   | image                      | image_picker | No       |
   | video                      | video        | No       |
   | primary_button_label       | text         | No       |
   | primary_button_link        | url          | No       |
-  | primary_button_color       | color        | No       |
-  | primary_button_text_color  | color        | No       |
+  | primary_button_tone        | select       | No       |
   | secondary_button_label     | text         | No       |
   | secondary_button_link      | url          | No       |
-  | background_color           | color        | No       |
-  | text_color                 | color        | No       |
+  | color_tone                 | select       | No       |
 
   Block settings (review):
   | Setting     | Type     | Required |
@@ -35,17 +33,14 @@
 
 <div
   id="ReviewsSimple-{{ section.id }}"
-  class="grid gap-8 px-4 py-20 md:grid-cols-2 md:gap-16 md:px-16 md:py-24"
-  {% if section.settings.background_color != blank %}
-    style="background-color: {{ section.settings.background_color }}; color: {{ section.settings.text_color }};"
-  {% endif %}
+  class="{% render 'color-tone', tone: section.settings.color_tone %} grid gap-8 px-4 py-20 md:grid-cols-2 md:gap-16 md:px-16 md:py-24"
 >
   {% # Left column: heading, description, image, primary CTA %}
   <div>
     <div class="md:sticky md:top-24">
       {%- if section.settings.heading != blank -%}
         <h2 class="mb-4 font-heading text-3xl leading-tight md:text-7xl md:leading-none">
-          {{- section.settings.heading | escape -}}
+          {{- section.settings.heading -}}
         </h2>
       {%- endif -%}
       {%- if section.settings.description != blank -%}
@@ -79,12 +74,7 @@
               {% if section.settings.primary_button_link != blank %}
                 href="{{ section.settings.primary_button_link }}"
               {% endif %}
-              class="inline-flex items-center justify-center rounded-full px-6 py-3 text-base transition hover:opacity-90"
-              {% if section.settings.primary_button_color != blank
-                and section.settings.primary_button_text_color != blank
-              %}
-                style="background-color: {{ section.settings.primary_button_color }}; color: {{ section.settings.primary_button_text_color }};"
-              {% endif %}
+              class="{% render 'color-tone', tone: section.settings.primary_button_tone %} inline-flex items-center justify-center rounded-full px-6 py-3 text-base transition hover:opacity-90"
             >
               {{- section.settings.primary_button_label | escape -}}
             </a>
@@ -166,12 +156,7 @@
             {% if section.settings.primary_button_link != blank %}
               href="{{ section.settings.primary_button_link }}"
             {% endif %}
-            class="flex w-full items-center justify-center rounded-full px-6 py-3 text-base transition hover:opacity-90"
-            {% if section.settings.primary_button_color != blank
-              and section.settings.primary_button_text_color != blank
-            %}
-              style="background-color: {{ section.settings.primary_button_color }}; color: {{ section.settings.primary_button_text_color }};"
-            {% endif %}
+            class="{% render 'color-tone', tone: section.settings.primary_button_tone %} flex w-full items-center justify-center rounded-full px-6 py-3 text-base transition hover:opacity-90"
           >
             {{- section.settings.primary_button_label | escape -}}
           </a>
@@ -191,7 +176,7 @@
       "content": "Text"
     },
     {
-      "type": "text",
+      "type": "inline_richtext",
       "id": "heading",
       "label": "Heading",
       "default": "Superior quality, shaped by you"
@@ -210,13 +195,13 @@
       "type": "image_picker",
       "id": "image",
       "label": "Image",
-      "info": "Also used as the video poster frame when a video is set."
+      "info": "Use an image at least 1200px wide. Also used as the video poster frame when a video is set. Set a focal point on the image to choose what stays in frame on phones."
     },
     {
       "type": "video",
       "id": "video",
       "label": "Video",
-      "info": "When set, the video replaces the image. Plays muted on a loop, with a pause button. It stays paused for visitors who turn on reduced motion."
+      "info": "When set, the video replaces the image. Plays muted on a loop, with a pause button. It stays paused for visitors who turn on reduced motion. Keep it short (under 30 seconds) and small (under 10 MB) so the page stays fast."
     },
     {
       "type": "header",
@@ -226,22 +211,35 @@
       "type": "text",
       "id": "primary_button_label",
       "label": "Label",
-      "default": "Shop Best Sellers"
+      "default": "Shop Best Sellers",
+      "info": "Leave blank to hide the button."
     },
     {
       "type": "url",
       "id": "primary_button_link",
-      "label": "Link"
+      "label": "Link",
+      "visible_if": "{{ section.settings.primary_button_label != blank }}"
     },
     {
-      "type": "color",
-      "id": "primary_button_color",
-      "label": "Button color"
-    },
-    {
-      "type": "color",
-      "id": "primary_button_text_color",
-      "label": "Button text color"
+      "type": "select",
+      "id": "primary_button_tone",
+      "label": "Button color",
+      "options": [
+        {
+          "value": "light",
+          "label": "Light"
+        },
+        {
+          "value": "dark",
+          "label": "Dark"
+        },
+        {
+          "value": "accent",
+          "label": "Accent"
+        }
+      ],
+      "default": "dark",
+      "visible_if": "{{ section.settings.primary_button_label != blank }}"
     },
     {
       "type": "header",
@@ -251,26 +249,47 @@
       "type": "text",
       "id": "secondary_button_label",
       "label": "Label",
-      "default": "Read More Reviews"
+      "default": "Read More Reviews",
+      "info": "Leave blank to hide the button."
     },
     {
       "type": "url",
       "id": "secondary_button_link",
-      "label": "Link"
+      "label": "Link",
+      "visible_if": "{{ section.settings.secondary_button_label != blank }}"
     },
     {
       "type": "header",
       "content": "Layout"
     },
     {
-      "type": "color",
-      "id": "background_color",
-      "label": "Background color"
-    },
-    {
-      "type": "color",
-      "id": "text_color",
-      "label": "Text color"
+      "type": "select",
+      "id": "color_tone",
+      "label": "Background color",
+      "options": [
+        {
+          "value": "none",
+          "label": "Page background"
+        },
+        {
+          "value": "light",
+          "label": "Light"
+        },
+        {
+          "value": "dark",
+          "label": "Dark"
+        },
+        {
+          "value": "muted",
+          "label": "Muted"
+        },
+        {
+          "value": "accent",
+          "label": "Accent"
+        }
+      ],
+      "default": "none",
+      "info": "Uses the colors in Theme settings > Colors. Text color is set automatically so it stays readable."
     }
   ],
   "blocks": [

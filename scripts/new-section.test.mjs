@@ -75,7 +75,12 @@ describe('scaffold', () => {
 
     const schema = schemaOf(liquid)
     expect(schema.presets).toHaveLength(1)
-    expect(schema.settings.filter((s) => s.type === 'header')).toHaveLength(2)
+    expect(schema.settings.filter((s) => s.type === 'header')).toHaveLength(3)
+    // Colors are presets mapped to theme tokens, never free color pickers.
+    expect(schema.settings.some((s) => s.type === 'color')).toBe(false)
+    expect(liquid).toContain(
+      "render 'color-tone', tone: section.settings.color_tone"
+    )
 
     const locale = JSON.parse(read('locales/en.default.schema.json'))
     const keys = JSON.stringify(schema).match(/t:[\w.]+/g)

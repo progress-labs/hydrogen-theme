@@ -1,0 +1,71 @@
+{%- comment -%}
+  Section: Announcement bar
+  One line of text above the header, such as a shipping offer or a sale.
+  Lives in the header group, so editors can turn it on, reorder it, or add
+  more than one from the theme editor.
+
+  Section settings:
+  | Setting    | Type            | Required |
+  |------------|-----------------|----------|
+  | text       | inline_richtext | No       |
+  | link       | url             | No       |
+  | color_tone | select          | No       |
+{%- endcomment -%}
+
+{%- if section.settings.text != blank -%}
+  <div
+    id="AnnouncementBar-{{ section.id }}"
+    class="{% render 'color-tone', tone: section.settings.color_tone %} px-4 py-2 text-center text-fine"
+  >
+    {%- if section.settings.link != blank -%}
+      <a href="{{ section.settings.link }}" class="underline-offset-4 hover:underline">
+        {{- section.settings.text -}}
+      </a>
+    {%- else -%}
+      <p>{{ section.settings.text }}</p>
+    {%- endif -%}
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:sections.announcement_bar.name",
+  "tag": "aside",
+  "enabled_on": {
+    "groups": ["header"]
+  },
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "text",
+      "label": "t:sections.announcement_bar.settings.text.label",
+      "default": "Free shipping on orders over $50",
+      "info": "t:sections.announcement_bar.settings.text.info"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "t:sections.announcement_bar.settings.link.label",
+      "visible_if": "{{ section.settings.text != blank }}"
+    },
+    {
+      "type": "select",
+      "id": "color_tone",
+      "label": "t:general.color_tone.label",
+      "info": "t:general.color_tone.info",
+      "options": [
+        { "value": "light", "label": "t:general.color_tone.options.light" },
+        { "value": "dark", "label": "t:general.color_tone.options.dark" },
+        { "value": "muted", "label": "t:general.color_tone.options.muted" },
+        { "value": "accent", "label": "t:general.color_tone.options.accent" }
+      ],
+      "default": "dark"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.announcement_bar.name"
+    }
+  ]
+}
+{% endschema %}

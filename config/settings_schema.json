@@ -2,7 +2,7 @@
   {
     "name": "theme_info",
     "theme_name": "Progress Labs Theme",
-    "theme_version": "0.0.0",
+    "theme_version": "1.0.0",
     "theme_author": "Progress Labs",
     "theme_documentation_url": "https://THEME_DOCUMENTATION_URL.com/",
     "theme_support_url": "https://THEME_SUPPORT_URL.com/"
@@ -11,24 +11,36 @@
     "name": "Colors",
     "settings": [
       {
+        "type": "paragraph",
+        "content": "Sections pick from these four colors instead of having their own color pickers, so the store stays on brand. Text on each color switches to black or white automatically if it would be hard to read."
+      },
+      {
         "type": "color",
         "id": "colors_primary",
         "default": "#FAFAFA",
-        "label": "Primary",
-        "info": "Text, buttons, etc."
+        "label": "Light",
+        "info": "Light backgrounds and buttons, and text on dark backgrounds."
       },
       {
         "type": "color",
         "id": "colors_contrast",
         "default": "#202124",
-        "label": "Accent",
-        "info": "Backgrounds, borders, etc."
+        "label": "Dark",
+        "info": "Dark backgrounds, such as the header and footer, and text on light backgrounds."
+      },
+      {
+        "type": "color",
+        "id": "colors_muted",
+        "default": "#E9E7E5",
+        "label": "Muted",
+        "info": "A soft background for alternating sections."
       },
       {
         "type": "color",
         "id": "colors_accent",
         "default": "#EB5628",
-        "label": "Labels like \"On sale\""
+        "label": "Accent",
+        "info": "Sale labels, badges and accent backgrounds."
       }
     ]
   },
@@ -56,6 +68,18 @@
         "default": "helvetica_n4",
         "label": "Font",
         "info": "Selecting a different font can affect the speed of your store. [Learn more about system fonts.](https://help.shopify.com/manual/online-store/os/store-speed/improving-speed#fonts)"
+      }
+    ]
+  },
+  {
+    "name": "Animations",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "animations_reveal_sections",
+        "default": false,
+        "label": "Reveal sections on scroll",
+        "info": "Sections fade in as shoppers scroll to them. Skipped for shoppers who ask their device to reduce motion."
       }
     ]
   },
@@ -93,70 +117,16 @@
         "type": "image_picker",
         "id": "favicon",
         "label": "Favicon image",
-        "info": "Will be scaled down to 32 x 32px"
+        "info": "Will be scaled down to 32 x 32px. Leave blank to use the square logo from Settings > Brand in the Shopify admin."
       }
     ]
   },
   {
-    "name": "Social media",
+    "name": "Logo and social media",
     "settings": [
       {
-        "type": "header",
-        "content": "Social accounts"
-      },
-      {
-        "type": "text",
-        "id": "social_twitter_link",
-        "label": "Twitter",
-        "info": "https://twitter.com/shopify"
-      },
-      {
-        "type": "text",
-        "id": "social_facebook_link",
-        "label": "Facebook",
-        "info": "https://facebook.com/shopify"
-      },
-      {
-        "type": "text",
-        "id": "social_pinterest_link",
-        "label": "Pinterest",
-        "info": "https://pinterest.com/shopify"
-      },
-      {
-        "type": "text",
-        "id": "social_instagram_link",
-        "label": "Instagram",
-        "info": "http://instagram.com/shopify"
-      },
-      {
-        "type": "text",
-        "id": "social_tiktok_link",
-        "label": "TikTok",
-        "info": "https://tiktok.com/@shopify"
-      },
-      {
-        "type": "text",
-        "id": "social_tumblr_link",
-        "label": "Tumblr",
-        "info": "https://shopify.tumblr.com"
-      },
-      {
-        "type": "text",
-        "id": "social_snapchat_link",
-        "label": "Snapchat",
-        "info": "https://www.snapchat.com/add/shopify"
-      },
-      {
-        "type": "text",
-        "id": "social_youtube_link",
-        "label": "YouTube",
-        "info": "https://www.youtube.com/shopify"
-      },
-      {
-        "type": "text",
-        "id": "social_vimeo_link",
-        "label": "Vimeo",
-        "info": "https://vimeo.com/shopify"
+        "type": "paragraph",
+        "content": "Your logo and social media links are managed in the Shopify admin under Settings > Brand. Enter them once there and the header, footer and search results use them everywhere."
       }
     ]
   },
@@ -165,9 +135,15 @@
     "settings": [
       {
         "type": "text",
+        "id": "klaviyo_public_key",
+        "label": "Klaviyo public API key",
+        "info": "Six characters, found in Klaviyo under Settings > API keys. Never paste a private key here."
+      },
+      {
+        "type": "text",
         "id": "klaviyo_list_id",
         "label": "Klaviyo list ID",
-        "info": "The ID of the Klaviyo list to subscribe to. This is used to track the newsletter signups. If not available, newsletters will not display."
+        "info": "Found in Klaviyo under Lists & segments > your list > Settings. Signup forms stay hidden until both fields are set."
       }
     ]
   },

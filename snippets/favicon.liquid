@@ -1,0 +1,15 @@
+{%- doc -%}
+  Outputs the favicon link. Uses the Favicon theme setting when set, and
+  otherwise the square logo from Settings > Brand in the Shopify admin.
+{%- enddoc -%}
+
+{%- liquid
+  assign favicon_image = settings.favicon
+  if favicon_image == blank
+    assign favicon_image = shop.brand.square_logo
+  endif
+-%}
+
+{%- if favicon_image != blank -%}
+  <link rel="icon" type="image/png" href="{{ favicon_image | image_url: width: 32, height: 32 }}">
+{%- endif -%}

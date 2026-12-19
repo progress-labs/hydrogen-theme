@@ -1,0 +1,27 @@
+{%- doc -%}
+  Outputs a text color that is readable on a background: the preferred color
+  when it reaches WCAG AA (4.5:1) on the background, otherwise black or white,
+  whichever contrasts more. Used by color-tokens to build the --color-on-*
+  tokens, so a merchant can't pick theme colors that make text unreadable.
+
+  @param {color} background - The background color.
+  @param {color} preferred - The text color to use when it is readable.
+
+  @example
+  {% render 'readable-text-color', background: settings.colors_accent, preferred: settings.colors_contrast %}
+{%- enddoc -%}
+
+{%- liquid
+  assign preferred_ratio = background | color_contrast: preferred
+  if preferred_ratio >= 4.5
+    echo preferred
+  else
+    assign black_ratio = background | color_contrast: '#000000'
+    assign white_ratio = background | color_contrast: '#ffffff'
+    if black_ratio >= white_ratio
+      echo '#000000'
+    else
+      echo '#ffffff'
+    endif
+  endif
+-%}

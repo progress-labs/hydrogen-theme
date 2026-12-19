@@ -9,7 +9,11 @@ import { mountDialKit } from '@/lib/dialkit-panel.js'
 
 function setEnabled(enabled: boolean) {
   window.__theme = {
-    klaviyo: { listId: null },
+    klaviyo: {
+      publicKey: null,
+      listId: null,
+      messages: { success: '', error: '' }
+    },
     dialkit: { enabled, position: 'top-left' }
   }
 }
